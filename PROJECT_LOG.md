@@ -87,3 +87,14 @@ do not overwrite that project.
 - Code pushed to GitHub: github.com/fp2tb7by59-ctrl/SeedsWorks (public,
   created by Mark 2026-12-13) with CODE_MAP.md as Luna's durable code
   map; push every new version there too.
+
+## v3.1 (sent 2026-12-13, awaiting on-device confirmation)
+- Mark screenshot: "SeedWorks Crashed - Timed out waiting for a thunk
+  to build after 30.0 seconds", slow to load. Cause: ContentView.swift
+  886 lines and GameWorld.swift 945 lines exceeded Swift Playground's
+  per-file build limit.
+- Fix, no gameplay change: split ContentView into ContentView (442) +
+  CraftingPanelView + MapTalkViews + MenuViews; split GameWorld into
+  GameWorld (206) + ChunkGen + EntityVisuals. Largest file now
+  GameTypes 566. Rule: keep files under ~550 lines.
+- Pushed to GitHub SeedsWorks as usual.

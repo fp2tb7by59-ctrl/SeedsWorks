@@ -1,0 +1,166 @@
+import SwiftUI
+
+// Crafting panel in its own file: Swift Playground builds each file as a
+// separate thunk and times out after 30s, so no single UI file may grow
+// too large. Keep panels split like this.
+
+struct CraftingPanelView: View {
+    @ObservedObject var model: GameModel
+    let size: CGSize
+    @State private var craftCategory: RecipeCategory = .machines
+
+    var body: some View {
+
+        ZStack {
+            Color.black.opacity(0.45)
+                .ignoresSafeArea()
+                .onTapGesture { model.showCrafting = false }
+            VStack(spacing: 10) {
+                HStack {
+                    Text("🔨 Crafting Table")
+                        .font(.system(size: 20, weight: .heavy, design: .monospaced))
+                        .foregroundColor(.white)
+                    Spacer()
+                    Button(action: { model.showCrafting = false }) {
+                        Text("✕")
+                            .font(.system(size: 19, weight: .heavy))
+                            .foregroundColor(.white)
+                            .frame(width: 42, height: 42)
+                            .background(Color.red.opacity(0.85))
+                            .overlay(Rectangle().stroke(Color.white.opacity(0.6), lineWidth: 2))
+                    }
+                }
+                // Resource counts live here now, not on the main screen.
+                HStack(spacing: 5) {
+                    ForEach(ResourceKind.allCases, id: \.self) { kind in
+                        VStack(spacing: 0) {
+                            Text(kind.icon)
+                                .font(.system(size: 16))
+                            Text("\(model.amount(kind))")
+                                .font(.system(size: 12, weight: .heavy, design: .monospaced))
+                        }
+                        .foregroundColor(.white)
+                        .frame(width: 52, height: 46)
+                        .background(Color.white.opacity(0.1))
+                        .overlay(Rectangle().stroke(Color.white.opacity(0.4), lineWidth: 2))
+                    }
+                }
+                if !model.hasCraftingTable {
+                    Text("Place a Crafting Table first: hotbar 🔨 Table (costs 8 🪵), then stand near it.")
+                        .font(.system(size: 14, weight: .bold, design: .monospaced))
+                        .foregroundColor(.yellow)
+                        .multilineTextAlignment(.center)
+                } else if !model.nearCraftingTable {
+                    Text("Walk to your Crafting Table to craft. 🔨")
+                        .font(.system(size: 14, weight: .bold, design: .monospaced))
+                        .foregroundColor(.yellow)
+                        .multilineTextAlignment(.center)
+                }
+                HStack(spacing: 8) {
+                    ForEach(RecipeCategory.allCases, id: \.self) { category in
+                        Button(action: { craftCategory = category }) {
+                            Text(category.rawValue)
+                                .font(.system(size: 15, weight: .heavy, design: .monospaced))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 18)
+                                .padding(.vertical, 10)
+                                .background(craftCategory == category ? Color.green.opacity(0.9) : Color.white.opacity(0.14))
+                                .overlay(Rectangle().stroke(Color.white.opacity(0.5), lineWidth: 2))
+                        }
+                    }
+                }
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                        ForEach(model.recipes(in: craftCategory), id: \.id) { recipe in
+                            RecipeCardView(model: model, recipe: recipe)
+                        }
+                    }
+                    .padding(.horizontal, 2)
+                }
+                HStack(spacing: 8) {
+                    Button(action: {
+                        model.helperGuardMode.toggle()
+                        model.showMessage(model.helperGuardMode ? "🤖 Helpers: harvest near base only." : "🤖 Helpers: harvest anywhere.")
+                        model.saveGame()
+                    }) {
+                        Text(model.helperGuardMode ? "🤖 Helpers: Base" : "🤖 Helpers: Roam")
+                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 10)
+                            .background(Color.blue.opacity(0.85))
+                            .overlay(Rectangle().stroke(Color.white.opacity(0.5), lineWidth: 2))
+                    }
+                    Button(action: {
+                        model.fighterGuardMode.toggle()
+                        model.showMessage(model.fighterGuardMode ? "🛡️ Fighters: guard the base." : "🛡️ Fighters: follow you.")
+                        model.saveGame()
+                    }) {
+                        Text(model.fighterGuardMode ? "🛡️ Fighters: Base" : "🛡️ Fighters: Follow")
+                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 10)
+                            .background(Color.red.opacity(0.8))
+                            .overlay(Rectangle().stroke(Color.white.opacity(0.5), lineWidth: 2))
+                    }
+                    Button(action: {
+                        model.showCrafting = false
+                        model.demolishNearest()
+                    }) {
+                        Text("🧱 Demolish nearest")
+                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 10)
+                            .background(Color.gray.opacity(0.9))
+                            .overlay(Rectangle().stroke(Color.white.opacity(0.5), lineWidth: 2))
+                    }
+                }
+            }
+            .padding(18)
+            .frame(width: min(size.width - 60, 720), height: min(size.height - 70, 640))
+            .background(Color(red: 0.16, green: 0.16, blue: 0.16).opacity(0.97))
+            .overlay(Rectangle().stroke(Color.white.opacity(0.7), lineWidth: 3))
+        }
+    }
+}
+
+struct RecipeCardView: View {
+    @ObservedObject var model: GameModel
+    let recipe: Recipe
+
+    var body: some View {
+
+        let owned: Bool = model.recipeOwned(recipe)
+        let locked: String? = model.recipeLockedReason(recipe)
+        let affordable: Bool = model.canAffordRecipe(recipe)
+        let usable: Bool = model.nearCraftingTable && !owned && locked == nil
+        return Button(action: { model.craft(recipe) }) {
+            VStack(spacing: 4) {
+                Text(recipe.icon)
+                    .font(.system(size: 32))
+                Text(recipe.title)
+                    .font(.system(size: 14, weight: .heavy, design: .monospaced))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .frame(height: 36)
+                Text(owned ? "✅ Owned" : recipe.costText)
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                Text(locked ?? recipe.detail)
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .frame(height: 28)
+                    .opacity(0.9)
+            }
+            .foregroundColor(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 11)
+            .padding(.horizontal, 8)
+            .background(owned ? Color.green.opacity(0.55) : Color.white.opacity(affordable && usable ? 0.16 : 0.07))
+            .overlay(Rectangle().stroke(Color.white.opacity(0.4), lineWidth: 2))
+            .opacity(usable || owned ? 1.0 : 0.62)
+        }
+    }
+}

@@ -10,10 +10,15 @@ Open `SeedWorks.swiftpm` in Swift Playground and Run.
 |---|---|
 | `SeedWorks.swiftpm/App.swift` | App entry point. |
 | `SeedWorks.swiftpm/Package.swift` | Swift Playground manifest (iOS 17.5, Swift 5 mode). |
-| `SeedWorks.swiftpm/ContentView.swift` | All UI: menu, clean HUD (exact positions, no full-screen layers), joystick, hotbar, crafting panel, map panel, villager talk panel, pause. |
+| `SeedWorks.swiftpm/ContentView.swift` | Scene view, joystick, clean HUD (exact positions, no full-screen layers), hotbar, action buttons. |
+| `SeedWorks.swiftpm/CraftingPanelView.swift` | Crafting panel + recipe cards. |
+| `SeedWorks.swiftpm/MapTalkViews.swift` | Map panel + villager talk panel. |
+| `SeedWorks.swiftpm/MenuViews.swift` | Menu + pause overlays. |
 | `SeedWorks.swiftpm/GameTypes.swift` | Enums and data: resources, node kinds, building kinds + costs/power, robots, enemies, lairs, belt items, villagers, quests, recipes, save structs, seeded RNG. |
 | `SeedWorks.swiftpm/GameModel.swift` | Game state (`GameModel` ObservableObject), inventory, power/storage, objectives, start/continue/reset, saving to UserDefaults. |
-| `SeedWorks.swiftpm/GameWorld.swift` | Scene setup, player/core models, shape helpers, chunk streaming + seeded world generation (biomes, ponds, lairs), resource/building/robot/enemy/villager visuals. |
+| `SeedWorks.swiftpm/GameWorld.swift` | Scene setup, player/core models, shape helpers. |
+| `SeedWorks.swiftpm/ChunkGen.swift` | Chunk streaming + seeded world generation (biomes, ponds, lairs), resource visuals. |
+| `SeedWorks.swiftpm/EntityVisuals.swift` | Building, robot, enemy, lair and villager visuals. |
 | `SeedWorks.swiftpm/GameActions.swift` | Harvesting, build ghost preview + placement validation, helper robots, machine production timers. |
 | `SeedWorks.swiftpm/GameCombat.swift` | Conveyor transport (belt chaining + item delivery), player attack/jump, enemy AI, fighter robots, damage/death/lair clearing. |
 | `SeedWorks.swiftpm/GameCrafting.swift` | Recipe list, crafting rules (table required, tool tiers), demolish with refund. |
@@ -58,5 +63,7 @@ Open `SeedWorks.swiftpm` in Swift Playground and Run.
 - Break up dense expressions; audit helper argument labels at every
   call site before sending a version (no local Swift toolchain —
   the iPad is the compiler).
+- Keep every Swift file under ~550 lines: Swift Playground builds each
+  file as a thunk with a 30-second limit (v3 timed out at 886/945 lines).
 - Each sent version: copy files to `paste-in-version/`, zip, `unzip -t`,
   git commit + tag `vN`, update `PROJECT_LOG.md`, push to GitHub.
