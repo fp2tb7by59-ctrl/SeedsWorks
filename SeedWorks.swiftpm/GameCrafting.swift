@@ -94,12 +94,7 @@ extension GameModel {
     }
 
     func canAffordRecipe(_ recipe: Recipe) -> Bool {
-        for item in recipe.cost {
-            if amount(item.0) < item.1 {
-                return false
-            }
-        }
-        return true
+        return canAfford(cost: recipe.cost)
     }
 
     func craft(_ recipe: Recipe) {

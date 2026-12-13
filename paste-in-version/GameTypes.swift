@@ -11,9 +11,13 @@ func clampFloat(_ value: Float, _ low: Float, _ high: Float) -> Float {
 }
 
 func distanceXZ(_ a: SCNVector3, _ b: SCNVector3) -> Float {
+    return sqrtf(distanceSquaredXZ(a, b))
+}
+
+func distanceSquaredXZ(_ a: SCNVector3, _ b: SCNVector3) -> Float {
     let dx: Float = a.x - b.x
     let dz: Float = a.z - b.z
-    return sqrtf(dx * dx + dz * dz)
+    return dx * dx + dz * dz
 }
 
 extension UIColor {
@@ -75,6 +79,15 @@ func chunkSeed(worldSeed: Int, chunkX: Int, chunkZ: Int) -> UInt64 {
     return value
 }
 
+
+func costText(for cost: [(ResourceKind, Int)]) -> String {
+    var parts: [String] = []
+    for item in cost {
+        parts.append("\(item.0.icon) \(item.1)")
+    }
+    return parts.joined(separator: "  ")
+}
+
 // MARK: - Resources
 
 enum ResourceKind: String, CaseIterable, Codable {
@@ -95,18 +108,6 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .crystal: return "Crystal"
         case .ironPlate: return "Iron Plate"
         case .copperWire: return "Copper Wire"
-        }
-    }
-
-    var shortTitle: String {
-        switch self {
-        case .wood: return "Wood"
-        case .stone: return "Stone"
-        case .ironOre: return "Iron"
-        case .copperOre: return "Copper"
-        case .crystal: return "Crystal"
-        case .ironPlate: return "Plate"
-        case .copperWire: return "Wire"
         }
     }
 
@@ -240,7 +241,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .refinery: return "Ore → plates and wire."
         case .storage: return "+200 storage space."
         case .solarPanel: return "+25 power."
-        case .conveyor: return "Nearby machines +50% speed."
+        case .conveyor: return "Carries machine output to the Core or a Silo. Chain belts together!"
         case .robot: return "Harvests and delivers for you."
         case .fighterRobot: return "Follows you and fights enemies."
         case .craftingTable: return "Craft machines, tools and upgrades here."
@@ -263,11 +264,7 @@ enum BuildingKind: String, CaseIterable, Codable {
     }
 
     var costText: String {
-        var parts: [String] = []
-        for item in cost {
-            parts.append("\(item.0.icon) \(item.1)")
-        }
-        return parts.joined(separator: "  ")
+        return costText(for: cost)
     }
 
     var powerUse: Int {
@@ -347,6 +344,11 @@ final class Building {
     var timer: Float = 0
     var outputKind: ResourceKind?
     let node: SCNNode
+    // Cached animation nodes, looked up once instead of every tick.
+    var movingNode: SCNNode?
+    var stripeNodes: [SCNNode] = []
+    var animationNodesCached: Bool = false
+    var refineryFlip: Bool = false
 
     init(id: UUID, kind: BuildingKind, position: SCNVector3, rotation: Float, outputKind: ResourceKind?, node: SCNNode) {
         self.id = id
@@ -510,57 +512,6 @@ struct Recipe {
     let needsTable: Bool
 
     var costText: String {
-        var parts: [String] = []
-        for item in cost {
-            parts.append("\(item.0.icon) \(item.1)")
-        }
-        return parts.joined(separator: "  ")
+        return costText(for: cost)
     }
-}
-
-// MARK: - Save data
-
-struct SavedBuilding: Codable {
-    var id: UUID
-    var kind: BuildingKind
-    var x: Float
-    var z: Float
-    var rotation: Float
-    var outputKind: ResourceKind?
-}
-
-struct SavedRobot: Codable {
-    var id: UUID
-    var x: Float
-    var z: Float
-    var kind: RobotKind?
-    var health: Float?
-}
-
-struct SavedGame: Codable {
-    var seed: Int
-    var inventory: [String: Int]
-    var buildings: [SavedBuilding]
-    var robots: [SavedRobot]
-    var playerX: Float
-    var playerZ: Float
-    var objectiveIndex: Int
-    var remainingResources: [String: Int]
-    var totalHarvested: Int
-    var totalRefined: Int
-    var totalCrystal: Int
-    var totalBuilt: Int
-    var clearedLairs: [String]?
-    var lairEnemyCounts: [String: Int]?
-    var playerHealth: Float?
-    var enemiesDefeated: Int?
-    var axeLevel: Int?
-    var pickLevel: Int?
-    var swordLevel: Int?
-    var hasArmor: Bool?
-    var hasBoots: Bool?
-    var hasBackpack: Bool?
-    var villagerQuests: [String: VillagerQuest]?
-    var helperGuardMode: Bool?
-    var fighterGuardMode: Bool?
 }

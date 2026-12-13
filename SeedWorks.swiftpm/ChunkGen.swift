@@ -34,7 +34,7 @@ extension GameModel {
         }
         var loaded: Int = 0
         for key in keys {
-            if loaded < 9 {
+            if loaded < 5 {
                 loadChunk(key)
                 loaded += 1
             } else {
@@ -167,10 +167,11 @@ extension GameModel {
         let ground: SCNNode = SCNNode(geometry: groundGeometry)
         ground.eulerAngles.x = -Float.pi / 2
         ground.position = SCNVector3(x: 0, y: -0.02, z: 0)
+        ground.castsShadow = false
         root.addChildNode(ground)
 
         // Soft colour patches so the ground does not look flat.
-        for _ in 0..<9 {
+        for _ in 0..<6 {
             let patchX: Float = rng.rangeFloat(-chunkSize / 2 + 4, chunkSize / 2 - 4)
             let patchZ: Float = rng.rangeFloat(-chunkSize / 2 + 4, chunkSize / 2 - 4)
             let patchRadius: Float = rng.rangeFloat(2.5, 5.5)
@@ -268,21 +269,25 @@ extension GameModel {
             }
             if overlapsBuilding { continue }
 
-            let scale: Float = rng.rangeFloat(0.9, 1.25)
-            let visual: SCNNode = makeResourceVisual(kind: placement.0, rng: &rng)
+            // Independent RNG per resource: depleted/blocked nodes must
+            // not shift how later resources (or the lair) generate.
+            var visualRNG: SeedRNG = SeedRNG(seed: chunkSeed(worldSeed: seed &+ index &* 7919, chunkX: key.x, chunkZ: key.z))
+            let scale: Float = visualRNG.rangeFloat(0.9, 1.25)
+            let visual: SCNNode = makeResourceVisual(kind: placement.0, rng: &visualRNG)
             visual.position = SCNVector3(x: placement.1, y: 0, z: placement.2)
             visual.scale = SCNVector3(x: scale, y: scale, z: scale)
-            visual.eulerAngles.y = rng.rangeFloat(0, Float.pi * 2)
+            visual.eulerAngles.y = visualRNG.rangeFloat(0, Float.pi * 2)
             root.addChildNode(visual)
             let resource: ResourceNode = ResourceNode(id: id, kind: placement.0, amount: amount, position: worldPosition, node: visual, chunk: key, baseScale: scale)
             resources[id] = resource
         }
 
         // Enemy colonies guard Rich Crystal Rocks far from spawn.
-        maybeSpawnLair(key: key, centerX: centerX, centerZ: centerZ, root: root, rng: &rng)
+        var lairRNG: SeedRNG = SeedRNG(seed: chunkSeed(worldSeed: seed &+ 424243, chunkX: key.x, chunkZ: key.z))
+        maybeSpawnLair(key: key, centerX: centerX, centerZ: centerZ, root: root, rng: &lairRNG)
 
         // Small decoration: grass tufts, flowers, pebbles.
-        for _ in 0..<14 {
+        for _ in 0..<10 {
             let localX: Float = rng.rangeFloat(-chunkSize / 2 + 2, chunkSize / 2 - 2)
             let localZ: Float = rng.rangeFloat(-chunkSize / 2 + 2, chunkSize / 2 - 2)
             if biome == 2 && rng.chance(0.4) {

@@ -6,20 +6,18 @@ extension GameModel {
 
     func look(dx: CGFloat, dy: CGFloat) {
         if phase != .playing { return }
-        cameraYaw -= Float(dx) * 0.006
-        cameraPitch = clampFloat(cameraPitch + Float(dy) * 0.0035, 0.18, 0.95)
+        let sensitivity: Float = Float(lookSensitivity)
+        cameraYaw -= Float(dx) * 0.006 * sensitivity
+        let pitchChange: Float = Float(dy) * 0.0035 * sensitivity
+        cameraPitch = clampFloat(cameraPitch + (invertLook ? -pitchChange : pitchChange), 0.18, 0.95)
     }
 
     func resetCamera() {
         cameraYaw = playerHeading + Float.pi
         cameraPitch = 0.48
-        cameraDistance = 15
+        cameraDistance = Float(settingsCameraDistance)
         updateCamera(snap: true)
         showMessage("🎥 Camera reset behind you. Drag the right side to look around.")
-    }
-
-    func zoom(by amount: Float) {
-        cameraDistance = clampFloat(cameraDistance + amount, 10, 26)
     }
 
     func update(dt: Float) {
@@ -133,7 +131,9 @@ extension GameModel {
                 moveX /= length
                 moveZ /= length
                 let pushingFully: Bool = inputMagnitude > 0.92
-                sprinting = pushingFully
+                if sprinting != pushingFully {
+                    sprinting = pushingFully
+                }
                 let baseSpeed: Float = hasBoots ? 8.6 : 7.0
                 let speed: Float = (pushingFully ? baseSpeed * 1.5 : baseSpeed) * min(1.0, inputMagnitude)
                 targetVelocityX = moveX * speed
@@ -201,17 +201,27 @@ extension GameModel {
     }
 
     func canStand(at position: SCNVector3) -> Bool {
-        if distanceXZ(position, corePosition) < 2.9 {
+        // If already inside a collider (saved/respawn overlap), always
+        // allow moving so the player can escape instead of locking up.
+        if isBlocked(at: playerPosition) {
+            return true
+        }
+        return !isBlocked(at: position)
+    }
+
+    func isBlocked(at position: SCNVector3) -> Bool {
+        // Squared distances only: this runs twice per frame.
+        if distanceSquaredXZ(position, corePosition) < 2.9 * 2.9 {
             return false
         }
         for building in buildings {
-            if distanceXZ(position, building.position) < 2.0 {
+            if distanceSquaredXZ(position, building.position) < 2.0 * 2.0 {
                 return false
             }
         }
         for resource in resources.values {
             let limit: Float = resource.kind.collisionRadius + 0.45
-            if distanceXZ(position, resource.position) < limit {
+            if distanceSquaredXZ(position, resource.position) < limit * limit {
                 return false
             }
         }

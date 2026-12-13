@@ -1,0 +1,55 @@
+import Foundation
+
+// Save-data structs, split from GameTypes.swift for build speed.
+
+// MARK: - Save data
+
+struct SavedBuilding: Codable {
+    var id: UUID
+    var kind: BuildingKind
+    var x: Float
+    var z: Float
+    var rotation: Float
+    var outputKind: ResourceKind?
+}
+
+struct SavedRobot: Codable {
+    var id: UUID
+    var x: Float
+    var z: Float
+    var kind: RobotKind?
+    var health: Float?
+    var carryKind: ResourceKind?
+    var carryAmount: Int?
+}
+
+struct SavedGame: Codable {
+    var seed: Int
+    var inventory: [String: Int]
+    var buildings: [SavedBuilding]
+    var robots: [SavedRobot]
+    var playerX: Float
+    var playerZ: Float
+    var objectiveIndex: Int
+    var remainingResources: [String: Int]
+    var totalHarvested: Int
+    var totalRefined: Int
+    var totalCrystal: Int
+    var totalBuilt: Int
+    var clearedLairs: [String]?
+    var lairEnemyCounts: [String: Int]?
+    var playerHealth: Float?
+    var enemiesDefeated: Int?
+    var axeLevel: Int?
+    var pickLevel: Int?
+    var swordLevel: Int?
+    var hasArmor: Bool?
+    var hasBoots: Bool?
+    var hasBackpack: Bool?
+    var villagerQuests: [String: VillagerQuest]?
+    var helperGuardMode: Bool?
+    var fighterGuardMode: Bool?
+    // Resources riding conveyor belts when the game was saved;
+    // credited back to inventory on load so nothing is lost.
+    var beltCargo: [String]?
+}

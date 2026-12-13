@@ -65,6 +65,16 @@ struct MenuOverlayView: View {
                                 .overlay(Rectangle().stroke(Color.white.opacity(0.7), lineWidth: 3))
                         }
 
+                        Button(action: { model.showSettings = true }) {
+                            Text("⚙️ Settings")
+                                .font(.system(size: 17, weight: .heavy, design: .monospaced))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 13)
+                                .background(Color.gray.opacity(0.9))
+                                .overlay(Rectangle().stroke(Color.white.opacity(0.7), lineWidth: 3))
+                        }
+
                         if model.hasSave {
                             Button(action: { model.continueGame() }) {
                                 Text("💾 Continue Saved World")
@@ -144,6 +154,15 @@ struct PauseOverlayView: View {
                         .frame(width: 300)
                         .padding(.vertical, 13)
                         .background(Color.blue.opacity(0.92))
+                        .overlay(Rectangle().stroke(Color.white.opacity(0.7), lineWidth: 3))
+                }
+                Button(action: { model.showSettings = true }) {
+                    Text("⚙️ Settings")
+                        .font(.system(size: 17, weight: .bold, design: .monospaced))
+                        .foregroundColor(.white)
+                        .frame(width: 300)
+                        .padding(.vertical, 13)
+                        .background(Color.purple.opacity(0.9))
                         .overlay(Rectangle().stroke(Color.white.opacity(0.7), lineWidth: 3))
                 }
                 Button(action: { model.saveAndGoToMenu() }) {

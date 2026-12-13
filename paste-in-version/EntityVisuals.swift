@@ -16,7 +16,7 @@ extension GameModel {
         let green: UIColor = UIColor(rgb: 0x2E9E6B)
 
         // Base plate (also the green/red validity plate on the ghost).
-        let base: SCNNode = addBox(width: 3.1, height: 0.22, depth: 3.1, color: UIColor(rgb: 0x6B7680), x: 0, y: 0.11, z: 0, parent: root)
+        let base: SCNNode = addBox(width: 3.1, height: 0.22, depth: 3.1, color: UIColor(rgb: 0x6B7680), x: 0, y: 0.11, z: 0, parent: root, uniqueMaterial: true)
         base.name = "basePlate"
 
         switch kind {
@@ -223,7 +223,7 @@ extension GameModel {
         }
         // Health bar (green part shrinks as it takes damage).
         _ = addBox(width: 1.25, height: 0.16, depth: 0.06, color: UIColor(rgb: 0x22282E), x: 0, y: 3.05, z: 0, parent: root)
-        let healthBar: SCNNode = addBox(width: 1.18, height: 0.11, depth: 0.07, color: UIColor(rgb: 0x35C759), x: 0, y: 3.05, z: 0.02, parent: root, emissive: true)
+        let healthBar: SCNNode = addBox(width: 1.18, height: 0.11, depth: 0.07, color: UIColor(rgb: 0x35C759), x: 0, y: 3.05, z: 0.02, parent: root, emissive: true, uniqueMaterial: true)
         return (root, healthBar)
     }
 

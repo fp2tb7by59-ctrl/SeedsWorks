@@ -112,3 +112,21 @@ do not overwrite that project.
   clustered canopies, fruit, base bushes.
 - Landscape: mountains + clouds backdrop travelling with player, dirt
   clearing + path at Core, more ground patches, bushes/flowers/grass.
+
+## v5 (sent 2026-12-13, awaiting on-device confirmation)
+- v4: player moves but camera does not follow. Cause: SCNView kept its
+  old pointOfView (removed camera node) after world rebuild. Fix:
+  updateUIView always reassigns pointOfView to model.cameraNode;
+  sceneVersion bump forces the refresh.
+- Settings section (menu + pause): camera sensitivity, camera distance,
+  invert look, crosshair, shadows, high quality (60fps+AA), reset
+  settings, delete saved world. Persisted in UserDefaults.
+- Faster load: initial chunks 9 -> 5 (rest stream in), fewer ground
+  patches/decor, sphere segments 14 -> 10.
+- Full code audit (Mark request) folded into v5: independent RNG streams
+  (lairs/resources no longer shift on chunk reload), stuck-escape
+  collision, continue loads world once, delete-save sticks, robot cargo
+  + belt items saved, partial robot delivery, fog reveals backdrop,
+  cached machine animation nodes + shared materials, refinery alternates
+  iron/copper, local-midnight quest reset, dead code removed, GameTypes
+  and GameActions split under the size limit.

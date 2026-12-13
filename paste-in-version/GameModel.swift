@@ -15,11 +15,9 @@ final class GameModel: ObservableObject {
     @Published var buildValid: Bool = false
     @Published var buildHint: String = ""
     @Published var nearbyText: String = ""
-    @Published var showBuildMenu: Bool = false
     @Published var hasSave: Bool = false
     @Published var sprinting: Bool = false
     @Published var playerHealth: Float = 100
-    @Published var showInventory: Bool = false
     @Published var showCrafting: Bool = false
     @Published var showMap: Bool = false
     @Published var talkingVillager: Int?
@@ -31,6 +29,17 @@ final class GameModel: ObservableObject {
     @Published var hasBackpack: Bool = false
     @Published var helperGuardMode: Bool = false
     @Published var fighterGuardMode: Bool = false
+    @Published var showSettings: Bool = false
+    var saveDeleted: Bool = false
+    @Published var sceneVersion: Int = 0
+
+    // Settings (saved separately from the world)
+    @Published var lookSensitivity: Double = 1.0
+    @Published var invertLook: Bool = false
+    @Published var settingsCameraDistance: Double = 15
+    @Published var shadowsOn: Bool = true
+    @Published var qualityHigh: Bool = true
+    @Published var showCrosshair: Bool = true
 
     // Scene
     var scene: SCNScene = SCNScene()
@@ -84,6 +93,7 @@ final class GameModel: ObservableObject {
     // Build preview
     var previewNode: SCNNode?
     var previewBaseMaterial: SCNMaterial?
+    var materialCache: [String: SCNMaterial] = [:]
     var previewPosition: SCNVector3 = SCNVector3(x: 0, y: 0, z: 0)
     var previewRotation: Float = 0
 
@@ -110,6 +120,7 @@ final class GameModel: ObservableObject {
             inventory[kind] = 0
         }
         hasSave = UserDefaults.standard.data(forKey: saveKey) != nil
+        loadSettings()
         setupScene()
         loadInitialChunks()
         updateCamera(snap: true)
@@ -175,13 +186,28 @@ final class GameModel: ObservableObject {
         return true
     }
 
-    func canAfford(_ kind: BuildingKind) -> Bool {
-        for item in kind.cost {
+    func canAfford(cost: [(ResourceKind, Int)]) -> Bool {
+        for item in cost {
             if amount(item.0) < item.1 {
                 return false
             }
         }
         return true
+    }
+
+    func canAfford(_ kind: BuildingKind) -> Bool {
+        return canAfford(cost: kind.cost)
+    }
+
+    // Adds as much as fits; returns how many were accepted.
+    @discardableResult
+    func addResourcePartial(_ kind: ResourceKind, _ count: Int) -> Int {
+        let space: Int = max(0, storageCapacity - totalStored)
+        let accepted: Int = min(count, space)
+        if accepted > 0 {
+            _ = addResource(kind, accepted)
+        }
+        return accepted
     }
 
     func spendCost(_ kind: BuildingKind) {
@@ -273,6 +299,7 @@ final class GameModel: ObservableObject {
     }
 
     func startNewGame() {
+        saveDeleted = false
         let parsed: Int = Int(seedText.filter { $0.isNumber }) ?? 12345
         let chosenSeed: Int = parsed == 0 ? 12345 : parsed
         resetWorld(newSeed: chosenSeed)
@@ -290,7 +317,7 @@ final class GameModel: ObservableObject {
         }
         do {
             let saved: SavedGame = try JSONDecoder().decode(SavedGame.self, from: data)
-            resetWorld(newSeed: saved.seed)
+            resetWorld(newSeed: saved.seed, loadChunks: false)
             for kind in ResourceKind.allCases {
                 inventory[kind] = saved.inventory[kind.rawValue] ?? 0
             }
@@ -326,8 +353,17 @@ final class GameModel: ObservableObject {
                 buildings.append(building)
             }
             for item in saved.robots {
-                spawnRobot(at: SCNVector3(x: item.x, y: 0, z: item.z), id: item.id, kind: item.kind ?? .helper, health: item.health)
+                spawnRobot(at: SCNVector3(x: item.x, y: 0, z: item.z), id: item.id, kind: item.kind ?? .helper, health: item.health, carryKind: item.carryKind, carryAmount: item.carryAmount ?? 0)
             }
+            // Credit resources that were riding belts at save time.
+            if let beltCargo = saved.beltCargo {
+                for rawKind in beltCargo {
+                    if let kind = ResourceKind(rawValue: rawKind) {
+                        _ = addResource(kind, 1, ignoreCapacity: true)
+                    }
+                }
+            }
+            saveDeleted = false
             // Reload chunks last, so saved remaining amounts apply and
             // resources do not spawn inside restored machines.
             clearChunks()
@@ -342,7 +378,7 @@ final class GameModel: ObservableObject {
         }
     }
 
-    func resetWorld(newSeed: Int) {
+    func resetWorld(newSeed: Int, loadChunks: Bool = true) {
         seed = newSeed
         for kind in ResourceKind.allCases {
             inventory[kind] = 0
@@ -359,8 +395,6 @@ final class GameModel: ObservableObject {
         jumpVelocity = 0
         elapsed = 0
         selectedBuilding = nil
-        showBuildMenu = false
-        showInventory = false
         showCrafting = false
         showMap = false
         talkingVillager = nil
@@ -399,7 +433,9 @@ final class GameModel: ObservableObject {
         // SCNView's scene, which left the old world on screen while the
         // game (and map) moved in the new one.
         setupScene()
-        loadInitialChunks()
+        if loadChunks {
+            loadInitialChunks()
+        }
         updateCamera(snap: true)
     }
 
@@ -426,6 +462,9 @@ final class GameModel: ObservableObject {
     // MARK: Saving
 
     func saveGame() {
+        if saveDeleted {
+            return
+        }
         if phase == .menu && buildings.isEmpty && totalHarvested == 0 {
             return
         }
@@ -447,7 +486,7 @@ final class GameModel: ObservableObject {
         }
         var savedRobots: [SavedRobot] = []
         for robot in robots {
-            savedRobots.append(SavedRobot(id: robot.id, x: robot.position.x, z: robot.position.z, kind: robot.kind, health: robot.health))
+            savedRobots.append(SavedRobot(id: robot.id, x: robot.position.x, z: robot.position.z, kind: robot.kind, health: robot.health, carryKind: robot.carryKind, carryAmount: robot.carryAmount))
         }
         // Remember partially harvested nodes that are currently loaded.
         for resource in resources.values {
@@ -482,7 +521,8 @@ final class GameModel: ObservableObject {
             hasBackpack: hasBackpack,
             villagerQuests: currentVillagerQuests(),
             helperGuardMode: helperGuardMode,
-            fighterGuardMode: fighterGuardMode
+            fighterGuardMode: fighterGuardMode,
+            beltCargo: beltItems.map { $0.kind.rawValue }
         )
         do {
             let data: Data = try JSONEncoder().encode(saved)

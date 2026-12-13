@@ -14,12 +14,15 @@ Open `SeedWorks.swiftpm` in Swift Playground and Run.
 | `SeedWorks.swiftpm/CraftingPanelView.swift` | Crafting panel + recipe cards. |
 | `SeedWorks.swiftpm/MapTalkViews.swift` | Map panel + villager talk panel. |
 | `SeedWorks.swiftpm/MenuViews.swift` | Menu + pause overlays. |
+| `SeedWorks.swiftpm/SettingsView.swift` | Settings panel + settings load/save/apply. |
 | `SeedWorks.swiftpm/GameTypes.swift` | Enums and data: resources, node kinds, building kinds + costs/power, robots, enemies, lairs, belt items, villagers, quests, recipes, save structs, seeded RNG. |
 | `SeedWorks.swiftpm/GameModel.swift` | Game state (`GameModel` ObservableObject), inventory, power/storage, objectives, start/continue/reset, saving to UserDefaults. |
 | `SeedWorks.swiftpm/GameWorld.swift` | Scene setup, player/core models, shape helpers. |
 | `SeedWorks.swiftpm/ChunkGen.swift` | Chunk streaming + seeded world generation (biomes, ponds, lairs), resource visuals. |
 | `SeedWorks.swiftpm/EntityVisuals.swift` | Building, robot, enemy, lair and villager visuals. |
-| `SeedWorks.swiftpm/GameActions.swift` | Harvesting, build ghost preview + placement validation, helper robots, machine production timers. |
+| `SeedWorks.swiftpm/GameActions.swift` | Harvesting, build ghost preview + placement validation, machine production timers. |
+| `SeedWorks.swiftpm/GameRobots.swift` | Helper/fighter robot behaviour. |
+| `SeedWorks.swiftpm/GameSaveTypes.swift` | Codable save-data structs. |
 | `SeedWorks.swiftpm/GameCombat.swift` | Conveyor transport (belt chaining + item delivery), player attack/jump, enemy AI, fighter robots, damage/death/lair clearing. |
 | `SeedWorks.swiftpm/GameCrafting.swift` | Recipe list, crafting rules (table required, tool tiers), demolish with refund. |
 | `SeedWorks.swiftpm/GameVillagers.swift` | Villagers moving in as the base grows, wandering, daily quests + rewards. |
@@ -57,6 +60,10 @@ Open `SeedWorks.swiftpm` in Swift Playground and Run.
 
 - Never bare `.pi` — always `Float.pi` (Swift Playground ambiguity error).
 - Camera always `look(at:up:localFront:)` with up `(0,1,0)` or it rolls.
+- Never replace the SCNScene; rebuild inside it and reassign
+  `view.pointOfView` to the new camera node (v4/v5 bugs).
+- World generation RNG streams must be independent of gameplay state,
+  or lairs/resources shift when chunks reload.
 - HUD controls use exact `.position(...)`; full-screen frames/stacks
   swallow joystick and camera touches.
 - Camera drag is right-side only; joystick is the topmost control.

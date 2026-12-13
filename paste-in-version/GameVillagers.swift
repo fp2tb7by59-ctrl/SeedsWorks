@@ -15,7 +15,9 @@ extension GameModel {
     }
 
     var currentDayNumber: Int {
-        return Int(Date().timeIntervalSince1970 / 86400)
+        // Local calendar day, so quests reset at the player's midnight.
+        let calendar: Calendar = Calendar.current
+        return calendar.ordinality(of: .day, in: .era, for: Date()) ?? 0
     }
 
     func currentVillagerQuests() -> [String: VillagerQuest] {

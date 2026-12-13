@@ -11,9 +11,10 @@ struct GameSceneView: UIViewRepresentable {
     func makeUIView(context: Context) -> SCNView {
         let view: SCNView = SCNView()
         view.scene = model.scene
+        view.pointOfView = model.cameraNode
         view.backgroundColor = .black
-        view.antialiasingMode = .multisampling2X
-        view.preferredFramesPerSecond = 60
+        view.antialiasingMode = model.qualityHigh ? .multisampling2X : .none
+        view.preferredFramesPerSecond = model.qualityHigh ? 60 : 30
         view.rendersContinuously = true
         view.isUserInteractionEnabled = false
         return view
@@ -22,6 +23,20 @@ struct GameSceneView: UIViewRepresentable {
     func updateUIView(_ view: SCNView, context: Context) {
         if view.scene !== model.scene {
             view.scene = model.scene
+        }
+        // The camera node is rebuilt with each world; without this the
+        // view keeps looking through the old, removed camera and the
+        // picture does not follow the player.
+        if view.pointOfView !== model.cameraNode {
+            view.pointOfView = model.cameraNode
+        }
+        let wantedAntialiasing: SCNAntialiasingMode = model.qualityHigh ? .multisampling2X : .none
+        if view.antialiasingMode != wantedAntialiasing {
+            view.antialiasingMode = wantedAntialiasing
+        }
+        let wantedFPS: Int = model.qualityHigh ? 60 : 30
+        if view.preferredFramesPerSecond != wantedFPS {
+            view.preferredFramesPerSecond = wantedFPS
         }
     }
 }
@@ -145,6 +160,10 @@ struct ContentView: View {
                 } else if model.phase == .paused {
                     PauseOverlayView(model: model)
                 }
+
+                if model.showSettings {
+                    SettingsView(model: model)
+                }
             }
         }
         .onReceive(timer) { now in
@@ -168,12 +187,14 @@ struct ContentView: View {
         let height: CGFloat = size.height
         return ZStack {
             // Crosshair
-            Text("+")
+            if model.showCrosshair {
+                Text("+")
                 .font(.system(size: 26, weight: .light, design: .monospaced))
                 .foregroundColor(.white.opacity(0.85))
                 .shadow(radius: 2)
-                .position(x: width / 2, y: height / 2)
-                .allowsHitTesting(false)
+                    .position(x: width / 2, y: height / 2)
+                    .allowsHitTesting(false)
+            }
 
             // Objective, top-left only
             Text(model.objectiveText)

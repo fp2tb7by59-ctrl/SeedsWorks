@@ -12,8 +12,8 @@ extension GameModel {
         }
         scene.background.contents = UIColor(rgb: 0x87BFE0)
         scene.fogColor = UIColor(rgb: 0xA8CCE4)
-        scene.fogStartDistance = 60
-        scene.fogEndDistance = 135
+        scene.fogStartDistance = 75
+        scene.fogEndDistance = 240
         scene.fogDensityExponent = 1
 
         cameraNode = SCNNode()
@@ -47,6 +47,10 @@ extension GameModel {
         makeCore()
         makePlayer()
         makeBackdrop()
+        applySettings()
+        // Force SwiftUI to refresh the SCNView so it picks up the new
+        // camera node (pointOfView) after a world rebuild.
+        sceneVersion += 1
     }
 
     // Distant mountains and clouds that travel with the player, so the
@@ -214,7 +218,14 @@ extension GameModel {
 
     // MARK: Shape helpers
 
-    func makeMaterial(color: UIColor, emissive: Bool = false) -> SCNMaterial {
+    func makeMaterial(color: UIColor, emissive: Bool = false, unique: Bool = false) -> SCNMaterial {
+        // Shared materials: thousands of chunk primitives reuse a small
+        // palette. Nodes whose material colour changes at runtime
+        // (preview plate, health bars, robot cargo) ask for unique ones.
+        let cacheKey: String = "\(color.description)|\(emissive)"
+        if !unique, let cached = materialCache[cacheKey] {
+            return cached
+        }
         let material: SCNMaterial = SCNMaterial()
         material.diffuse.contents = color
         material.specular.contents = UIColor(white: 0.25, alpha: 1.0)
@@ -223,13 +234,16 @@ extension GameModel {
             material.emission.contents = color
             material.emission.intensity = 0.75
         }
+        if !unique {
+            materialCache[cacheKey] = material
+        }
         return material
     }
 
     @discardableResult
-    func addBox(width: Float, height: Float, depth: Float, color: UIColor, x: Float, y: Float, z: Float, parent: SCNNode, emissive: Bool = false) -> SCNNode {
+    func addBox(width: Float, height: Float, depth: Float, color: UIColor, x: Float, y: Float, z: Float, parent: SCNNode, emissive: Bool = false, uniqueMaterial: Bool = false) -> SCNNode {
         let geometry: SCNBox = SCNBox(width: CGFloat(width), height: CGFloat(height), length: CGFloat(depth), chamferRadius: CGFloat(min(width, min(height, depth)) * 0.06))
-        geometry.materials = [makeMaterial(color: color, emissive: emissive)]
+        geometry.materials = [makeMaterial(color: color, emissive: emissive, unique: uniqueMaterial)]
         let node: SCNNode = SCNNode(geometry: geometry)
         node.position = SCNVector3(x: x, y: y, z: z)
         parent.addChildNode(node)
@@ -237,9 +251,9 @@ extension GameModel {
     }
 
     @discardableResult
-    func addCylinder(radius: Float, height: Float, color: UIColor, x: Float, y: Float, z: Float, parent: SCNNode, emissive: Bool = false) -> SCNNode {
+    func addCylinder(radius: Float, height: Float, color: UIColor, x: Float, y: Float, z: Float, parent: SCNNode, emissive: Bool = false, uniqueMaterial: Bool = false) -> SCNNode {
         let geometry: SCNCylinder = SCNCylinder(radius: CGFloat(radius), height: CGFloat(height))
-        geometry.materials = [makeMaterial(color: color, emissive: emissive)]
+        geometry.materials = [makeMaterial(color: color, emissive: emissive, unique: uniqueMaterial)]
         let node: SCNNode = SCNNode(geometry: geometry)
         node.position = SCNVector3(x: x, y: y, z: z)
         parent.addChildNode(node)
@@ -247,10 +261,10 @@ extension GameModel {
     }
 
     @discardableResult
-    func addSphere(radius: Float, color: UIColor, x: Float, y: Float, z: Float, parent: SCNNode, emissive: Bool = false) -> SCNNode {
+    func addSphere(radius: Float, color: UIColor, x: Float, y: Float, z: Float, parent: SCNNode, emissive: Bool = false, uniqueMaterial: Bool = false) -> SCNNode {
         let geometry: SCNSphere = SCNSphere(radius: CGFloat(radius))
-        geometry.segmentCount = 14
-        geometry.materials = [makeMaterial(color: color, emissive: emissive)]
+        geometry.segmentCount = 10
+        geometry.materials = [makeMaterial(color: color, emissive: emissive, unique: uniqueMaterial)]
         let node: SCNNode = SCNNode(geometry: geometry)
         node.position = SCNVector3(x: x, y: y, z: z)
         parent.addChildNode(node)
@@ -258,9 +272,9 @@ extension GameModel {
     }
 
     @discardableResult
-    func addCone(topRadius: Float, bottomRadius: Float, height: Float, color: UIColor, x: Float, y: Float, z: Float, parent: SCNNode, emissive: Bool = false) -> SCNNode {
+    func addCone(topRadius: Float, bottomRadius: Float, height: Float, color: UIColor, x: Float, y: Float, z: Float, parent: SCNNode, emissive: Bool = false, uniqueMaterial: Bool = false) -> SCNNode {
         let geometry: SCNCone = SCNCone(topRadius: CGFloat(topRadius), bottomRadius: CGFloat(bottomRadius), height: CGFloat(height))
-        geometry.materials = [makeMaterial(color: color, emissive: emissive)]
+        geometry.materials = [makeMaterial(color: color, emissive: emissive, unique: uniqueMaterial)]
         let node: SCNNode = SCNNode(geometry: geometry)
         node.position = SCNVector3(x: x, y: y, z: z)
         parent.addChildNode(node)

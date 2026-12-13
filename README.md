@@ -1,4 +1,4 @@
-# SeedWorks — iPad Swift Playground game (v4)
+# SeedWorks — iPad Swift Playground game (v5)
 
 A 3D resource / machines / robots game. Explore an endless seeded world,
 harvest trees, stone, iron, copper and crystal, build extractors,
@@ -6,7 +6,7 @@ refineries and storage, and let helper robots gather for you.
 
 ## Open it on your iPad
 
-1. Save `SeedWorks-iPad-v4.zip` to Files and unzip it.
+1. Save `SeedWorks-iPad-v5.zip` to Files and unzip it.
 2. Open the `SeedWorks.swiftpm` folder in Swift Playground.
 3. Tap Run. Landscape works best.
 
@@ -14,7 +14,7 @@ If Swift Playground will not open the `.swiftpm` package, use the
 `paste-in-version` folder instead: create a new App project in Swift
 Playground, then add/replace these files with the ones in that folder:
 `ContentView.swift`, `GameTypes.swift`, `GameModel.swift`,
-`GameWorld.swift`, `GameActions.swift`, `GameUpdate.swift`, `GameCombat.swift`, `GameCrafting.swift`, `GameVillagers.swift`, `CraftingPanelView.swift`, `MapTalkViews.swift`, `MenuViews.swift`, `ChunkGen.swift`, `EntityVisuals.swift`.
+`GameWorld.swift`, `GameActions.swift`, `GameUpdate.swift`, `GameCombat.swift`, `GameCrafting.swift`, `GameVillagers.swift`, `CraftingPanelView.swift`, `MapTalkViews.swift`, `MenuViews.swift`, `ChunkGen.swift`, `EntityVisuals.swift`, `SettingsView.swift`, `GameRobots.swift`, `GameSaveTypes.swift`.
 (Keep the App file Swift Playground created for you.)
 
 ## How to play
@@ -46,7 +46,7 @@ Playground, then add/replace these files with the ones in that folder:
 - Your world **saves automatically** every 20 seconds and when you
   pause. Use **Continue Saved World** on the menu to come back.
 
-## v4 notes
+## v5 notes
 
 - Built for Swift Playground on iPad (no Mac, no developer account).
 - Code was audited by hand (call sites, argument labels, no bare `.pi`,
