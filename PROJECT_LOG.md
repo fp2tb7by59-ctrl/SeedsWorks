@@ -130,3 +130,8 @@ do not overwrite that project.
   cached machine animation nodes + shared materials, refinery alternates
   iron/copper, local-midnight quest reset, dead code removed, GameTypes
   and GameActions split under the size limit.
+
+## v5.1 (sent 2026-12-13, awaiting on-device confirmation)
+- v5 build error: global costText(for:) collided with instance
+  costText properties. Renamed helper to formatCostText; scanned for
+  other global/member name collisions (none).

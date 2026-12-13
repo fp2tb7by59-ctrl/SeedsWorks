@@ -80,7 +80,7 @@ func chunkSeed(worldSeed: Int, chunkX: Int, chunkZ: Int) -> UInt64 {
 }
 
 
-func costText(for cost: [(ResourceKind, Int)]) -> String {
+func formatCostText(for cost: [(ResourceKind, Int)]) -> String {
     var parts: [String] = []
     for item in cost {
         parts.append("\(item.0.icon) \(item.1)")
@@ -264,7 +264,7 @@ enum BuildingKind: String, CaseIterable, Codable {
     }
 
     var costText: String {
-        return costText(for: cost)
+        return formatCostText(for: cost)
     }
 
     var powerUse: Int {
@@ -512,6 +512,6 @@ struct Recipe {
     let needsTable: Bool
 
     var costText: String {
-        return costText(for: cost)
+        return formatCostText(for: cost)
     }
 }
