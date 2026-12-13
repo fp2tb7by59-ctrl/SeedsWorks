@@ -229,6 +229,11 @@ extension GameModel {
     }
 
     func updateCamera(snap: Bool) {
+        // Safety net: the camera node must always be in the scene graph,
+        // or the view renders from wherever it was left behind.
+        if cameraNode.parent == nil {
+            scene.rootNode.addChildNode(cameraNode)
+        }
         let horizontal: Float = cosf(cameraPitch) * cameraDistance
         let height: Float = sinf(cameraPitch) * cameraDistance
         let target: SCNVector3 = SCNVector3(

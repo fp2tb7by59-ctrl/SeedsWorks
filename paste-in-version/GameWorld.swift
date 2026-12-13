@@ -16,12 +16,20 @@ extension GameModel {
         scene.fogEndDistance = 240
         scene.fogDensityExponent = 1
 
-        cameraNode = SCNNode()
-        let camera: SCNCamera = SCNCamera()
-        camera.fieldOfView = 55
-        camera.zNear = 0.1
-        camera.zFar = 260
-        cameraNode.camera = camera
+        // NEVER replace the camera node. The SCNView's pointOfView keeps
+        // pointing at the node it was first given, and SwiftUI may skip
+        // updateUIView when GameSceneView's inputs look unchanged, so a
+        // fresh camera node would move while the screen kept looking
+        // through the old, removed one (player moves, camera does not).
+        // Reuse the same node for the life of the game; only its camera
+        // component is created once, on first setup.
+        if cameraNode.camera == nil {
+            let camera: SCNCamera = SCNCamera()
+            camera.fieldOfView = 55
+            camera.zNear = 0.1
+            camera.zFar = 260
+            cameraNode.camera = camera
+        }
         scene.rootNode.addChildNode(cameraNode)
 
         sunNode = SCNNode()

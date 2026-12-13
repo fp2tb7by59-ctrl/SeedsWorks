@@ -135,3 +135,17 @@ do not overwrite that project.
 - v5 build error: global costText(for:) collided with instance
   costText properties. Renamed helper to formatCostText; scanned for
   other global/member name collisions (none).
+
+## v5.2 (sent 2026-12-13, awaiting on-device confirmation)
+- v5.1 built and ran, but camera STILL did not follow. Root cause:
+  setupScene created a NEW cameraNode on every world rebuild, and
+  SwiftUI skipped updateUIView because GameSceneView's inputs looked
+  unchanged (same model object; sceneVersion was published but never
+  read in the view body), so pointOfView stayed on the old removed
+  camera. The v5 "reassign in updateUIView" fix never got a chance
+  to run. Fix, three layers: (1) never replace cameraNode - reuse the
+  same node for the life of the game, create its SCNCamera once;
+  (2) GameSceneView now takes sceneVersion as an input so a rebuild
+  forces updateUIView; (3) updateCamera re-adds cameraNode to the
+  scene graph if it ever has no parent. Rule: nodes the SCNView holds
+  (pointOfView) must never be recreated.

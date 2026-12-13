@@ -7,6 +7,10 @@ import Combine
 
 struct GameSceneView: UIViewRepresentable {
     let model: GameModel
+    // Changing this value forces SwiftUI to call updateUIView after a
+    // world rebuild. Without it, the representable's inputs look
+    // unchanged (same model object) and the update can be skipped.
+    let sceneVersion: Int
 
     func makeUIView(context: Context) -> SCNView {
         let view: SCNView = SCNView()
@@ -124,7 +128,7 @@ struct ContentView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                GameSceneView(model: model)
+                GameSceneView(model: model, sceneVersion: model.sceneVersion)
                     .ignoresSafeArea()
 
                 if model.phase == .playing {
