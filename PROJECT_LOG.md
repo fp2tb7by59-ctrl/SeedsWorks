@@ -149,3 +149,16 @@ do not overwrite that project.
   forces updateUIView; (3) updateCamera re-adds cameraNode to the
   scene graph if it ever has no parent. Rule: nodes the SCNView holds
   (pointOfView) must never be recreated.
+
+## v5.3 (sent 2026-12-13, awaiting on-device confirmation)
+- v5.2 CONFIRMED by Mark: camera follows now ("Yeah, better now").
+- New bug: cannot leave spawn area. Cause: isBlocked returns were
+  inverted (open ground = blocked, inside a collider = free), so the
+  player was trapped in a bubble around Core/resources. Fixed;
+  canStand stuck-escape still works for saved overlaps.
+- Mark: compile takes too long, clean code more. Split the six
+  biggest files (GameModel 535, GameTypes 517, ChunkGen 484,
+  ContentView 467, GameCombat 405, GameActions 399) into smaller
+  files; largest file now ContentView 397, most under 300, so Swift
+  Playground's per-file thunks build faster in parallel. No gameplay
+  change from the splits; brace balance + duplicate-type audit clean.

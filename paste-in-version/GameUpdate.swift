@@ -211,21 +211,24 @@ extension GameModel {
 
     func isBlocked(at position: SCNVector3) -> Bool {
         // Squared distances only: this runs twice per frame.
+        // Blocked means INSIDE a collider. (This was once inverted -
+        // open ground counted as blocked - which trapped the player
+        // in a bubble around spawn. Keep the returns this way round.)
         if distanceSquaredXZ(position, corePosition) < 2.9 * 2.9 {
-            return false
+            return true
         }
         for building in buildings {
             if distanceSquaredXZ(position, building.position) < 2.0 * 2.0 {
-                return false
+                return true
             }
         }
         for resource in resources.values {
             let limit: Float = resource.kind.collisionRadius + 0.45
             if distanceSquaredXZ(position, resource.position) < limit * limit {
-                return false
+                return true
             }
         }
-        return true
+        return false
     }
 
     func updateCamera(snap: Bool) {

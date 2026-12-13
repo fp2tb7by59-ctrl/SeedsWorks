@@ -1,0 +1,249 @@
+import Foundation
+import SceneKit
+import UIKit
+
+// Starting, resetting and saving, split from GameModel.swift for build speed.
+
+extension GameModel {
+    // MARK: Starting / resetting
+
+    func randomSeed() {
+        let value: Int = Int.random(in: 1000...999999)
+        seedText = String(value)
+    }
+
+    func startNewGame() {
+        saveDeleted = false
+        let parsed: Int = Int(seedText.filter { $0.isNumber }) ?? 12345
+        let chosenSeed: Int = parsed == 0 ? 12345 : parsed
+        resetWorld(newSeed: chosenSeed)
+        inventory[.wood] = 15
+        inventory[.stone] = 10
+        showMessage("Left joystick moves (push fully to sprint). Harvest trees and stone, build from the hotbar.", seconds: 5)
+        phase = .playing
+        saveGame()
+    }
+
+    func continueGame() {
+        guard let data = UserDefaults.standard.data(forKey: saveKey) else {
+            showMessage("No saved world found.")
+            return
+        }
+        do {
+            let saved: SavedGame = try JSONDecoder().decode(SavedGame.self, from: data)
+            resetWorld(newSeed: saved.seed, loadChunks: false)
+            for kind in ResourceKind.allCases {
+                inventory[kind] = saved.inventory[kind.rawValue] ?? 0
+            }
+            remainingResources = saved.remainingResources
+            objectiveIndex = saved.objectiveIndex
+            totalHarvested = saved.totalHarvested
+            totalRefined = saved.totalRefined
+            totalCrystal = saved.totalCrystal
+            totalBuilt = saved.totalBuilt
+            clearedLairs = Set(saved.clearedLairs ?? [])
+            lairEnemyCounts = saved.lairEnemyCounts ?? [:]
+            enemiesDefeated = saved.enemiesDefeated ?? 0
+            playerHealth = saved.playerHealth ?? 100
+            axeLevel = saved.axeLevel ?? 0
+            pickLevel = saved.pickLevel ?? 0
+            swordLevel = saved.swordLevel ?? 0
+            hasArmor = saved.hasArmor ?? false
+            hasBoots = saved.hasBoots ?? false
+            hasBackpack = saved.hasBackpack ?? false
+            savedVillagerQuests = saved.villagerQuests ?? [:]
+            helperGuardMode = saved.helperGuardMode ?? false
+            fighterGuardMode = saved.fighterGuardMode ?? false
+            playerPosition = SCNVector3(x: saved.playerX, y: 0, z: saved.playerZ)
+            playerNode.position = playerPosition
+
+            for item in saved.buildings {
+                let position: SCNVector3 = SCNVector3(x: item.x, y: 0, z: item.z)
+                let visual: SCNNode = makeBuildingVisual(kind: item.kind, ghost: false)
+                visual.position = position
+                visual.eulerAngles.y = item.rotation
+                scene.rootNode.addChildNode(visual)
+                let building: Building = Building(id: item.id, kind: item.kind, position: position, rotation: item.rotation, outputKind: item.outputKind, node: visual)
+                buildings.append(building)
+            }
+            for item in saved.robots {
+                spawnRobot(at: SCNVector3(x: item.x, y: 0, z: item.z), id: item.id, kind: item.kind ?? .helper, health: item.health, carryKind: item.carryKind, carryAmount: item.carryAmount ?? 0)
+            }
+            // Credit resources that were riding belts at save time.
+            if let beltCargo = saved.beltCargo {
+                for rawKind in beltCargo {
+                    if let kind = ResourceKind(rawValue: rawKind) {
+                        _ = addResource(kind, 1, ignoreCapacity: true)
+                    }
+                }
+            }
+            saveDeleted = false
+            // Reload chunks last, so saved remaining amounts apply and
+            // resources do not spawn inside restored machines.
+            clearChunks()
+            loadInitialChunks()
+            seedText = String(saved.seed)
+            updateCamera(snap: true)
+            phase = .playing
+            showMessage("Welcome back to seed \(saved.seed).", seconds: 3)
+        } catch {
+            showMessage("That save could not be loaded. Start a new world.")
+            hasSave = false
+        }
+    }
+
+    func resetWorld(newSeed: Int, loadChunks: Bool = true) {
+        seed = newSeed
+        for kind in ResourceKind.allCases {
+            inventory[kind] = 0
+        }
+        objectiveIndex = 0
+        totalHarvested = 0
+        totalRefined = 0
+        totalCrystal = 0
+        totalBuilt = 0
+        enemiesDefeated = 0
+        playerHealth = 100
+        hurtTimer = 99
+        jumpY = 0
+        jumpVelocity = 0
+        elapsed = 0
+        selectedBuilding = nil
+        showCrafting = false
+        showMap = false
+        talkingVillager = nil
+        axeLevel = 0
+        pickLevel = 0
+        swordLevel = 0
+        hasArmor = false
+        hasBoots = false
+        hasBackpack = false
+        helperGuardMode = false
+        fighterGuardMode = false
+        sprinting = false
+        joystickX = 0
+        joystickY = 0
+        velocityX = 0
+        velocityZ = 0
+        playerPosition = SCNVector3(x: 0, y: 0, z: 7)
+        playerHeading = Float.pi
+        cameraYaw = 0
+        cameraPitch = 0.48
+        cameraDistance = 15
+        remainingResources = [:]
+        buildings = []
+        robots = []
+        enemies = []
+        lairs = [:]
+        clearedLairs = []
+        lairEnemyCounts = [:]
+        beltItems = []
+        villagers = []
+        savedVillagerQuests = [:]
+        previewNode = nil
+        previewBaseMaterial = nil
+
+        // Rebuild inside the SAME scene object: SwiftUI may not swap the
+        // SCNView's scene, which left the old world on screen while the
+        // game (and map) moved in the new one.
+        setupScene()
+        if loadChunks {
+            loadInitialChunks()
+        }
+        updateCamera(snap: true)
+    }
+
+    func pauseGame() {
+        if phase == .playing {
+            phase = .paused
+            joystickX = 0
+            joystickY = 0
+            saveGame()
+        }
+    }
+
+    func resumeGame() {
+        phase = .playing
+    }
+
+    func saveAndGoToMenu() {
+        saveGame()
+        phase = .menu
+        joystickX = 0
+        joystickY = 0
+    }
+
+    // MARK: Saving
+
+    func saveGame() {
+        if saveDeleted {
+            return
+        }
+        if phase == .menu && buildings.isEmpty && totalHarvested == 0 {
+            return
+        }
+        var savedInventory: [String: Int] = [:]
+        for kind in ResourceKind.allCases {
+            savedInventory[kind.rawValue] = amount(kind)
+        }
+        var savedBuildings: [SavedBuilding] = []
+        for building in buildings {
+            let item: SavedBuilding = SavedBuilding(
+                id: building.id,
+                kind: building.kind,
+                x: building.position.x,
+                z: building.position.z,
+                rotation: building.rotation,
+                outputKind: building.outputKind
+            )
+            savedBuildings.append(item)
+        }
+        var savedRobots: [SavedRobot] = []
+        for robot in robots {
+            savedRobots.append(SavedRobot(id: robot.id, x: robot.position.x, z: robot.position.z, kind: robot.kind, health: robot.health, carryKind: robot.carryKind, carryAmount: robot.carryAmount))
+        }
+        // Remember partially harvested nodes that are currently loaded.
+        for resource in resources.values {
+            if resource.amount == resource.kind.startingAmount {
+                remainingResources.removeValue(forKey: resource.id)
+            } else {
+                remainingResources[resource.id] = resource.amount
+            }
+        }
+        let saved: SavedGame = SavedGame(
+            seed: seed,
+            inventory: savedInventory,
+            buildings: savedBuildings,
+            robots: savedRobots,
+            playerX: playerPosition.x,
+            playerZ: playerPosition.z,
+            objectiveIndex: objectiveIndex,
+            remainingResources: remainingResources,
+            totalHarvested: totalHarvested,
+            totalRefined: totalRefined,
+            totalCrystal: totalCrystal,
+            totalBuilt: totalBuilt,
+            clearedLairs: Array(clearedLairs),
+            lairEnemyCounts: lairEnemyCounts,
+            playerHealth: playerHealth,
+            enemiesDefeated: enemiesDefeated,
+            axeLevel: axeLevel,
+            pickLevel: pickLevel,
+            swordLevel: swordLevel,
+            hasArmor: hasArmor,
+            hasBoots: hasBoots,
+            hasBackpack: hasBackpack,
+            villagerQuests: currentVillagerQuests(),
+            helperGuardMode: helperGuardMode,
+            fighterGuardMode: fighterGuardMode,
+            beltCargo: beltItems.map { $0.kind.rawValue }
+        )
+        do {
+            let data: Data = try JSONEncoder().encode(saved)
+            UserDefaults.standard.set(data, forKey: saveKey)
+            hasSave = true
+        } catch {
+            // Saving is best-effort; gameplay continues either way.
+        }
+    }
+}
