@@ -1,0 +1,62 @@
+# SeedWorks — code map
+
+Swift Playground iPad game (SwiftUI + SceneKit, no external assets).
+Open `SeedWorks.swiftpm` in Swift Playground and Run.
+`paste-in-version/` holds the same Swift files for manual pasting.
+
+## Files
+
+| File | What lives there |
+|---|---|
+| `SeedWorks.swiftpm/App.swift` | App entry point. |
+| `SeedWorks.swiftpm/Package.swift` | Swift Playground manifest (iOS 17.5, Swift 5 mode). |
+| `SeedWorks.swiftpm/ContentView.swift` | All UI: menu, clean HUD (exact positions, no full-screen layers), joystick, hotbar, crafting panel, map panel, villager talk panel, pause. |
+| `SeedWorks.swiftpm/GameTypes.swift` | Enums and data: resources, node kinds, building kinds + costs/power, robots, enemies, lairs, belt items, villagers, quests, recipes, save structs, seeded RNG. |
+| `SeedWorks.swiftpm/GameModel.swift` | Game state (`GameModel` ObservableObject), inventory, power/storage, objectives, start/continue/reset, saving to UserDefaults. |
+| `SeedWorks.swiftpm/GameWorld.swift` | Scene setup, player/core models, shape helpers, chunk streaming + seeded world generation (biomes, ponds, lairs), resource/building/robot/enemy/villager visuals. |
+| `SeedWorks.swiftpm/GameActions.swift` | Harvesting, build ghost preview + placement validation, helper robots, machine production timers. |
+| `SeedWorks.swiftpm/GameCombat.swift` | Conveyor transport (belt chaining + item delivery), player attack/jump, enemy AI, fighter robots, damage/death/lair clearing. |
+| `SeedWorks.swiftpm/GameCrafting.swift` | Recipe list, crafting rules (table required, tool tiers), demolish with refund. |
+| `SeedWorks.swiftpm/GameVillagers.swift` | Villagers moving in as the base grows, wandering, daily quests + rewards. |
+| `SeedWorks.swiftpm/GameUpdate.swift` | Per-frame tick: movement + limb swing, camera (explicit world-up), day cycle, chunk streaming, autosave. |
+
+## Systems at a glance
+
+- **World**: endless 44 m chunks, radius 2 streaming around the player.
+  Deterministic RNG from `seed + chunk coords` (`chunkSeed`), so the same
+  seed always generates the same world. Chunk (0,0) is centred on the Core.
+  Biomes: forest / meadow / desert / rocky; ponds, cacti, mushrooms;
+  crystal far from spawn; enemy lairs (~1 in 5 chunks beyond 55 m)
+  guarding Rich Crystal Rocks.
+- **Building**: ghost preview snapped to a 2 m grid, green/red base plate,
+  validity hints (cost, overlap, required resource within 9 m).
+  Most things are crafted at a **Crafting Table**; cost is paid on CONFIRM.
+- **Machines**: extractors/miner/drill produce on timers; refinery converts
+  ore to plates/wire; storage +200; solar +25 power; low power slows
+  machines to 30%. Output rides **conveyor belts** (nearest belt, chains
+  belt-to-belt, delivers to Core/nearest Silo) when a belt is nearby.
+- **Robots**: helpers seek/harvest/deliver (roam or base-only mode);
+  fighters follow in formation or guard the base and auto-attack.
+- **Enemies**: lair colonies patrol/chase/attack player and robots;
+  health bars, loot, lair-clear bonus; cleared state and remaining
+  guard counts are saved.
+- **Villagers**: 1 + 1 per 5 buildings (max 6) move into the base,
+  wander, and give a daily quest each (deliver/harvest/build/refine/
+  defeat/clear lair) with rewards. Quests reset each real-world day.
+- **Tools/upgrades**: axe/pickaxe/sword tiers, armor, swift boots,
+  big backpack, repair kit — crafted at the table.
+- **Save**: UserDefaults JSON (`SeedWorksSaveV1`), autosave every 20 s.
+  New fields are optional so older saves still decode.
+
+## Conventions (learned the hard way)
+
+- Never bare `.pi` — always `Float.pi` (Swift Playground ambiguity error).
+- Camera always `look(at:up:localFront:)` with up `(0,1,0)` or it rolls.
+- HUD controls use exact `.position(...)`; full-screen frames/stacks
+  swallow joystick and camera touches.
+- Camera drag is right-side only; joystick is the topmost control.
+- Break up dense expressions; audit helper argument labels at every
+  call site before sending a version (no local Swift toolchain —
+  the iPad is the compiler).
+- Each sent version: copy files to `paste-in-version/`, zip, `unzip -t`,
+  git commit + tag `vN`, update `PROJECT_LOG.md`, push to GitHub.

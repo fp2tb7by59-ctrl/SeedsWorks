@@ -1,0 +1,89 @@
+# SeedWorks — project memory & checkpoints
+
+Mark asked (2026-12-13) for a new Swift game for iPad / Swift Playground
+(no Mac): resources, machines, robots, 3D, joystick character, buildable
+extractors for trees/stone/minerals, refineries, storage, big explorable
+world with seed generation. This is a separate game from Dead Factory;
+do not overwrite that project.
+
+## How to work on this project
+- Swift Playground on iPad only. Package.swift mirrors the proven
+  Dead Factory manifest (`swiftLanguageModes: [.v5]`, iOS 17.5).
+- Never use bare `.pi`; always `Float.pi`. Camera uses explicit
+  world-up `look(at:up:localFront:)` with up (0,1,0).
+- Before sending: copy Swift files to `paste-in-version/`, zip
+  `SeedWorks.swiftpm paste-in-version README.md`, `unzip -t`, commit, tag.
+- No Swift toolchain on Luna's machine: static audit only, Mark's iPad
+  is the real build test. Ask for a screenshot of the first error.
+
+## v1 (sent 2026-12-13, awaiting on-device confirmation)
+- Endless seeded chunk world (44 m chunks, radius 2 streaming,
+  deterministic SplitMix-style RNG from seed + chunk coords; biomes:
+  forest/meadow/desert/rocky; crystal only >75 m from spawn;
+  harvested amounts remembered per node id, pruned when untouched).
+- Third-person character, left joystick, drag-orbit camera, zoom,
+  sprint, slide-along collision, harvest button with nearby prompt.
+- Build ghost preview snapped to 2 m grid, green/red base plate,
+  validity hints (cost, overlap, required resource within 9 m),
+  Rotate + CONFIRM, stays selected for repeat placement.
+- Machines: Lumber Extractor, Stone Miner, Mineral Drill (output =
+  nearest mineral), Refinery (2 iron ore→plate, 1 copper ore→2 wire),
+  Storage Silo (+200), Solar Panel (+25 power), Conveyor (+50% speed
+  to machines within 8 m), Helper Robot (seeks/harvests 5/delivers to
+  Core or nearest Silo, robots spread across targets).
+- Power: Core 35 + solar; overuse slows machines to 30%.
+- Objective chain with rewards, day cycle, autosave to UserDefaults
+  (seed, inventory, buildings, robots, player, objectives, node amounts).
+- Files: App, ContentView, GameTypes, GameModel, GameWorld,
+  GameActions, GameUpdate (~2,700 lines).
+
+## v2 (sent 2026-12-13, awaiting on-device confirmation)
+- Mark reported: player cannot move; wanted Minecraft-style UI, conveyor
+  belts, better player model, enemy colonies with lairs guarding special
+  material rocks, fighter robots, better joystick.
+- Movement fix: v1 HUD full-screen stacks likely covered the joystick.
+  v2 look-drag is right-side only, decorative HUD is hit-test disabled,
+  joystick is the topmost control, bigger (154pt), deadzone, push fully
+  to sprint. Also fixed chunk centring (chunk 0 now centred on Core, so
+  starter resources really are around spawn).
+- Minecraft-style UI: hotbar (Hand + 8 machines), hearts, crosshair,
+  square panels, resource slots top, inventory grid (all machines incl.
+  Fighter), round Harvest/Attack/Jump/zoom buttons right.
+- Player model: blocky head with hair/cap/face, jacket/pockets/belt,
+  backpack with tanks, swinging arms/legs, jump.
+- Conveyors really transport: machine output rides nearest belt, chains
+  belt-to-belt (max 8), delivers to Core/nearest Silo; animated stripes.
+- Enemy lairs: ~1 in 5 chunks beyond 55m has a colony (3-5 rusty mech
+  guards, brute in larger colonies) around a Rich Crystal Rock (30
+  crystal), totem/banner/spikes/scorched ring. Guards patrol, chase and
+  attack player/robots; health bars, loot, lair-clear bonus (+4 crystal,
+  +2 plates), cleared state + remaining guards saved. Player health,
+  regen, death respawn at Core dropping some wood/stone.
+- Fighter Robots: follow in formation, auto-attack enemies, health,
+  can be destroyed; buildable from Inventory.
+- Save format extended with optional fields so v1 saves still decode.
+
+## v3 (sent 2026-12-13, awaiting on-device confirmation)
+- Mark screenshot: camera stuck top-down, player hidden behind tree.
+  Cause: v2 HUD full-screen frames swallowed camera drag. Fix: HUD now
+  exact .position layout, zero full-screen frames, camera drag right
+  side, lower default pitch, 🎥 reset-camera button, glowing ring at
+  player feet.
+- Mark direction: NO tower defense. Yes crafting, more world, villagers
+  with daily quests (Stardew-style, more villagers as base grows),
+  QoL. Clean UI; most crafting at a Crafting Table.
+- Clean screen: objective top-left only, hotbar = Hand/Table/Axe/Pick/
+  Sword, resource counts moved into crafting panel, hearts+power above
+  hotbar, Craft/Map/Camera/Pause top-right.
+- Crafting Table building; recipes: all machines/robots (place ghost,
+  pay on confirm), axe/pickaxe/sword tiers (yield/damage), armor, swift
+  boots, big backpack, repair kit. Table required within 7m.
+- Villagers: 1 + 1 per 5 buildings (max 6), named, wander base, daily
+  quests (deliver/harvest/build/refine/defeat/clear lair) with rewards,
+  quest marker, talk panel; quests saved, reset each real day.
+- World: ponds with reeds, desert cacti, forest mushrooms.
+- QoL: minimap panel, demolish nearest (half refund), helper/fighter
+  robot mode toggles, haptic on craft.
+- Code pushed to GitHub: github.com/fp2tb7by59-ctrl/SeedsWorks (public,
+  created by Mark 2026-12-13) with CODE_MAP.md as Luna's durable code
+  map; push every new version there too.

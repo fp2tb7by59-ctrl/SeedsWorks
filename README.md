@@ -1,1 +1,56 @@
-# SeedsWorks
+# SeedWorks — iPad Swift Playground game (v3)
+
+A 3D resource / machines / robots game. Explore an endless seeded world,
+harvest trees, stone, iron, copper and crystal, build extractors,
+refineries and storage, and let helper robots gather for you.
+
+## Open it on your iPad
+
+1. Save `SeedWorks-iPad-v3.zip` to Files and unzip it.
+2. Open the `SeedWorks.swiftpm` folder in Swift Playground.
+3. Tap Run. Landscape works best.
+
+If Swift Playground will not open the `.swiftpm` package, use the
+`paste-in-version` folder instead: create a new App project in Swift
+Playground, then add/replace these files with the ones in that folder:
+`ContentView.swift`, `GameTypes.swift`, `GameModel.swift`,
+`GameWorld.swift`, `GameActions.swift`, `GameUpdate.swift`, `GameCombat.swift`, `GameCrafting.swift`, `GameVillagers.swift`.
+(Keep the App file Swift Playground created for you.)
+
+## How to play
+
+- **Left joystick** moves — push it fully to sprint. **Drag the right
+  side** of the screen to orbit the camera. `+` / `−` zoom, ⬆️ jumps.
+- Walk up to a tree, rock or deposit and tap **⛏️ Harvest**.
+  Tap **⚔️ Attack** to fight enemies.
+- Choose a machine from the **hotbar** at the bottom (or 🎒 Inventory
+  for everything, including Fighter Robots). It appears as a ghost in front
+  of you. **Green plate = good spot, red = problem** (the hint says why).
+  Rotate, then tap **CONFIRM**. It stays selected so you can place
+  another copy if you can afford it.
+- Extractors must be near the right resource:
+  Lumber Extractor near trees, Stone Miner near stone,
+  Mineral Drill near iron / copper / crystal.
+- **Refinery** turns 2 Iron Ore → 1 Iron Plate and
+  1 Copper Ore → 2 Copper Wire automatically.
+- **Storage Silo** adds +200 space. **Solar Panel** adds +25 power.
+  **Conveyor** makes machines within 8 m run 50% faster.
+- **Helper Robots** harvest on their own and deliver to the Core or
+  the nearest Storage Silo.
+- Machines need power. If you use more than you generate, everything
+  runs slowly until you build more Solar Panels.
+- The world is **endless**: new seeded chunks generate as you explore
+  and unload behind you. Same seed = same world. Crystal only appears
+  far from spawn, so explore!
+- Follow the 🎯 objective at the top left for rewards.
+- Your world **saves automatically** every 20 seconds and when you
+  pause. Use **Continue Saved World** on the menu to come back.
+
+## v3 notes
+
+- Built for Swift Playground on iPad (no Mac, no developer account).
+- Code was audited by hand (call sites, argument labels, no bare `.pi`,
+  explicit camera world-up) but could not be compiled here — there is
+  no Swift/iOS toolchain on Luna's machine. Your iPad is the real test.
+- If it fails to build, send Luna a screenshot of the first error
+  (file + message) and it will be fixed across the whole codebase.
