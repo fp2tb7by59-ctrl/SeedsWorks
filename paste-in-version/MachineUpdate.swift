@@ -27,13 +27,13 @@ extension GameModel {
             visual.position = previewPosition
             visual.eulerAngles.y = previewRotation
             scene.rootNode.addChildNode(visual)
-            let output: ResourceKind? = outputKindForExtractor(kind: kind, at: previewPosition)
+            let output: ResourceKind? = outputKindForExtractor(kind: kind, at: previewPosition, rotation: previewRotation)
             let building: Building = Building(id: UUID(), kind: kind, position: previewPosition, rotation: previewRotation, outputKind: output, node: visual)
             buildings.append(building)
             if kind == .storage {
-                showMessage("🛢️ Storage increased to \(storageCapacity).", seconds: 3)
+                showMessage("📦 Big Chest placed! Storage is now \(storageCapacity). Belts and robots can connect to it.", seconds: 4)
             } else if kind == .craftingTable {
-                showMessage("🔨 Crafting Table placed! Stand near it and tap 🔨 Craft.", seconds: 4)
+                showMessage("🔨 Crafting Table placed! Stand near it and open 📦 Inventory.", seconds: 4)
             } else if kind == .solarPanel {
                 showMessage("☀️ Power is now \(powerUsed)/\(powerGenerated).", seconds: 3)
             } else {
@@ -110,7 +110,10 @@ extension GameModel {
 
             switch building.kind {
             case .lumberExtractor:
-                if building.timer >= 3.5 {
+                // Extractors only work on what they face.
+                if facedResource(kind: building.kind, at: building.position, rotation: building.rotation) == nil {
+                    building.timer = 0
+                } else if building.timer >= 3.5 {
                     if produceResource(.wood, from: building) {
                         building.timer = 0
                     } else {
@@ -118,7 +121,9 @@ extension GameModel {
                     }
                 }
             case .stoneMiner:
-                if building.timer >= 4.0 {
+                if facedResource(kind: building.kind, at: building.position, rotation: building.rotation) == nil {
+                    building.timer = 0
+                } else if building.timer >= 4.0 {
                     if produceResource(.stone, from: building) {
                         building.timer = 0
                     } else {
@@ -126,8 +131,11 @@ extension GameModel {
                     }
                 }
             case .mineralDrill:
-                if building.timer >= 5.0 {
-                    let output: ResourceKind = building.outputKind ?? .ironOre
+                if facedResource(kind: building.kind, at: building.position, rotation: building.rotation) == nil {
+                    building.timer = 0
+                } else if building.timer >= 5.0 {
+                    let faced = facedResource(kind: building.kind, at: building.position, rotation: building.rotation)
+                    let output: ResourceKind = faced?.kind.resource ?? building.outputKind ?? .ironOre
                     if produceResource(output, from: building) {
                         building.timer = 0
                     } else {
@@ -164,7 +172,15 @@ extension GameModel {
                         building.timer = 2.0
                     }
                 }
-            case .storage, .solarPanel, .conveyor, .robot, .fighterRobot, .craftingTable:
+            case .storage:
+                // A belt whose start touches the chest and points away
+                // pulls items out of storage, one every few seconds.
+                if building.timer >= 3.0 {
+                    building.timer = 0
+                    chestOutput(from: building)
+                }
+            case .solarPanel, .conveyor, .robot, .fighterRobot, .craftingTable,
+                 .floor, .wall, .windowWall, .door, .roof, .fence:
                 building.timer = 0
             }
         }

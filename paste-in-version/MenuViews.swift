@@ -98,7 +98,7 @@ struct MenuOverlayView: View {
                         Text("🕹️ Left joystick moves — push fully to sprint. Drag the right side to look. 🎥 resets camera.")
                         Text("🔨 Place a Crafting Table from the hotbar. Most crafting happens at the table.")
                         Text("⛏️ Harvest, ⚔️ Attack, ⬆️ Jump. Craft axes, pickaxes, swords and upgrades.")
-                        Text("➡️ Conveyor belts carry output to the Core or a Silo. Chain them!")
+                        Text("➡️ Conveyor belts carry items to the Core or a Big Chest. Chain them! Extractors must face their resource.")
                         Text("🤖 Helper Robots harvest. 🛡️ Fighter Robots follow and fight.")
                         Text("🏡 Villagers move in as your base grows. Talk to them for daily quests.")
                         Text("👹 Enemy colonies guard Rich Crystal Rocks in their lairs.")

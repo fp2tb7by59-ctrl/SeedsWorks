@@ -17,7 +17,7 @@ struct CraftingPanelView: View {
                 .onTapGesture { model.showCrafting = false }
             VStack(spacing: 10) {
                 HStack {
-                    Text("🔨 Crafting Table")
+                    Text(model.nearCraftingTable ? "🔨 Crafting Table" : "📦 Inventory")
                         .font(.system(size: 20, weight: .heavy, design: .monospaced))
                         .foregroundColor(.white)
                     Spacer()
@@ -45,17 +45,34 @@ struct CraftingPanelView: View {
                         .overlay(Rectangle().stroke(Color.white.opacity(0.4), lineWidth: 2))
                     }
                 }
-                if !model.hasCraftingTable {
-                    Text("Place a Crafting Table first: hotbar 🔨 Table (costs 8 🪵), then stand near it.")
+                if !model.nearCraftingTable {
+                    // Inventory away from a table: your resources, plus
+                    // the one thing you can craft by hand - the table.
+                    // Everything else is built at the Crafting Table.
+                    Text(model.hasCraftingTable ? "Walk to your Crafting Table to build machines, tools and house pieces. 🔨" : "Craft a Crafting Table here, place it, then stand near it to build everything else.")
                         .font(.system(size: 14, weight: .bold, design: .monospaced))
                         .foregroundColor(.yellow)
                         .multilineTextAlignment(.center)
-                } else if !model.nearCraftingTable {
-                    Text("Walk to your Crafting Table to craft. 🔨")
-                        .font(.system(size: 14, weight: .bold, design: .monospaced))
-                        .foregroundColor(.yellow)
-                        .multilineTextAlignment(.center)
-                }
+                    Button(action: {
+                        model.showCrafting = false
+                        model.selectBuilding(.craftingTable)
+                    }) {
+                        VStack(spacing: 4) {
+                            Text("🔨")
+                                .font(.system(size: 34))
+                            Text("Craft Crafting Table")
+                                .font(.system(size: 16, weight: .heavy, design: .monospaced))
+                            Text("8 🪵 Wood")
+                                .font(.system(size: 13, weight: .bold, design: .monospaced))
+                        }
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 34)
+                        .padding(.vertical, 14)
+                        .background(Color.green.opacity(0.85))
+                        .overlay(Rectangle().stroke(Color.white.opacity(0.6), lineWidth: 2))
+                    }
+                    Spacer()
+                } else {
                 HStack(spacing: 8) {
                     ForEach(RecipeCategory.allCases, id: \.self) { category in
                         Button(action: { craftCategory = category }) {
@@ -76,6 +93,7 @@ struct CraftingPanelView: View {
                         }
                     }
                     .padding(.horizontal, 2)
+                }
                 }
                 HStack(spacing: 8) {
                     Button(action: {

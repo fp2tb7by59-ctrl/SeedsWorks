@@ -28,7 +28,7 @@ extension GameModel {
                 title: kind.title,
                 icon: kind.icon,
                 detail: kind.detail,
-                category: .machines,
+                category: kind.isBuildingPiece ? .building : .machines,
                 cost: kind.cost,
                 buildingKind: kind,
                 needsTable: true

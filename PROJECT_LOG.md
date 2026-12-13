@@ -162,3 +162,29 @@ do not overwrite that project.
   files; largest file now ContentView 397, most under 300, so Swift
   Playground's per-file thunks build faster in parallel. No gameplay
   change from the splits; brace balance + duplicate-type audit clean.
+
+## v6 (sent 2026-12-14, awaiting on-device confirmation)
+- Mark confirmed v5.3 "a little better" (can explore). Requests:
+  extractors must face their resource; Craft button -> Inventory
+  (craft table by hand, rest at table); silo -> big chest with
+  conveyor/robot input+output; building materials incl. roofs;
+  check code 3 times before pushing; ideas welcome.
+- Extractors: facedResource() cone check (front = local +Z, glowing
+  ground arrow), placement hint says rotate to face, production
+  pauses when nothing faced, ghost starts facing camera direction.
+- Inventory: top button 📦 Inventory; away from table shows resources
+  + Craft Crafting Table only; near table shows Machines/Building/
+  Tools/Upgrades tabs. Hotbar Table slot removed.
+- Big Chest (storage kind, save-compatible): +300, chest visual with
+  in/out ports; belts/robots deliver in; belt pointing away pulls
+  stored items out every 3s (capacity + direction guards).
+- Building pieces: floor, wall, window wall, door (open, walkable),
+  roof, fence. Tile on 2m grid, floor/roof layer with walls, machines
+  can sit on floors; walls/windows/fences block, floor/door/roof don't.
+- Checked 3x as asked: (1) balance/dup/size scan caught a missing
+  brace in BuildingTypes; (2) call-site + exhaustive-switch scan;
+  (3) independent audit - no compile errors, 3 logic issues fixed
+  (chest belt limbo, floors blocking machines, duplicate layers).
+  Placement.swift split out to keep files small.
+- Ideas offered to Mark: villager beds/houses, chest filters,
+  extractor upgrades, lamp post, stairs/second floor.

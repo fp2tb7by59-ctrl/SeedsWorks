@@ -25,7 +25,8 @@ Open `SeedWorks.swiftpm` in Swift Playground and Run.
 | `SeedWorks.swiftpm/ChunkGen.swift` | Chunk streaming + seeded world generation (biomes, ponds, lairs). |
 | `SeedWorks.swiftpm/ResourceVisuals.swift` | Resource and tree visuals. |
 | `SeedWorks.swiftpm/EntityVisuals.swift` | Building, robot, enemy, lair and villager visuals. |
-| `SeedWorks.swiftpm/GameActions.swift` | Harvesting, build ghost preview + placement validation. |
+| `SeedWorks.swiftpm/GameActions.swift` | Harvesting, build ghost preview. |
+| `SeedWorks.swiftpm/Placement.swift` | Placement validation, extractor facing rules. |
 | `SeedWorks.swiftpm/MachineUpdate.swift` | Build confirmation, machine production timers. |
 | `SeedWorks.swiftpm/GameRobots.swift` | Helper/fighter robot behaviour. |
 | `SeedWorks.swiftpm/GameSaveTypes.swift` | Codable save-data structs. |
@@ -49,7 +50,9 @@ Open `SeedWorks.swiftpm` in Swift Playground and Run.
 - **Machines**: extractors/miner/drill produce on timers; refinery converts
   ore to plates/wire; storage +200; solar +25 power; low power slows
   machines to 30%. Output rides **conveyor belts** (nearest belt, chains
-  belt-to-belt, delivers to Core/nearest Silo) when a belt is nearby.
+  belt-to-belt, delivers to Core/nearest Big Chest) when a belt is nearby.
+  A belt pointing away from a Big Chest pulls stored items out of it.
+  Extractors must FACE their resource (front arrow) or they pause.
 - **Robots**: helpers seek/harvest/deliver (roam or base-only mode);
   fighters follow in formation or guard the base and auto-attack.
 - **Enemies**: lair colonies patrol/chase/attack player and robots;

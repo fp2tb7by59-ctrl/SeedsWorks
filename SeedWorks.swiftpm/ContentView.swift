@@ -143,9 +143,9 @@ struct ContentView: View {
                 .position(x: 14 + min(370, width * 0.44) / 2, y: 36)
                 .allowsHitTesting(false)
 
-            // Top-right buttons: Craft, Map, Camera, Pause
+            // Top-right buttons: Inventory, Map, Camera, Pause
             HStack(spacing: 8) {
-                squareButton(title: "🔨", label: "Craft") {
+                squareButton(title: "📦", label: "Inventory") {
                     model.showCrafting.toggle()
                 }
                 squareButton(title: "🗺️", label: "Map") {
@@ -194,7 +194,7 @@ struct ContentView: View {
             .position(x: width / 2, y: height - 84)
             .allowsHitTesting(false)
 
-            // Hotbar: Hand, Table, Axe, Pickaxe, Sword
+            // Hotbar: Hand, Axe, Pickaxe, Sword (table is crafted from Inventory)
             hotbar
                 .position(x: width / 2, y: height - 42)
 
@@ -278,10 +278,9 @@ struct ContentView: View {
     private var hotbar: some View {
         HStack(spacing: 0) {
             hotbarSlot(index: 0, icon: "✋", label: "Hand")
-            hotbarSlot(index: 1, icon: "🔨", label: "Table")
-            hotbarSlot(index: 2, icon: "🪓", label: model.axeLevel > 0 ? "Axe \(model.axeLevel)" : "Axe")
-            hotbarSlot(index: 3, icon: "⛏️", label: model.pickLevel > 0 ? "Pick \(model.pickLevel)" : "Pick")
-            hotbarSlot(index: 4, icon: "🗡️", label: model.swordLevel > 0 ? "Sword \(model.swordLevel)" : "Sword")
+            hotbarSlot(index: 1, icon: "🪓", label: model.axeLevel > 0 ? "Axe \(model.axeLevel)" : "Axe")
+            hotbarSlot(index: 2, icon: "⛏️", label: model.pickLevel > 0 ? "Pick \(model.pickLevel)" : "Pick")
+            hotbarSlot(index: 3, icon: "🗡️", label: model.swordLevel > 0 ? "Sword \(model.swordLevel)" : "Sword")
         }
         .padding(4)
         .background(Color.black.opacity(0.55))
@@ -292,19 +291,15 @@ struct ContentView: View {
         let selected: Bool = selectedSlot == index
         return Button(action: {
             selectedSlot = index
-            if index == 1 {
-                model.selectBuilding(.craftingTable)
-            } else {
-                if model.selectedBuilding != nil {
-                    model.cancelBuild()
-                }
-                if index == 2 && model.axeLevel == 0 {
-                    model.showMessage("🪓 Craft an axe at your Crafting Table 🔨")
-                } else if index == 3 && model.pickLevel == 0 {
-                    model.showMessage("⛏️ Craft a pickaxe at your Crafting Table 🔨")
-                } else if index == 4 && model.swordLevel == 0 {
-                    model.showMessage("🗡️ Craft a sword at your Crafting Table 🔨")
-                }
+            if model.selectedBuilding != nil {
+                model.cancelBuild()
+            }
+            if index == 1 && model.axeLevel == 0 {
+                model.showMessage("🪓 Craft an axe at your Crafting Table (📦 Inventory near it)")
+            } else if index == 2 && model.pickLevel == 0 {
+                model.showMessage("⛏️ Craft a pickaxe at your Crafting Table (📦 Inventory near it)")
+            } else if index == 3 && model.swordLevel == 0 {
+                model.showMessage("🗡️ Craft a sword at your Crafting Table (📦 Inventory near it)")
             }
         }) {
             VStack(spacing: 1) {

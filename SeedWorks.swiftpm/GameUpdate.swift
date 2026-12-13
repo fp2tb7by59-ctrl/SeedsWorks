@@ -218,7 +218,9 @@ extension GameModel {
             return true
         }
         for building in buildings {
-            if distanceSquaredXZ(position, building.position) < 2.0 * 2.0 {
+            if !building.kind.blocksMovement { continue }
+            let radius: Float = building.kind.isBuildingPiece ? 1.15 : 2.0
+            if distanceSquaredXZ(position, building.position) < radius * radius {
                 return true
             }
         }

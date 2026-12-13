@@ -71,12 +71,27 @@ extension GameModel {
             _ = addSphere(radius: 0.16, color: UIColor(rgb: 0xFFE08A), x: -0.9, y: 1.95, z: 0.84, parent: root, emissive: true)
 
         case .storage:
-            _ = addCylinder(radius: 1.25, height: 3.1, color: UIColor(rgb: 0xC7CDD4), x: 0, y: 1.77, z: 0, parent: root)
-            _ = addCone(topRadius: 0.12, bottomRadius: 1.45, height: 0.95, color: accent, x: 0, y: 3.8, z: 0, parent: root)
-            _ = addCylinder(radius: 1.3, height: 0.22, color: steel, x: 0, y: 1.05, z: 0, parent: root)
-            _ = addCylinder(radius: 1.3, height: 0.22, color: steel, x: 0, y: 2.45, z: 0, parent: root)
-            _ = addBox(width: 0.75, height: 1.15, depth: 0.14, color: darkSteel, x: 0, y: 0.82, z: 1.24, parent: root)
-            _ = addSphere(radius: 0.15, color: UIColor(rgb: 0x7CFC9A), x: 0, y: 1.62, z: 1.3, parent: root, emissive: true)
+            // Big Chest: wide wooden chest with a curved lid, metal
+            // bands, a lock, and belt/robot ports on both sides.
+            // Green port = items in, orange port = items out.
+            let chestWood: UIColor = UIColor(rgb: 0x8A5A33)
+            let chestDark: UIColor = UIColor(rgb: 0x65401F)
+            _ = addBox(width: 3.4, height: 1.7, depth: 2.3, color: chestWood, x: 0, y: 1.05, z: 0, parent: root)
+            _ = addBox(width: 3.55, height: 0.55, depth: 2.45, color: chestDark, x: 0, y: 2.15, z: 0, parent: root)
+            _ = addBox(width: 3.2, height: 0.4, depth: 2.1, color: chestWood, x: 0, y: 2.6, z: 0, parent: root)
+            for bandX in [-1.35, 0.0, 1.35] as [Float] {
+                _ = addBox(width: 0.28, height: 2.75, depth: 2.5, color: darkSteel, x: bandX, y: 1.45, z: 0, parent: root)
+            }
+            _ = addBox(width: 0.62, height: 0.78, depth: 0.16, color: UIColor(rgb: 0xFFD166), x: 0, y: 1.75, z: 1.22, parent: root, emissive: true)
+            _ = addSphere(radius: 0.16, color: darkSteel, x: 0, y: 1.62, z: 1.34, parent: root)
+            // Side ports where conveyors connect.
+            _ = addBox(width: 0.18, height: 0.95, depth: 1.25, color: UIColor(rgb: 0x2B3138), x: -1.78, y: 0.95, z: 0, parent: root)
+            _ = addBox(width: 0.18, height: 0.95, depth: 1.25, color: UIColor(rgb: 0x2B3138), x: 1.78, y: 0.95, z: 0, parent: root)
+            _ = addSphere(radius: 0.17, color: UIColor(rgb: 0x35C759), x: -1.9, y: 1.75, z: 0, parent: root, emissive: true)
+            _ = addSphere(radius: 0.17, color: UIColor(rgb: 0xFF8A3D), x: 1.9, y: 1.75, z: 0, parent: root, emissive: true)
+            // A few stored crates on top.
+            _ = addBox(width: 0.7, height: 0.55, depth: 0.7, color: UIColor(rgb: 0x9A6735), x: -1.05, y: 3.05, z: 0.3, parent: root)
+            _ = addBox(width: 0.55, height: 0.45, depth: 0.55, color: UIColor(rgb: 0x8B9299), x: 0.95, y: 3.0, z: -0.25, parent: root)
 
         case .solarPanel:
             _ = addCylinder(radius: 0.18, height: 1.5, color: steel, x: 0, y: 0.95, z: 0, parent: root)
@@ -139,12 +154,75 @@ extension GameModel {
             _ = addBox(width: 0.34, height: 0.34, depth: 0.08, color: UIColor(rgb: 0xFFD166), x: 0, y: 1.62, z: -0.69, parent: root, emissive: true)
             _ = addBox(width: 0.34, height: 0.34, depth: 0.08, color: UIColor(rgb: 0xFF9DE2), x: 0.5, y: 1.62, z: -0.69, parent: root, emissive: true)
 
+        case .floor:
+            _ = addBox(width: 2.05, height: 0.18, depth: 2.05, color: UIColor(rgb: 0xB07B45), x: 0, y: 0.3, z: 0, parent: root)
+            for plank in -1...1 {
+                _ = addBox(width: 2.05, height: 0.05, depth: 0.09, color: UIColor(rgb: 0x7A4E2A), x: 0, y: 0.41, z: Float(plank) * 0.66, parent: root)
+            }
+
+        case .wall:
+            _ = addBox(width: 2.05, height: 2.6, depth: 0.35, color: UIColor(rgb: 0xC9A06B), x: 0, y: 1.5, z: 0, parent: root)
+            _ = addBox(width: 2.15, height: 0.28, depth: 0.5, color: UIColor(rgb: 0x8A5A33), x: 0, y: 2.9, z: 0, parent: root)
+            _ = addBox(width: 0.24, height: 2.6, depth: 0.45, color: UIColor(rgb: 0x8A5A33), x: -0.95, y: 1.5, z: 0, parent: root)
+            _ = addBox(width: 0.24, height: 2.6, depth: 0.45, color: UIColor(rgb: 0x8A5A33), x: 0.95, y: 1.5, z: 0, parent: root)
+            _ = addBox(width: 2.05, height: 0.22, depth: 0.42, color: UIColor(rgb: 0x8A5A33), x: 0, y: 0.45, z: 0, parent: root)
+
+        case .windowWall:
+            _ = addBox(width: 2.05, height: 0.95, depth: 0.35, color: UIColor(rgb: 0xC9A06B), x: 0, y: 0.68, z: 0, parent: root)
+            _ = addBox(width: 2.05, height: 0.55, depth: 0.35, color: UIColor(rgb: 0xC9A06B), x: 0, y: 2.55, z: 0, parent: root)
+            _ = addBox(width: 0.42, height: 1.2, depth: 0.35, color: UIColor(rgb: 0xC9A06B), x: -0.82, y: 1.72, z: 0, parent: root)
+            _ = addBox(width: 0.42, height: 1.2, depth: 0.35, color: UIColor(rgb: 0xC9A06B), x: 0.82, y: 1.72, z: 0, parent: root)
+            let glass: SCNNode = addBox(width: 1.25, height: 1.15, depth: 0.1, color: UIColor(rgb: 0xBFE8FF), x: 0, y: 1.72, z: 0, parent: root, emissive: true)
+            glass.opacity = 0.55
+            _ = addBox(width: 0.09, height: 1.15, depth: 0.14, color: UIColor(rgb: 0x8A5A33), x: 0, y: 1.72, z: 0, parent: root)
+            _ = addBox(width: 1.25, height: 0.09, depth: 0.14, color: UIColor(rgb: 0x8A5A33), x: 0, y: 1.72, z: 0, parent: root)
+            _ = addBox(width: 2.15, height: 0.28, depth: 0.5, color: UIColor(rgb: 0x8A5A33), x: 0, y: 2.95, z: 0, parent: root)
+
+        case .door:
+            _ = addBox(width: 0.32, height: 2.75, depth: 0.45, color: UIColor(rgb: 0x8A5A33), x: -0.88, y: 1.55, z: 0, parent: root)
+            _ = addBox(width: 0.32, height: 2.75, depth: 0.45, color: UIColor(rgb: 0x8A5A33), x: 0.88, y: 1.55, z: 0, parent: root)
+            _ = addBox(width: 2.1, height: 0.38, depth: 0.5, color: UIColor(rgb: 0x8A5A33), x: 0, y: 3.0, z: 0, parent: root)
+            // Door panel swung open so the doorway is walkable.
+            let doorPanel: SCNNode = SCNNode()
+            doorPanel.position = SCNVector3(x: -0.72, y: 0, z: 0)
+            doorPanel.eulerAngles.y = -1.15
+            _ = addBox(width: 1.35, height: 2.45, depth: 0.14, color: UIColor(rgb: 0xA66A35), x: 0.68, y: 1.42, z: 0, parent: doorPanel)
+            _ = addBox(width: 1.35, height: 0.24, depth: 0.2, color: UIColor(rgb: 0x65401F), x: 0.68, y: 2.25, z: 0, parent: doorPanel)
+            _ = addBox(width: 1.35, height: 0.24, depth: 0.2, color: UIColor(rgb: 0x65401F), x: 0.68, y: 0.62, z: 0, parent: doorPanel)
+            _ = addSphere(radius: 0.11, color: UIColor(rgb: 0xFFD166), x: 1.22, y: 1.42, z: 0.14, parent: doorPanel, emissive: true)
+            root.addChildNode(doorPanel)
+
+        case .roof:
+            // Two sloped slabs meeting at a ridge, high enough to walk under.
+            let leftSlab: SCNNode = addBox(width: 1.55, height: 0.16, depth: 2.35, color: UIColor(rgb: 0xB5502E), x: -0.62, y: 3.45, z: 0, parent: root)
+            leftSlab.eulerAngles.z = 0.62
+            let rightSlab: SCNNode = addBox(width: 1.55, height: 0.16, depth: 2.35, color: UIColor(rgb: 0xA64728), x: 0.62, y: 3.45, z: 0, parent: root)
+            rightSlab.eulerAngles.z = -0.62
+            _ = addBox(width: 0.3, height: 0.24, depth: 2.4, color: UIColor(rgb: 0x7A3320), x: 0, y: 3.92, z: 0, parent: root)
+            _ = addBox(width: 0.18, height: 0.7, depth: 0.18, color: UIColor(rgb: 0x8A5A33), x: -0.95, y: 2.75, z: -0.95, parent: root)
+            _ = addBox(width: 0.18, height: 0.7, depth: 0.18, color: UIColor(rgb: 0x8A5A33), x: 0.95, y: 2.75, z: -0.95, parent: root)
+            _ = addBox(width: 0.18, height: 0.7, depth: 0.18, color: UIColor(rgb: 0x8A5A33), x: -0.95, y: 2.75, z: 0.95, parent: root)
+            _ = addBox(width: 0.18, height: 0.7, depth: 0.18, color: UIColor(rgb: 0x8A5A33), x: 0.95, y: 2.75, z: 0.95, parent: root)
+
+        case .fence:
+            for postX in [-0.9, 0.0, 0.9] as [Float] {
+                _ = addBox(width: 0.2, height: 1.25, depth: 0.2, color: UIColor(rgb: 0x8A5A33), x: postX, y: 0.82, z: 0, parent: root)
+                _ = addCone(topRadius: 0.02, bottomRadius: 0.17, height: 0.3, color: UIColor(rgb: 0x65401F), x: postX, y: 1.58, z: 0, parent: root)
+            }
+            _ = addBox(width: 2.05, height: 0.18, depth: 0.12, color: UIColor(rgb: 0xA66A35), x: 0, y: 1.18, z: 0.08, parent: root)
+            _ = addBox(width: 2.05, height: 0.18, depth: 0.12, color: UIColor(rgb: 0xA66A35), x: 0, y: 0.62, z: 0.08, parent: root)
+
         case .robot, .fighterRobot:
             let robotVisual: SCNNode = makeRobotVisual(accentColor: kind == .fighterRobot ? UIColor(rgb: 0xC0392B) : green, fighter: kind == .fighterRobot)
             robotVisual.position = SCNVector3(x: 0, y: 0.22, z: 0)
             root.addChildNode(robotVisual)
         }
 
+        if kind.isExtractor {
+            // Glowing arrow on the ground: this side must face the resource.
+            let arrow: SCNNode = addCone(topRadius: 0.04, bottomRadius: 0.42, height: 1.1, color: UIColor(rgb: 0xFFD166), x: 0, y: 0.32, z: 2.15, parent: root, emissive: true)
+            arrow.eulerAngles.x = Float.pi / 2
+        }
         if ghost {
             root.opacity = 0.72
         }

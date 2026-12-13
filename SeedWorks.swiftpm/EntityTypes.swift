@@ -184,6 +184,7 @@ final class Villager {
 
 enum RecipeCategory: String, CaseIterable {
     case machines = "Machines"
+    case building = "Building"
     case tools = "Tools"
     case upgrades = "Upgrades"
 }

@@ -40,7 +40,7 @@ extension GameModel {
             return
         }
         if totalStored >= storageCapacity {
-            showMessage("Storage is full! Build a Storage Silo 🛢️")
+            showMessage("Storage is full! Build a Big Chest 📦")
             return
         }
         let dx: Float = resource.position.x - playerPosition.x
@@ -99,7 +99,10 @@ extension GameModel {
             return
         }
         selectedBuilding = kind
-        previewRotation = 0
+        // Start facing the way the camera looks, so extractors and
+        // belts usually point the right way immediately.
+        let forward: (Float, Float) = cameraForwardXZ()
+        previewRotation = atan2f(forward.0, forward.1)
         if let old = previewNode {
             old.removeFromParentNode()
         }
@@ -145,7 +148,7 @@ extension GameModel {
         ghost.position = previewPosition
         ghost.eulerAngles.y = previewRotation
 
-        let result: (Bool, String) = validatePlacement(kind: kind, at: previewPosition)
+        let result: (Bool, String) = validatePlacement(kind: kind, at: previewPosition, rotation: previewRotation)
         if result.0 != buildValid {
             buildValid = result.0
         }
@@ -163,73 +166,6 @@ extension GameModel {
                 material.emission.intensity = 0.55
             }
         }
-    }
-
-    func validatePlacement(kind: BuildingKind, at position: SCNVector3) -> (Bool, String) {
-        if !canAfford(kind) {
-            return (false, "Need \(kind.costText)")
-        }
-        if distanceXZ(position, corePosition) < 4.2 {
-            return (false, "Too close to the Core")
-        }
-        if distanceXZ(position, playerPosition) < 2.2 {
-            return (false, "Too close to you")
-        }
-        for building in buildings {
-            if distanceXZ(position, building.position) < 3.4 {
-                return (false, "Too close to another machine")
-            }
-        }
-        for resource in resources.values {
-            if distanceXZ(position, resource.position) < 2.4 {
-                return (false, "Blocked by \(resource.kind.title)")
-            }
-        }
-        let required: [NodeKind] = kind.requiredNodeKinds
-        if !required.isEmpty {
-            var nearbyCount: Int = 0
-            var nearestName: String = ""
-            var nearestDistance: Float = 999
-            for resource in resources.values {
-                if required.contains(resource.kind) {
-                    let distance: Float = distanceXZ(position, resource.position)
-                    if distance <= 9 {
-                        nearbyCount += 1
-                    }
-                    if distance < nearestDistance {
-                        nearestDistance = distance
-                        nearestName = resource.kind.title
-                    }
-                }
-            }
-            if nearbyCount == 0 {
-                if nearestName.isEmpty {
-                    return (false, "Needs \(required[0].title) within 9m — explore first")
-                }
-                let metres: Int = Int(nearestDistance.rounded())
-                return (false, "Needs \(nearestName) within 9m (nearest \(metres)m)")
-            }
-            return (true, "✅ \(nearbyCount) resource node(s) in range — tap CONFIRM")
-        }
-        if kind == .robot {
-            return (true, "✅ Your robot will harvest and deliver to storage")
-        }
-        if kind == .fighterRobot {
-            return (true, "✅ Your fighter will follow you and attack enemies")
-        }
-        if kind == .craftingTable {
-            return (true, "✅ Stand near it and tap 🔨 to craft")
-        }
-        return (true, "✅ Good spot — tap CONFIRM")
-    }
-
-    func outputKindForExtractor(kind: BuildingKind, at position: SCNVector3) -> ResourceKind? {
-        let required: [NodeKind] = kind.requiredNodeKinds
-        if required.isEmpty { return nil }
-        if let nearest = nearestResource(to: position, maxDistance: 9.5, kinds: required) {
-            return nearest.kind.resource
-        }
-        return required[0].resource
     }
 
 }

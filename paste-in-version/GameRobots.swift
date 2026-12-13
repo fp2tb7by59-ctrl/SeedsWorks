@@ -160,7 +160,7 @@ extension GameModel {
                             robot.harvestTimer += dt
                             if robot.harvestTimer > 6 {
                                 robot.harvestTimer = 0
-                                showMessage("🤖 A robot is waiting — storage is full. Build a Silo 🛢️")
+                                showMessage("🤖 A robot is waiting — storage is full. Build a Big Chest 📦")
                             }
                         }
                     } else {

@@ -144,7 +144,7 @@ final class GameModel: ObservableObject {
         var capacity: Int = hasBackpack ? 300 : 180
         for building in buildings {
             if building.kind == .storage {
-                capacity += 200
+                capacity += 300
             }
         }
         return capacity
@@ -226,11 +226,11 @@ final class GameModel: ObservableObject {
     var objectiveText: String {
         switch objectiveIndex {
         case 0: return "🎯 Harvest 15 resources (\(min(totalHarvested, 15))/15)"
-        case 1: return "🎯 Place a Crafting Table 🔨 (hotbar)"
+        case 1: return "🎯 Open 📦 Inventory and place a Crafting Table 🔨"
         case 2: return "🎯 At the table, craft a Lumber Extractor"
         case 3: return "🎯 Craft a Stone Miner near stone"
         case 4: return "🎯 Craft your first Helper Robot 🤖"
-        case 5: return "🎯 Craft a Storage Silo"
+        case 5: return "🎯 Craft a Big Chest 📦"
         case 6: return "🎯 Craft a Refinery, refine 5 items (\(min(totalRefined, 5))/5)"
         case 7: return "🎯 Craft a Solar Panel for more power"
         case 8: return "🎯 Craft a Mineral Drill near ore"
