@@ -170,12 +170,20 @@ extension GameModel {
         root.addChildNode(ground)
 
         // Soft colour patches so the ground does not look flat.
-        for _ in 0..<5 {
+        for _ in 0..<9 {
             let patchX: Float = rng.rangeFloat(-chunkSize / 2 + 4, chunkSize / 2 - 4)
             let patchZ: Float = rng.rangeFloat(-chunkSize / 2 + 4, chunkSize / 2 - 4)
             let patchRadius: Float = rng.rangeFloat(2.5, 5.5)
             let patch: SCNNode = addCylinder(radius: patchRadius, height: 0.04, color: patchColor(biome: biome, rng: &rng), x: patchX, y: 0.01, z: patchZ, parent: root)
             patch.scale = SCNVector3(x: 1, y: 1, z: rng.rangeFloat(0.55, 0.9))
+        }
+
+        // Dirt clearing around the Core so the base area reads as home.
+        if key.x == 0 && key.z == 0 {
+            let clearing: SCNNode = addCylinder(radius: 6.5, height: 0.05, color: UIColor(rgb: 0xB99B6B), x: 0, y: 0.02, z: 0, parent: root)
+            clearing.scale = SCNVector3(x: 1, y: 1, z: 0.92)
+            let path: SCNNode = addBox(width: 2.4, height: 0.05, depth: 15, color: UIColor(rgb: 0xC7AB7C), x: 0, y: 0.02, z: 12, parent: root)
+            path.eulerAngles.y = 0.06
         }
 
         // Ponds with reeds in green biomes.
@@ -274,7 +282,7 @@ extension GameModel {
         maybeSpawnLair(key: key, centerX: centerX, centerZ: centerZ, root: root, rng: &rng)
 
         // Small decoration: grass tufts, flowers, pebbles.
-        for _ in 0..<7 {
+        for _ in 0..<14 {
             let localX: Float = rng.rangeFloat(-chunkSize / 2 + 2, chunkSize / 2 - 2)
             let localZ: Float = rng.rangeFloat(-chunkSize / 2 + 2, chunkSize / 2 - 2)
             if biome == 2 && rng.chance(0.4) {
@@ -290,10 +298,21 @@ extension GameModel {
             } else if biome == 2 || biome == 3 {
                 let pebble: SCNNode = addSphere(radius: rng.rangeFloat(0.22, 0.45), color: UIColor(rgb: 0x9AA0A3), x: localX, y: 0.12, z: localZ, parent: root)
                 pebble.scale = SCNVector3(x: 1, y: 0.55, z: 1)
+            } else if rng.chance(0.3) {
+                // Bush with berries.
+                let bush: SCNNode = addSphere(radius: rng.rangeFloat(0.55, 0.85), color: UIColor(rgb: 0x3E7D3A), x: localX, y: 0.45, z: localZ, parent: root)
+                bush.scale = SCNVector3(x: 1.15, y: 0.75, z: 1.0)
+                _ = addSphere(radius: 0.11, color: UIColor(rgb: 0xE4572E), x: localX + 0.4, y: 0.72, z: localZ + 0.3, parent: root, emissive: true)
+                _ = addSphere(radius: 0.11, color: UIColor(rgb: 0xE4572E), x: localX - 0.35, y: 0.6, z: localZ - 0.25, parent: root, emissive: true)
             } else {
+                // Grass tuft with a flower.
                 _ = addCone(topRadius: 0.02, bottomRadius: 0.32, height: 0.75, color: UIColor(rgb: 0x3F7D3A), x: localX, y: 0.36, z: localZ, parent: root)
-                if rng.chance(0.4) {
-                    _ = addSphere(radius: 0.13, color: UIColor(rgb: 0xFFD166), x: localX + 0.35, y: 0.32, z: localZ + 0.2, parent: root, emissive: true)
+                _ = addCone(topRadius: 0.02, bottomRadius: 0.22, height: 0.55, color: UIColor(rgb: 0x4C9141), x: localX + 0.3, y: 0.27, z: localZ - 0.2, parent: root)
+                if rng.chance(0.55) {
+                    let flowerColors: [UIColor] = [UIColor(rgb: 0xFFD166), UIColor(rgb: 0xFF9DE2), UIColor(rgb: 0xFFFFFF), UIColor(rgb: 0xC77DFF)]
+                    let flower: UIColor = flowerColors[rng.rangeInt(0, 3)]
+                    _ = addCylinder(radius: 0.035, height: 0.5, color: UIColor(rgb: 0x3F7D3A), x: localX + 0.35, y: 0.25, z: localZ + 0.2, parent: root)
+                    _ = addSphere(radius: 0.15, color: flower, x: localX + 0.35, y: 0.55, z: localZ + 0.2, parent: root, emissive: true)
                 }
             }
         }
@@ -352,14 +371,7 @@ extension GameModel {
         let root: SCNNode = SCNNode()
         switch kind {
         case .tree:
-            _ = addCylinder(radius: 0.34, height: 1.9, color: UIColor(rgb: 0x7A4E2A), x: 0, y: 0.95, z: 0, parent: root)
-            let leafColor: UIColor = rng.chance(0.5) ? UIColor(rgb: 0x2F7A3E) : UIColor(rgb: 0x3C8F47)
-            _ = addCone(topRadius: 0.15, bottomRadius: 1.55, height: 2.7, color: leafColor, x: 0, y: 3.0, z: 0, parent: root)
-            _ = addCone(topRadius: 0.1, bottomRadius: 1.1, height: 2.1, color: leafColor, x: 0, y: 4.35, z: 0, parent: root)
-            if rng.chance(0.45) {
-                _ = addSphere(radius: 0.17, color: UIColor(rgb: 0xE4572E), x: 0.75, y: 2.65, z: 0.45, parent: root, emissive: true)
-                _ = addSphere(radius: 0.17, color: UIColor(rgb: 0xE4572E), x: -0.65, y: 3.35, z: -0.35, parent: root, emissive: true)
-            }
+            makeTreeVisual(parent: root, rng: &rng)
         case .stone:
             addRockCluster(parent: root, baseColor: UIColor(rgb: 0x8B9299), fleckColor: UIColor(rgb: 0xA7AFB6), rng: &rng)
         case .iron:
@@ -388,6 +400,68 @@ extension GameModel {
         return root
     }
 
+    // Pine, oak, birch and rare blossom trees, picked by the seed.
+    func makeTreeVisual(parent root: SCNNode, rng: inout SeedRNG) {
+        let species: Float = rng.nextFloat()
+        if species < 0.45 {
+            // Pine: tapered trunk, roots, three layered cones.
+            _ = addCone(topRadius: 0.22, bottomRadius: 0.42, height: 2.1, color: UIColor(rgb: 0x7A4E2A), x: 0, y: 1.05, z: 0, parent: root)
+            for rootIndex in 0..<3 {
+                let angle: Float = Float(rootIndex) / 3 * Float.pi * 2
+                let rootPiece: SCNNode = addBox(width: 0.22, height: 0.18, depth: 0.85, color: UIColor(rgb: 0x6B4226), x: sinf(angle) * 0.45, y: 0.09, z: cosf(angle) * 0.45, parent: root)
+                rootPiece.eulerAngles.y = angle
+            }
+            let greens: [UIColor] = [UIColor(rgb: 0x27693A), UIColor(rgb: 0x2F7A3E), UIColor(rgb: 0x3C8F47)]
+            _ = addCone(topRadius: 0.35, bottomRadius: 1.75, height: 2.4, color: greens[0], x: 0, y: 2.9, z: 0, parent: root)
+            _ = addCone(topRadius: 0.28, bottomRadius: 1.35, height: 2.1, color: greens[1], x: 0, y: 4.15, z: 0, parent: root)
+            _ = addCone(topRadius: 0.05, bottomRadius: 0.9, height: 1.8, color: greens[2], x: 0, y: 5.35, z: 0, parent: root)
+            if rng.chance(0.4) {
+                _ = addSphere(radius: 0.16, color: UIColor(rgb: 0xE4572E), x: 0.85, y: 2.6, z: 0.5, parent: root, emissive: true)
+                _ = addSphere(radius: 0.16, color: UIColor(rgb: 0xE4572E), x: -0.7, y: 3.5, z: -0.4, parent: root, emissive: true)
+                _ = addSphere(radius: 0.16, color: UIColor(rgb: 0xFFD166), x: 0.3, y: 4.3, z: 0.75, parent: root, emissive: true)
+            }
+        } else if species < 0.78 {
+            // Oak: thick trunk, angled branches, clustered round canopy.
+            _ = addCone(topRadius: 0.34, bottomRadius: 0.55, height: 2.6, color: UIColor(rgb: 0x6B4226), x: 0, y: 1.3, z: 0, parent: root)
+            let branchOne: SCNNode = addCylinder(radius: 0.17, height: 1.7, color: UIColor(rgb: 0x6B4226), x: 0.65, y: 2.9, z: 0.15, parent: root)
+            branchOne.eulerAngles.z = -0.7
+            let branchTwo: SCNNode = addCylinder(radius: 0.15, height: 1.5, color: UIColor(rgb: 0x6B4226), x: -0.6, y: 3.0, z: -0.2, parent: root)
+            branchTwo.eulerAngles.z = 0.75
+            let canopy: [UIColor] = [UIColor(rgb: 0x3C8F47), UIColor(rgb: 0x4CA653), UIColor(rgb: 0x357A40)]
+            let main: SCNNode = addSphere(radius: 1.75, color: canopy[0], x: 0, y: 4.3, z: 0, parent: root)
+            main.scale = SCNVector3(x: 1.1, y: 0.88, z: 1.05)
+            _ = addSphere(radius: 1.15, color: canopy[1], x: 1.35, y: 3.7, z: 0.5, parent: root)
+            _ = addSphere(radius: 1.05, color: canopy[2], x: -1.3, y: 3.85, z: -0.45, parent: root)
+            _ = addSphere(radius: 0.95, color: canopy[1], x: 0.35, y: 5.25, z: -0.5, parent: root)
+            if rng.chance(0.5) {
+                _ = addSphere(radius: 0.17, color: UIColor(rgb: 0xE4572E), x: 1.5, y: 3.3, z: 0.9, parent: root, emissive: true)
+                _ = addSphere(radius: 0.17, color: UIColor(rgb: 0xE4572E), x: -1.45, y: 3.5, z: 0.35, parent: root, emissive: true)
+                _ = addSphere(radius: 0.17, color: UIColor(rgb: 0xE4572E), x: 0.2, y: 4.9, z: 1.35, parent: root, emissive: true)
+            }
+        } else if species < 0.93 {
+            // Birch: white trunk with dark marks, light airy canopy.
+            _ = addCylinder(radius: 0.26, height: 3.4, color: UIColor(rgb: 0xEDE6DA), x: 0, y: 1.7, z: 0, parent: root)
+            for markIndex in 0..<4 {
+                let markY: Float = 0.7 + Float(markIndex) * 0.75
+                _ = addBox(width: 0.3, height: 0.11, depth: 0.06, color: UIColor(rgb: 0x3A3630), x: 0, y: markY, z: 0.25, parent: root)
+            }
+            _ = addSphere(radius: 1.35, color: UIColor(rgb: 0x6FBF5E), x: 0, y: 4.5, z: 0, parent: root)
+            _ = addSphere(radius: 0.95, color: UIColor(rgb: 0x82CC6E), x: 0.95, y: 3.95, z: 0.4, parent: root)
+            _ = addSphere(radius: 0.85, color: UIColor(rgb: 0x5DAE52), x: -0.9, y: 4.1, z: -0.35, parent: root)
+        } else {
+            // Rare blossom tree.
+            _ = addCone(topRadius: 0.3, bottomRadius: 0.5, height: 2.5, color: UIColor(rgb: 0x5E3A28), x: 0, y: 1.25, z: 0, parent: root)
+            _ = addSphere(radius: 1.65, color: UIColor(rgb: 0xF2A7C3), x: 0, y: 4.15, z: 0, parent: root)
+            _ = addSphere(radius: 1.05, color: UIColor(rgb: 0xF7BCD2), x: 1.25, y: 3.6, z: 0.45, parent: root)
+            _ = addSphere(radius: 0.95, color: UIColor(rgb: 0xEE92B4), x: -1.2, y: 3.75, z: -0.4, parent: root)
+            _ = addSphere(radius: 0.14, color: UIColor(rgb: 0xFFFFFF), x: 0.7, y: 4.8, z: 0.8, parent: root, emissive: true)
+            _ = addSphere(radius: 0.14, color: UIColor(rgb: 0xFFFFFF), x: -0.8, y: 4.5, z: 0.6, parent: root, emissive: true)
+        }
+        // Little bush at the base of every tree.
+        let baseBush: SCNNode = addSphere(radius: 0.5, color: UIColor(rgb: 0x3E7D3A), x: 0.75, y: 0.32, z: 0.55, parent: root)
+        baseBush.scale = SCNVector3(x: 1.15, y: 0.7, z: 1.0)
+    }
+
     func addRockCluster(parent: SCNNode, baseColor: UIColor, fleckColor: UIColor, rng: inout SeedRNG) {
         let main: SCNNode = addSphere(radius: 1.0, color: baseColor, x: 0, y: 0.62, z: 0, parent: parent)
         main.scale = SCNVector3(x: 1.15, y: 0.78, z: 1.0)
@@ -395,7 +469,7 @@ extension GameModel {
         side.scale = SCNVector3(x: 1.0, y: 0.72, z: 0.9)
         let back: SCNNode = addSphere(radius: 0.55, color: baseColor, x: -0.75, y: 0.36, z: -0.4, parent: parent)
         back.scale = SCNVector3(x: 1.0, y: 0.7, z: 1.0)
-        for _ in 0..<5 {
+        for _ in 0..<9 {
             let fleckX: Float = rng.rangeFloat(-0.8, 0.9)
             let fleckY: Float = rng.rangeFloat(0.55, 1.15)
             let fleckZ: Float = rng.rangeFloat(0.45, 0.85)

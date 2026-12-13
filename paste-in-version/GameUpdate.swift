@@ -98,6 +98,9 @@ extension GameModel {
     }
 
     func animateCore(dt: Float) {
+        // Mountains and clouds travel with the player.
+        backdropNode.position = SCNVector3(x: playerPosition.x, y: 0, z: playerPosition.z)
+        backdropNode.eulerAngles.y = elapsed * 0.004
         if let crystal = coreCrystal {
             crystal.eulerAngles.y += dt * 1.4
             crystal.position.y = 3.25 + sinf(elapsed * 2.0) * 0.14

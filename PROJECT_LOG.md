@@ -98,3 +98,17 @@ do not overwrite that project.
   GameWorld (206) + ChunkGen + EntityVisuals. Largest file now
   GameTypes 566. Rule: keep files under ~550 lines.
 - Pushed to GitHub SeedsWorks as usual.
+
+## v4 (sent 2026-12-13, awaiting on-device confirmation)
+- v3.1 RUNS on Mark's iPad (screenshot: clean UI, player at Core).
+  Bug: joystick moved player on map but not on screen. Cause: resetWorld
+  replaced the SCNScene object; SCNView kept showing the old scene while
+  the game updated the new one. Fix: rebuild inside the same scene
+  (setupScene clears root children); never assign scene = SCNScene().
+- Player improved: scarf, goggles on cap, cap logo, cheeks, reflective
+  stripe, belt pouches, gloves, knee pads, boot soles, backpack pocket,
+  bedroll, antenna with glowing tip.
+- Trees: pine/oak/birch/blossom species by seed, roots, branches,
+  clustered canopies, fruit, base bushes.
+- Landscape: mountains + clouds backdrop travelling with player, dirt
+  clearing + path at Core, more ground patches, bushes/flowers/grass.

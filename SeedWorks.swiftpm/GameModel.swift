@@ -43,6 +43,7 @@ final class GameModel: ObservableObject {
     var playerRightLeg: SCNNode?
     var playerHead: SCNNode?
     var coreCrystal: SCNNode?
+    var backdropNode: SCNNode = SCNNode()
 
     // Player and camera
     var playerPosition: SCNVector3 = SCNVector3(x: 0, y: 0, z: 6)
@@ -394,7 +395,9 @@ final class GameModel: ObservableObject {
         previewNode = nil
         previewBaseMaterial = nil
 
-        scene = SCNScene()
+        // Rebuild inside the SAME scene object: SwiftUI may not swap the
+        // SCNView's scene, which left the old world on screen while the
+        // game (and map) moved in the new one.
         setupScene()
         loadInitialChunks()
         updateCamera(snap: true)
