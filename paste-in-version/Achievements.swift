@@ -64,8 +64,14 @@ extension GameModel {
         for achievement in allAchievements {
             if !unlockedAchievements.contains(achievement.id) && achievementDone(achievement.id) {
                 unlockedAchievements.insert(achievement.id)
-                _ = addResource(.crystal, 1, ignoreCapacity: true)
-                showMessage("🏆 ACHIEVEMENT: \(achievement.icon) \(achievement.title)! Reward +1 💎", seconds: 5)
+                if achievement.id == "lair" {
+                    _ = addResource(.crystal, 2, ignoreCapacity: true)
+                    showMessage("🏆 ACHIEVEMENT: \(achievement.icon) \(achievement.title)! Reward +2 💎", seconds: 5)
+                } else {
+                    _ = addResource(.meal, 1, ignoreCapacity: true)
+                    _ = addResource(.wood, 10, ignoreCapacity: true)
+                    showMessage("🏆 ACHIEVEMENT: \(achievement.icon) \(achievement.title)! Reward +1 🍲 +10 🪵", seconds: 5)
+                }
                 saveGame()
             }
         }
@@ -139,7 +145,7 @@ extension GameModel {
     }
 
     func updateHunger(dt: Float) {
-        hunger = max(0, hunger - dt * 0.14)
+        hunger = max(0, hunger - dt * 0.09)
         if hunger <= 0 {
             playerHealth = max(1, playerHealth - dt * 0.8)
         }

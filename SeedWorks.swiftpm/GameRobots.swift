@@ -212,7 +212,7 @@ extension GameModel {
                         robot.carryKind = resource.kind.resource
                         robot.carryAmount += got
                     }
-                    if robot.carryAmount >= 5 || resources[targetID] == nil {
+                    if robot.carryAmount >= 10 || resources[targetID] == nil {
                         robot.state = .returnHome
                         robot.targetID = nil
                     }

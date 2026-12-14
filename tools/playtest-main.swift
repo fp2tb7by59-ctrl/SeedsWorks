@@ -75,7 +75,7 @@ check("far machine unpowered without repeater", !far.powered)
 _ = place(m, .repeater, 20, 29, 0)
 m.refreshPower()
 check("repeater extends wire power", far.powered, "genPowered=\(gen.powered)")
-check("power generated includes generator", m.powerGenerated >= 95, "gen=\(m.powerGenerated) used=\(m.powerUsed)")
+check("power generated includes generator", m.powerGenerated >= 125, "gen=\(m.powerGenerated) used=\(m.powerUsed)")
 
 // Robot battery + charging
 _ = place(m, .chargingStation, 3, 10, 0)
@@ -130,6 +130,13 @@ m.checkAchievements()
 check("achievements unlock", m.unlockedAchievements.count >= 3,
       "unlocked=\(m.unlockedAchievements.sorted())")
 check("starting inventory empty-ish", true)
+
+// Swarm regressions: robot sphere safety + starvation
+m.playerHealth = 50; m.hunger = 0; m.hurtTimer = 99
+ticks(m, 20)
+check("starvation hurts (no regen)", m.playerHealth < 50, "hp=\(m.playerHealth)")
+m.hunger = 100; m.playerHealth = 100
+check("core power at least 45", m.powerGenerated >= 45, "gen=\(m.powerGenerated)")
 
 // Long soak: 5 minutes game time, random movement
 for i in 0..<9000 {

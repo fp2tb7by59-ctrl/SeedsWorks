@@ -56,7 +56,36 @@ extension GameModel {
                 building.powered = powered
             }
         }
-        rebuildWires(livePoints: livePoints)
+        // Only redraw wires when something actually changed
+        // (swarm perf bot: rebuilding 140 nodes every second).
+        var signature: String = ""
+        for building in buildings where building.powered {
+            signature += "\(building.id.uuidString);"
+        }
+        signature += "|\(livePoints.count)"
+        if signature != wireSignature {
+            wireSignature = signature
+            rebuildWires(livePoints: livePoints)
+        }
+        capLights()
+    }
+
+    /// At most 6 real lights near the player (lamps/campfires);
+    /// the rest glow emissive only. SceneKit charges every light
+    /// against every fragment.
+    func capLights() {
+        var lights: [(SCNNode, Float)] = []
+        for building in buildings {
+            if building.kind == .lampPost || building.kind == .campfire {
+                if let lightNode = building.node.childNode(withName: "pointLight", recursively: false) {
+                    lights.append((lightNode, distanceXZ(playerPosition, building.position)))
+                }
+            }
+        }
+        lights.sort { $0.1 < $1.1 }
+        for (index, entry) in lights.enumerated() {
+            entry.0.isHidden = index >= 6
+        }
     }
 
     func rebuildWires(livePoints: [(SCNVector3, Float)]) {

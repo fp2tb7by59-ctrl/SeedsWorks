@@ -170,6 +170,7 @@ extension GameModel {
             var targetDistance: Float = distanceXZ(playerPosition, corePosition) <= sphereRadius
                 ? 9999 : distanceXZ(enemy.position, playerPosition)
             for robot in robots {
+                if distanceXZ(robot.position, corePosition) <= sphereRadius { continue }
                 let distance: Float = distanceXZ(enemy.position, robot.position)
                 if distance < targetDistance {
                     targetDistance = distance

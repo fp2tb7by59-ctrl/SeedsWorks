@@ -262,6 +262,7 @@ extension GameModel {
         geometry.materials = [makeMaterial(color: color, emissive: emissive, unique: uniqueMaterial)]
         let node: SCNNode = SCNNode(geometry: geometry)
         node.position = SCNVector3(x: x, y: y, z: z)
+        if max(width, max(height, depth)) < 0.9 { node.castsShadow = false }
         parent.addChildNode(node)
         return node
     }

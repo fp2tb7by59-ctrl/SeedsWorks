@@ -111,6 +111,7 @@ extension GameModel {
         } catch {
             showMessage("That save could not be loaded. Start a new world.")
             hasSave = false
+            UserDefaults.standard.removeObject(forKey: saveKey)
         }
     }
 
@@ -120,6 +121,10 @@ extension GameModel {
             inventory[kind] = 0
         }
         objectiveIndex = 0
+        hunger = 100
+        totalCooked = 0
+        totalPlanted = 0
+        unlockedAchievements = []
         totalHarvested = 0
         totalRefined = 0
         totalCrystal = 0

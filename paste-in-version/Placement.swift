@@ -63,7 +63,7 @@ extension GameModel {
                 return (false, "↻ Rotate (⟳) to FACE the \(nearestName) — the front must point at it")
             }
             if nearestName.isEmpty {
-                return (false, "Needs \(required[0].title) in front within 9m — explore first")
+                return (false, "Needs \(required.first?.title ?? "resource") in front within 9m — explore first")
             }
             let metres: Int = Int(nearestDistance.rounded())
             return (false, "Needs \(nearestName) in front within 9m (nearest \(metres)m)")

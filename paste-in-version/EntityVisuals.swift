@@ -262,6 +262,7 @@ extension GameModel {
             _ = addCone(topRadius: 0.05, bottomRadius: 0.62, height: 0.5, color: darkSteel, x: 0, y: 4.1, z: 0, parent: root)
             if !ghost {
                 let lightNode: SCNNode = SCNNode()
+                lightNode.name = "pointLight"
                 lightNode.position = SCNVector3(x: 0, y: 3.55, z: 0)
                 let omni: SCNLight = SCNLight()
                 omni.type = .omni

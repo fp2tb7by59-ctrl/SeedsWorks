@@ -121,7 +121,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .door: return "Doorway you can walk through."
         case .roof: return "Roof tile. Place over walls."
         case .fence: return "Fence piece for yards and pens."
-        case .generator: return "Burns coal for +60 power. Feed coal by belt into its green input, or by hand."
+        case .generator: return "Burns coal for +80 power. Feed coal by belt into its green input, or by hand."
         case .chargingStation: return "Robots charge here. Build this BEFORE any robot!"
         case .repeater: return "Extends wires: carries power 14m further."
         case .bed: return "A villager needs a bed in a walled room to move in."
@@ -160,7 +160,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .repeater: return [(.wood, 8), (.copperWire, 4), (.stone, 5)]
         case .bed: return [(.plank, 6), (.stone, 2)]
         case .lampPost: return [(.wood, 4), (.stone, 4), (.copperWire, 2)]
-        case .stairs: return [(.wood, 8), (.stone, 2)]
+        case .stairs: return [(.plank, 4), (.stone, 2)]
         case .stoneWall: return [(.stone, 8)]
         case .stoneFloor: return [(.stone, 5)]
         case .campfire: return [(.wood, 8), (.stone, 6)]
@@ -183,7 +183,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .refinery: return 10
         case .storage: return 0
         case .solarPanel: return 0
-        case .conveyor: return 2
+        case .conveyor: return 1
         case .robot: return 3
         case .fighterRobot: return 5
         case .craftingTable: return 0
@@ -202,7 +202,7 @@ enum BuildingKind: String, CaseIterable, Codable {
 
     var powerGenerated: Int {
         if self == .solarPanel { return 25 }
-        if self == .generator { return 60 }
+        if self == .generator { return 80 }
         return 0
     }
 
@@ -244,7 +244,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .door: return "🚪 Walk-through doorway. Snaps between walls."
         case .roof: return "🏠 Roof tile over walls. Snaps to the house grid."
         case .fence: return "🪵 Fence for tree farms and yards. Snaps in a line."
-        case .generator: return "⬛ Coal belt → 🟢 INPUT → ⚡ +60 power → wires to machines within 14m. No coal = no power!"
+        case .generator: return "⬛ Coal belt → 🟢 INPUT → ⚡ +80 power → wires to machines within 14m. No coal = no power!"
         case .chargingStation: return "🔋 Build BEFORE robots. Low-battery robots drive here and charge. Needs wire power."
         case .repeater: return "📡 Put between a generator/solar and far machines: wire range +14m each hop."
         case .bed: return "🛏️ Villager home: bed + walled room (4+ walls near the bed). Each villager has extra wishes - see Guide list."

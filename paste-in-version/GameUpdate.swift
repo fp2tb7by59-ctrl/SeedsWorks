@@ -53,7 +53,7 @@ extension GameModel {
             attackCooldown -= dt
         }
         hurtTimer += dt
-        if hurtTimer > 8 && playerHealth < 100 {
+        if hurtTimer > 8 && playerHealth < 100 && hunger > 0 {
             playerHealth = min(100, playerHealth + dt * 2.2)
         }
 

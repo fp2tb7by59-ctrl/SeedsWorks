@@ -236,9 +236,15 @@ extension GameModel {
                 if building.timer >= 4.0 {
                     if building.inputStone >= 2 {
                         building.inputStone -= 2
-                        let roll: Float = Float.random(in: 0..<1)
-                        let output: ResourceKind = roll < 0.45 ? .ironOre : (roll < 0.8 ? .copperOre : .coal)
-                        if !produceResource(output, from: building, ignoreCapacity: true) {
+                        var madeAny: Bool = false
+                        for _ in 0..<2 {
+                            let roll: Float = Float.random(in: 0..<1)
+                            let output: ResourceKind = roll < 0.45 ? .ironOre : (roll < 0.8 ? .copperOre : .coal)
+                            if produceResource(output, from: building, ignoreCapacity: true) {
+                                madeAny = true
+                            }
+                        }
+                        if !madeAny {
                             building.inputStone += 2
                         }
                         building.timer = 0

@@ -114,9 +114,10 @@ final class GameModel: ObservableObject {
     var enemiesDefeated: Int = 0
     var totalCooked: Int = 0
     var totalPlanted: Int = 0
-    var hunger: Float = 100
+    @Published var hunger: Float = 100
     var unlockedAchievements: Set<String> = []
     var achievementTimer: Float = 0
+    var wireSignature: String = ""
 
     // Timers
     var elapsed: Float = 0
@@ -155,7 +156,7 @@ final class GameModel: ObservableObject {
     }
 
     var storageCapacity: Int {
-        var capacity: Int = hasBackpack ? 300 : 180
+        var capacity: Int = hasBackpack ? 340 : 220
         for building in buildings {
             if building.kind == .storage {
                 capacity += 300
@@ -165,10 +166,10 @@ final class GameModel: ObservableObject {
     }
 
     var powerGenerated: Int {
-        var total: Int = 35
+        var total: Int = 45
         for building in buildings {
             if building.kind == .generator {
-                if building.fuel > 0 { total += 60 }
+                if building.fuel > 0 { total += 80 }
             } else {
                 total += building.kind.powerGenerated
             }

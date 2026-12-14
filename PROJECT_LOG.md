@@ -249,3 +249,10 @@ do not overwrite that project.
   building of any kind (now nearest campfire/stove).
 - Cooking/hunger/apples/meals, 18 achievements + rewards,
   sawmill/planks (bed cost), crusher, sprinkler, start empty.
+
+## v10 (sent 2026-12-14, awaiting confirmation)
+- Mark asked for swarm of sub bots to do every test. 5 bots:
+  runtime playtest (27 checks, 2 bugs), static audit (clean,
+  file-size warning), balance sim, save compat (v6-v8 decode OK),
+  performance. All actionable findings fixed (see README v10).
+  Playtest harness now 26 checks ALL PASS incl. swarm regressions.

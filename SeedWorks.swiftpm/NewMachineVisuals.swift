@@ -31,6 +31,7 @@ extension GameModel {
             _ = addBox(width: 0.8, height: 0.45, depth: 0.8, color: darkSteel, x: 0, y: 2.0, z: 0, parent: root)
             if !ghost {
                 let lightNode: SCNNode = SCNNode()
+                lightNode.name = "pointLight"
                 lightNode.position = SCNVector3(x: 0, y: 1.6, z: 0)
                 let omni: SCNLight = SCNLight()
                 omni.type = .omni

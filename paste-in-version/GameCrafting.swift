@@ -228,8 +228,8 @@ extension GameModel {
             return
         }
         let cost: [(ResourceKind, Int)] = machine.level == 1
-            ? [(.ironPlate, 8), (.copperWire, 12), (.crystal, 2)]
-            : [(.ironPlate, 16), (.copperWire, 24), (.crystal, 5)]
+            ? [(.ironPlate, 3), (.copperWire, 4)]
+            : [(.ironPlate, 6), (.copperWire, 8), (.crystal, 1)]
         if !canAfford(cost: cost) {
             showMessage("⬆️ Upgrade to level \(machine.level + 1) needs \(formatCostText(for: cost))")
             return
