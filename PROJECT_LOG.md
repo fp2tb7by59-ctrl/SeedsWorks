@@ -188,3 +188,15 @@ do not overwrite that project.
   Placement.swift split out to keep files small.
 - Ideas offered to Mark: villager beds/houses, chest filters,
   extractor upgrades, lamp post, stairs/second floor.
+
+## v6.1 (sent 2026-12-14, awaiting on-device confirmation)
+- Mark: v6 has "a lot of errors", audit 3 times EVERY push.
+- Root cause found by installing a real Swift compiler: a scripted
+  edit spliced ~150 duplicated lines into Placement.swift (anchor
+  matched an earlier occurrence), causing redeclaration errors.
+  Balance/call-site/review checks cannot see duplicates.
+- Fix: Placement.swift rebuilt from the intact copy (118 lines).
+- Permanent fix: tools/audit.sh runs before every push - (1) swiftc
+  -parse all files, (2) swiftc -typecheck all game-logic files
+  against stub iOS modules in tools/stubs/, (3) duplicate-declaration
+  scan. All 3 clean for v6.1. UI files remain parse-only.
