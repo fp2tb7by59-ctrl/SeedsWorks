@@ -277,17 +277,19 @@ struct ContentView: View {
 
     private var hotbar: some View {
         HStack(spacing: 0) {
-            hotbarSlot(index: 0, icon: "✋", label: "Hand")
-            hotbarSlot(index: 1, icon: "🪓", label: model.axeLevel > 0 ? "Axe \(model.axeLevel)" : "Axe")
-            hotbarSlot(index: 2, icon: "⛏️", label: model.pickLevel > 0 ? "Pick \(model.pickLevel)" : "Pick")
-            hotbarSlot(index: 3, icon: "🗡️", label: model.swordLevel > 0 ? "Sword \(model.swordLevel)" : "Sword")
+            hotbarSlot(index: 0, icon: "✋", label: "Hand", toolLevel: -1)
+            hotbarSlot(index: 1, icon: "🪓", label: "Axe", toolLevel: model.axeLevel)
+            hotbarSlot(index: 2, icon: "⛏️", label: "Pick", toolLevel: model.pickLevel)
+            hotbarSlot(index: 3, icon: "🗡️", label: "Sword", toolLevel: model.swordLevel)
         }
         .padding(4)
         .background(Color.black.opacity(0.55))
         .overlay(Rectangle().stroke(Color.white.opacity(0.65), lineWidth: 3))
     }
 
-    private func hotbarSlot(index: Int, icon: String, label: String) -> some View {
+    // Tools are not in the hotbar until crafted, like Minecraft:
+    // empty dark slot first, then a framed tool slot with tier stars.
+    private func hotbarSlot(index: Int, icon: String, label: String, toolLevel: Int) -> some View {
         let selected: Bool = selectedSlot == index
         return Button(action: {
             selectedSlot = index
@@ -303,18 +305,28 @@ struct ContentView: View {
             }
         }) {
             VStack(spacing: 1) {
-                Text(icon)
-                    .font(.system(size: 25))
-                Text(label)
-                    .font(.system(size: 10, weight: .heavy, design: .monospaced))
-                    .lineLimit(1)
+                if toolLevel == 0 {
+                    Text("·")
+                        .font(.system(size: 25, weight: .heavy))
+                        .foregroundColor(.white.opacity(0.25))
+                    Text("Empty")
+                        .font(.system(size: 10, weight: .heavy, design: .monospaced))
+                        .foregroundColor(.white.opacity(0.35))
+                } else {
+                    Text(icon)
+                        .font(.system(size: 25))
+                    Text(toolLevel > 0 ? label + " " + String(repeating: "★", count: toolLevel) : label)
+                        .font(.system(size: 10, weight: .heavy, design: .monospaced))
+                        .foregroundColor(toolLevel >= 3 ? .yellow : .white)
+                        .lineLimit(1)
+                }
             }
             .foregroundColor(.white)
             .frame(width: 60, height: 58)
-            .background(selected ? Color.white.opacity(0.32) : Color.white.opacity(0.08))
+            .background(toolLevel == 0 ? Color.black.opacity(0.55) : (selected ? Color.white.opacity(0.32) : Color(red: 0.35, green: 0.24, blue: 0.14).opacity(0.85)))
             .overlay(
                 Rectangle()
-                    .stroke(selected ? Color.white : Color.black.opacity(0.65), lineWidth: selected ? 4 : 2)
+                    .stroke(selected ? Color.white : (toolLevel >= 3 ? Color.yellow : (toolLevel > 0 ? Color(red: 0.75, green: 0.55, blue: 0.3) : Color.black.opacity(0.65))), lineWidth: selected ? 4 : 2)
             )
         }
     }
@@ -346,6 +358,17 @@ struct ContentView: View {
         }
     }
 
+    private func nudgeButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 16, weight: .heavy, design: .monospaced))
+                .foregroundColor(.white)
+                .frame(width: 44, height: 36)
+                .background(Color.black.opacity(0.65))
+                .overlay(Rectangle().stroke(Color.white.opacity(0.55), lineWidth: 2))
+        }
+    }
+
     private var buildConfirmBar: some View {
         VStack(spacing: 8) {
             if let kind = model.selectedBuilding {
@@ -357,6 +380,16 @@ struct ContentView: View {
                     .padding(.vertical, 8)
                     .background(Color.black.opacity(0.65))
                     .overlay(Rectangle().stroke(Color.white.opacity(0.45), lineWidth: 2))
+            }
+            HStack(spacing: 6) {
+                Text("Micro-adjust")
+                    .font(.system(size: 11, weight: .heavy, design: .monospaced))
+                    .foregroundColor(.white.opacity(0.8))
+                nudgeButton("◀") { model.nudgePreview(dx: -0.5, dz: 0) }
+                nudgeButton("▶") { model.nudgePreview(dx: 0.5, dz: 0) }
+                nudgeButton("▲") { model.nudgePreview(dx: 0, dz: -0.5) }
+                nudgeButton("▼") { model.nudgePreview(dx: 0, dz: 0.5) }
+                nudgeButton("⟲") { model.resetNudge() }
             }
             HStack(spacing: 10) {
                 Button(action: { model.cancelBuild() }) {

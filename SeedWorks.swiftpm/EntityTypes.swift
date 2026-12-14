@@ -36,6 +36,11 @@ final class Building {
     var stripeNodes: [SCNNode] = []
     var animationNodesCached: Bool = false
     var refineryFlip: Bool = false
+    // Output waiting for a belt or for the player to collect by hand.
+    // It only counts as harvested once delivered to a chest/Core.
+    var buffer: Int = 0
+    var bufferKind: ResourceKind?
+    var bufferNode: SCNNode?
 
     init(id: UUID, kind: BuildingKind, position: SCNVector3, rotation: Float, outputKind: ResourceKind?, node: SCNNode) {
         self.id = id
@@ -201,5 +206,18 @@ struct Recipe {
 
     var costText: String {
         return formatCostText(for: cost)
+    }
+}
+
+final class PlantedTree {
+    let id: UUID
+    var position: SCNVector3
+    var growth: Float
+    let node: SCNNode
+    init(id: UUID, position: SCNVector3, growth: Float, node: SCNNode) {
+        self.id = id
+        self.position = position
+        self.growth = growth
+        self.node = node
     }
 }

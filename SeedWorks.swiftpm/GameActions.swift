@@ -24,7 +24,14 @@ extension GameModel {
 
     func updateNearbyText() {
         var newText: String = ""
-        if let resource = nearestResource(to: playerPosition, maxDistance: 3.8) {
+        for building in buildings {
+            if building.buffer > 0, let kind = building.bufferKind,
+               distanceXZ(playerPosition, building.position) < 4.2 {
+                newText = "\(kind.icon) Harvest: collect \(building.buffer) \(kind.title) from \(building.kind.title)"
+                break
+            }
+        }
+        if newText.isEmpty, let resource = nearestResource(to: playerPosition, maxDistance: 3.8) {
             newText = "\(resource.kind.resource.icon) Harvest \(resource.kind.title) (\(resource.amount) left)"
         }
         // Only publish on change, so the HUD does not redraw needlessly.
@@ -35,6 +42,24 @@ extension GameModel {
 
     func harvest() {
         guard phase == .playing else { return }
+        // Collect a machine's waiting output by hand first.
+        for building in buildings {
+            if building.buffer > 0, let kind = building.bufferKind,
+               distanceXZ(playerPosition, building.position) < 4.2 {
+                let accepted: Int = addResourcePartial(kind, building.buffer)
+                if accepted > 0 {
+                    building.buffer -= accepted
+                    if building.buffer == 0 { building.bufferKind = nil }
+                    swingTimer = 0.32
+                    showMessage("\(kind.icon) Collected \(accepted) \(kind.title) by hand from \(building.kind.title).")
+                    checkObjectives()
+                    saveGame()
+                } else {
+                    showMessage("Storage is full! Build a Big Chest 📦")
+                }
+                return
+            }
+        }
         guard let resource = nearestResource(to: playerPosition, maxDistance: 3.8) else {
             showMessage("Walk close to a tree, rock or deposit, then tap Harvest.")
             return
@@ -67,6 +92,11 @@ extension GameModel {
             totalHarvested += 1
         }
         if collected > 0 {
+            // Punching/harvesting trees sometimes drops a tree seed.
+            if !byRobot && resource.kind == .tree && Float.random(in: 0..<1) < 0.35 {
+                _ = addResource(.treeSeed, 1, ignoreCapacity: true)
+                showMessage("🌱 Tree seed! Plant it from 📦 Inventory to grow a tree farm.")
+            }
             pulseResource(resource)
             if resource.amount <= 0 {
                 remainingResources[resource.id] = 0
@@ -99,6 +129,8 @@ extension GameModel {
             return
         }
         selectedBuilding = kind
+        previewOffsetX = 0
+        previewOffsetZ = 0
         // Start facing the way the camera looks, so extractors and
         // belts usually point the right way immediately.
         let forward: (Float, Float) = cameraForwardXZ()
@@ -116,8 +148,23 @@ extension GameModel {
         showMessage("\(kind.icon) \(kind.title): \(kind.detail) Cost \(kind.costText)", seconds: 4)
     }
 
+    // Micro-adjuster: nudge the ghost in small 0.5m steps.
+    func nudgePreview(dx: Float, dz: Float) {
+        previewOffsetX = max(-3, min(3, previewOffsetX + dx))
+        previewOffsetZ = max(-3, min(3, previewOffsetZ + dz))
+        updatePreview()
+    }
+
+    func resetNudge() {
+        previewOffsetX = 0
+        previewOffsetZ = 0
+        updatePreview()
+    }
+
     func cancelBuild() {
         selectedBuilding = nil
+        previewOffsetX = 0
+        previewOffsetZ = 0
         buildValid = false
         buildHint = ""
         if let ghost = previewNode {
@@ -144,6 +191,49 @@ extension GameModel {
         // Snap to a friendly 2 metre grid so pieces line up.
         targetX = (targetX / 2).rounded() * 2
         targetZ = (targetZ / 2).rounded() * 2
+        // Easy connecting: belts snap to the end of a nearby belt,
+        // house pieces snap beside a nearby piece, lined up with it.
+        if previewOffsetX == 0 && previewOffsetZ == 0 {
+            if kind == .conveyor {
+                var bestDistance: Float = 3.2
+                for building in buildings where building.kind == .conveyor {
+                    let dirX: Float = sinf(building.rotation)
+                    let dirZ: Float = cosf(building.rotation)
+                    let snapX: Float = building.position.x + dirX * 3.4
+                    let snapZ: Float = building.position.z + dirZ * 3.4
+                    let gap: Float = distanceXZ(SCNVector3(x: snapX, y: 0, z: snapZ), SCNVector3(x: targetX, y: 0, z: targetZ))
+                    if gap < bestDistance {
+                        bestDistance = gap
+                        targetX = snapX
+                        targetZ = snapZ
+                        previewRotation = building.rotation
+                    }
+                }
+            } else if kind.isBuildingPiece {
+                var bestDistance: Float = 3.4
+                for building in buildings where building.kind.isBuildingPiece {
+                    let dx: Float = targetX - building.position.x
+                    let dz: Float = targetZ - building.position.z
+                    let gap: Float = sqrtf(dx * dx + dz * dz)
+                    if gap < bestDistance && gap > 0.1 {
+                        bestDistance = gap
+                        if abs(dx) > abs(dz) {
+                            targetX = building.position.x + (dx > 0 ? 2 : -2)
+                            targetZ = building.position.z
+                        } else {
+                            targetX = building.position.x
+                            targetZ = building.position.z + (dz > 0 ? 2 : -2)
+                        }
+                        if kind == .wall || kind == .windowWall || kind == .door || kind == .fence {
+                            previewRotation = building.rotation
+                        }
+                    }
+                }
+            }
+        }
+        // Micro-adjuster offset applies after snapping.
+        targetX += previewOffsetX
+        targetZ += previewOffsetZ
         previewPosition = SCNVector3(x: targetX, y: 0, z: targetZ)
         ghost.position = previewPosition
         ghost.eulerAngles.y = previewRotation

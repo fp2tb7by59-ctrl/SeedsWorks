@@ -147,6 +147,29 @@ enum BuildingKind: String, CaseIterable, Codable {
         }
     }
 
+    /// Basic blueprint shown in the Inventory guide: what goes in,
+    /// what the machine does, and how the output gets to storage.
+    var blueprint: String {
+        switch self {
+        case .lumberExtractor: return "🌳 Tree in front → 🪚 cuts → 🪵 Wood waits in its crate. Belt to a 📦 Big Chest, or collect by hand (Harvest)."
+        case .stoneMiner: return "🪨 Stone in front → ⛏️ mines → 🪨 Stone in its crate. Belt to a chest, or collect by hand."
+        case .mineralDrill: return "⛏️ Ore in front → 🛠️ drills → ore in its crate. Belt to a chest, or collect by hand."
+        case .refinery: return "2 Iron Ore → 1 Iron Plate, 1 Copper Ore → 2 Copper Wire. Output waits in its crate for a belt or your hands."
+        case .storage: return "📦 Belts and robots drop items IN. A belt pointing away takes items OUT. +300 storage."
+        case .solarPanel: return "☀️ +25 power. Machines slow down when power runs out."
+        case .conveyor: return "➡️ Place next to a machine/chest and it snaps to connect. Items ride belt to belt into a chest or the Core."
+        case .robot: return "🤖 Harvests trees/rocks and delivers to the nearest Big Chest or Core."
+        case .fighterRobot: return "🛡️ Follows you and fights lair guards. Set to guard the base in Inventory."
+        case .craftingTable: return "🔨 Stand near it and open 📦 Inventory to build machines, tools and house pieces."
+        case .floor: return "🟫 House floor. Pieces snap together; use the micro-adjust arrows to nudge."
+        case .wall: return "🧱 House wall. Snaps to floors and other walls."
+        case .windowWall: return "🪟 Wall with a window. Snaps like a wall."
+        case .door: return "🚪 Walk-through doorway. Snaps between walls."
+        case .roof: return "🏠 Roof tile over walls. Snaps to the house grid."
+        case .fence: return "🪵 Fence for tree farms and yards. Snaps in a line."
+        }
+    }
+
     var isExtractor: Bool {
         return self == .lumberExtractor || self == .stoneMiner || self == .mineralDrill
     }

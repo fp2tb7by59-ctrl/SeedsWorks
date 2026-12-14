@@ -223,6 +223,14 @@ extension GameModel {
             let arrow: SCNNode = addCone(topRadius: 0.04, bottomRadius: 0.42, height: 1.1, color: UIColor(rgb: 0xFFD166), x: 0, y: 0.32, z: 2.15, parent: root, emissive: true)
             arrow.eulerAngles.x = Float.pi / 2
         }
+        if kind.isExtractor || kind == .refinery {
+            // Output crate at the back: fills up until a belt takes the
+            // items to a chest, or you collect them by hand.
+            let crate: SCNNode = addBox(width: 1.0, height: 1.0, depth: 1.0, color: UIColor(rgb: 0xB07A3F), x: 1.15, y: 0.72, z: -1.15, parent: root, uniqueMaterial: true)
+            crate.name = "bufferCrate"
+            crate.scale = SCNVector3(x: 0.01, y: 0.01, z: 0.01)
+            crate.isHidden = true
+        }
         if ghost {
             root.opacity = 0.72
         }

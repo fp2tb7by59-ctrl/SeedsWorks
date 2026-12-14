@@ -96,6 +96,9 @@ final class GameModel: ObservableObject {
     var materialCache: [String: SCNMaterial] = [:]
     var previewPosition: SCNVector3 = SCNVector3(x: 0, y: 0, z: 0)
     var previewRotation: Float = 0
+    var previewOffsetX: Float = 0
+    var previewOffsetZ: Float = 0
+    var plantedTrees: [PlantedTree] = []
 
     // Progress
     var totalHarvested: Int = 0
@@ -225,7 +228,7 @@ final class GameModel: ObservableObject {
 
     var objectiveText: String {
         switch objectiveIndex {
-        case 0: return "🎯 Harvest 15 resources (\(min(totalHarvested, 15))/15)"
+        case 0: return "🎯 Punch trees and harvest 15 resources (\(min(totalHarvested, 15))/15)"
         case 1: return "🎯 Open 📦 Inventory and place a Crafting Table 🔨"
         case 2: return "🎯 At the table, craft a Lumber Extractor"
         case 3: return "🎯 Craft a Stone Miner near stone"

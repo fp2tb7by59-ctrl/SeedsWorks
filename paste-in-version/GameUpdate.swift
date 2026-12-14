@@ -47,6 +47,7 @@ extension GameModel {
         updateEnemies(dt: dt)
         updateBeltItems(dt: dt)
         updateVillagers(dt: dt)
+        updatePlantedTrees(dt: dt)
         if attackCooldown > 0 {
             attackCooldown -= dt
         }

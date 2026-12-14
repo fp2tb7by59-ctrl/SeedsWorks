@@ -32,7 +32,7 @@ extension GameModel {
                 if gap < 0.6 {
                     return (false, "Blocked by \(building.kind.title)")
                 }
-            } else if gap < 3.4 {
+            } else if gap < ((kind == .conveyor && building.kind == .conveyor) ? 3.0 : 3.4) {
                 return (false, "Too close to another machine")
             }
         }

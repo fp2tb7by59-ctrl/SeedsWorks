@@ -11,6 +11,8 @@ struct SavedBuilding: Codable {
     var z: Float
     var rotation: Float
     var outputKind: ResourceKind?
+    var buffer: Int?
+    var bufferKind: ResourceKind?
 }
 
 struct SavedRobot: Codable {
@@ -52,4 +54,12 @@ struct SavedGame: Codable {
     // Resources riding conveyor belts when the game was saved;
     // credited back to inventory on load so nothing is lost.
     var beltCargo: [String]?
+    var plantedTrees: [SavedTree]?
+}
+
+struct SavedTree: Codable {
+    var id: UUID
+    var x: Float
+    var z: Float
+    var growth: Float
 }

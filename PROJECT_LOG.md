@@ -200,3 +200,25 @@ do not overwrite that project.
   -parse all files, (2) swiftc -typecheck all game-logic files
   against stub iOS modules in tools/stubs/, (3) duplicate-declaration
   scan. All 3 clean for v6.1. UI files remain parse-only.
+
+## v7 (sent 2026-12-14, awaiting confirmation)
+- Mark played v6.1 (launch crash resolved) and asked: building
+  pieces connect + micro adjuster; harvest counts only when
+  delivered to chest by belt or by hand; belts easy to connect;
+  description/blueprint menu in inventory; tools not in hotbar
+  until crafted (punch trees first, different tool UI); tree
+  seeds to plant organized tree farms.
+- Snap: belts snap to nearby belt end+rotation, pieces snap beside
+  nearby piece aligned; micro-adjust nudge 0.5m (◀▶▲▼⟲), offset
+  after snap. Conveyor pair gap 3.0.
+- Buffer: produceResource no-belt -> building.buffer (cap 10,
+  crate visual grows), Harvest collects by hand, belt delivery
+  counts. Buffer saved.
+- Guide: BuildingKind.blueprint + 📖 Guide toggle in panel.
+- Hotbar: empty dark slots until crafted, then framed + tier stars.
+- Seeds: ResourceKind.treeSeed, 35% drop punching trees, plant
+  snaps 3m grid (rows), grows ~3min, saved (plantedTrees +
+  grown saved as growth 1), unloadChunk skips planted-.
+- Trees: apple/palm/sequoia added (pine/oak/birch/blossom kept).
+- New file TreeFarm.swift (added to audit.sh). Audit 3x clean
+  after every chunk.

@@ -91,3 +91,5 @@ Open `SeedWorks.swiftpm` in Swift Playground and Run.
   in parallel (v5.3 split the six biggest files).
 - Each sent version: copy files to `paste-in-version/`, zip, `unzip -t`,
   git commit + tag `vN`, update `PROJECT_LOG.md`, push to GitHub.
+
+- `TreeFarm.swift` — tree seeds, planting on 3m farm grid, growth.

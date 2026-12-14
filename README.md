@@ -1,4 +1,4 @@
-# SeedWorks — iPad Swift Playground game (v6.1)
+# SeedWorks — iPad Swift Playground game (v7)
 
 A 3D resource / machines / robots game. Explore an endless seeded world,
 harvest trees, stone, iron, copper and crystal, build extractors,
@@ -6,7 +6,7 @@ refineries and storage, and let helper robots gather for you.
 
 ## Open it on your iPad
 
-1. Save `SeedWorks-iPad-v6.1.zip` to Files and unzip it.
+1. Save `SeedWorks-iPad-v7.zip` to Files and unzip it.
 2. Open the `SeedWorks.swiftpm` folder in Swift Playground.
 3. Tap Run. Landscape works best.
 
@@ -45,6 +45,18 @@ Playground, then add/replace these files with the ones in that folder:
 - Follow the 🎯 objective at the top left for rewards.
 - Your world **saves automatically** every 20 seconds and when you
   pause. Use **Continue Saved World** on the menu to come back.
+
+## v7 notes
+
+- House pieces and belts snap to connect; micro-adjust arrows nudge
+  the ghost in 0.5m steps.
+- Machine output waits in a crate: it only counts when a belt
+  delivers it to a Big Chest/Core, or you collect it by hand.
+- 📖 Guide in Inventory: basic blueprint for every machine.
+- Tools start as empty hotbar slots - punch trees, craft at the
+  table, then they appear with tier stars.
+- Punch trees for 🌱 seeds, plant them on a 3m grid for organized
+  tree farms. New trees: apple, palm, giant sequoia.
 
 ## v6.1 notes
 

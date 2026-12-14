@@ -68,11 +68,18 @@ extension GameModel {
             if !building.animationNodesCached {
                 building.animationNodesCached = true
                 building.movingNode = building.node.childNode(withName: "moving", recursively: true)
+                building.bufferNode = building.node.childNode(withName: "bufferCrate", recursively: false)
                 for stripeIndex in 0..<4 {
                     if let stripe = building.node.childNode(withName: "stripe\(stripeIndex)", recursively: false) {
                         building.stripeNodes.append(stripe)
                     }
                 }
+            }
+            // Output crate grows as items wait for a belt or your hands.
+            if let crate = building.bufferNode {
+                let fill: Float = building.buffer > 0 ? 0.35 + Float(min(building.buffer, 10)) * 0.09 : 0.01
+                crate.scale = SCNVector3(x: fill, y: fill, z: fill)
+                crate.isHidden = building.buffer == 0
             }
             // Animate the moving part.
             if let moving = building.movingNode {

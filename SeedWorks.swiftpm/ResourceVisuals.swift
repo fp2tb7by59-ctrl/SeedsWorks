@@ -90,7 +90,7 @@ extension GameModel {
     // Pine, oak, birch and rare blossom trees, picked by the seed.
     func makeTreeVisual(parent root: SCNNode, rng: inout SeedRNG) {
         let species: Float = rng.nextFloat()
-        if species < 0.45 {
+        if species < 0.32 {
             // Pine: tapered trunk, roots, three layered cones.
             _ = addCone(topRadius: 0.22, bottomRadius: 0.42, height: 2.1, color: UIColor(rgb: 0x7A4E2A), x: 0, y: 1.05, z: 0, parent: root)
             for rootIndex in 0..<3 {
@@ -107,7 +107,7 @@ extension GameModel {
                 _ = addSphere(radius: 0.16, color: UIColor(rgb: 0xE4572E), x: -0.7, y: 3.5, z: -0.4, parent: root, emissive: true)
                 _ = addSphere(radius: 0.16, color: UIColor(rgb: 0xFFD166), x: 0.3, y: 4.3, z: 0.75, parent: root, emissive: true)
             }
-        } else if species < 0.78 {
+        } else if species < 0.58 {
             // Oak: thick trunk, angled branches, clustered round canopy.
             _ = addCone(topRadius: 0.34, bottomRadius: 0.55, height: 2.6, color: UIColor(rgb: 0x6B4226), x: 0, y: 1.3, z: 0, parent: root)
             let branchOne: SCNNode = addCylinder(radius: 0.17, height: 1.7, color: UIColor(rgb: 0x6B4226), x: 0.65, y: 2.9, z: 0.15, parent: root)
@@ -125,7 +125,7 @@ extension GameModel {
                 _ = addSphere(radius: 0.17, color: UIColor(rgb: 0xE4572E), x: -1.45, y: 3.5, z: 0.35, parent: root, emissive: true)
                 _ = addSphere(radius: 0.17, color: UIColor(rgb: 0xE4572E), x: 0.2, y: 4.9, z: 1.35, parent: root, emissive: true)
             }
-        } else if species < 0.93 {
+        } else if species < 0.70 {
             // Birch: white trunk with dark marks, light airy canopy.
             _ = addCylinder(radius: 0.26, height: 3.4, color: UIColor(rgb: 0xEDE6DA), x: 0, y: 1.7, z: 0, parent: root)
             for markIndex in 0..<4 {
@@ -135,6 +135,33 @@ extension GameModel {
             _ = addSphere(radius: 1.35, color: UIColor(rgb: 0x6FBF5E), x: 0, y: 4.5, z: 0, parent: root)
             _ = addSphere(radius: 0.95, color: UIColor(rgb: 0x82CC6E), x: 0.95, y: 3.95, z: 0.4, parent: root)
             _ = addSphere(radius: 0.85, color: UIColor(rgb: 0x5DAE52), x: -0.9, y: 4.1, z: -0.35, parent: root)
+        } else if species < 0.80 {
+            // Apple tree: round canopy full of red apples, great for seeds.
+            _ = addCone(topRadius: 0.3, bottomRadius: 0.5, height: 2.2, color: UIColor(rgb: 0x6B4226), x: 0, y: 1.1, z: 0, parent: root)
+            _ = addSphere(radius: 1.6, color: UIColor(rgb: 0x3F9142), x: 0, y: 3.8, z: 0, parent: root)
+            _ = addSphere(radius: 1.0, color: UIColor(rgb: 0x4CA653), x: 1.1, y: 3.2, z: 0.4, parent: root)
+            for appleIndex in 0..<7 {
+                let angle: Float = Float(appleIndex) / 7 * Float.pi * 2
+                _ = addSphere(radius: 0.18, color: UIColor(rgb: 0xE23B3B), x: sinf(angle) * 1.45, y: 3.4 + Float(appleIndex % 3) * 0.45, z: cosf(angle) * 1.45, parent: root, emissive: true)
+            }
+        } else if species < 0.90 {
+            // Palm: curved trunk with big fronds and coconuts.
+            let trunk: SCNNode = addCylinder(radius: 0.24, height: 4.2, color: UIColor(rgb: 0x9A7B4F), x: 0.35, y: 2.1, z: 0, parent: root)
+            trunk.eulerAngles.z = -0.16
+            for frondIndex in 0..<6 {
+                let angle: Float = Float(frondIndex) / 6 * Float.pi * 2
+                let frond: SCNNode = addBox(width: 0.34, height: 0.07, depth: 2.3, color: UIColor(rgb: 0x3FA34D), x: 0.7 + sinf(angle) * 1.0, y: 4.45, z: cosf(angle) * 1.0, parent: root)
+                frond.eulerAngles.y = angle
+                frond.eulerAngles.x = 0.42
+            }
+            _ = addSphere(radius: 0.24, color: UIColor(rgb: 0x6B4A2A), x: 0.55, y: 4.05, z: 0.25, parent: root)
+            _ = addSphere(radius: 0.24, color: UIColor(rgb: 0x6B4A2A), x: 0.9, y: 4.0, z: -0.2, parent: root)
+        } else if species < 0.96 {
+            // Giant sequoia: huge trunk, high layered canopy.
+            _ = addCone(topRadius: 0.55, bottomRadius: 1.0, height: 5.5, color: UIColor(rgb: 0x7A4A30), x: 0, y: 2.75, z: 0, parent: root)
+            _ = addCone(topRadius: 0.4, bottomRadius: 2.1, height: 3.0, color: UIColor(rgb: 0x256B3C), x: 0, y: 6.2, z: 0, parent: root)
+            _ = addCone(topRadius: 0.3, bottomRadius: 1.6, height: 2.6, color: UIColor(rgb: 0x2E7D46), x: 0, y: 7.9, z: 0, parent: root)
+            _ = addCone(topRadius: 0.05, bottomRadius: 1.0, height: 2.2, color: UIColor(rgb: 0x379452), x: 0, y: 9.4, z: 0, parent: root)
         } else {
             // Rare blossom tree.
             _ = addCone(topRadius: 0.3, bottomRadius: 0.5, height: 2.5, color: UIColor(rgb: 0x5E3A28), x: 0, y: 1.25, z: 0, parent: root)

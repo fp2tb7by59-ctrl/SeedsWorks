@@ -51,7 +51,16 @@ extension GameModel {
             }
         }
         guard let firstBelt = nearestBelt, beltItems.count < 60 else {
-            return addResource(kind, 1, ignoreCapacity: ignoreCapacity)
+            // No belt: output waits in the machine's crate. It only
+            // counts once a belt delivers it to a chest/Core, or the
+            // player collects it by hand with Harvest.
+            if building.buffer >= 10 { return false }
+            if building.bufferKind != nil && building.bufferKind != kind && building.buffer > 0 {
+                return false
+            }
+            building.bufferKind = kind
+            building.buffer += 1
+            return true
         }
         if !ignoreCapacity && totalStored + beltItems.count >= storageCapacity {
             return false

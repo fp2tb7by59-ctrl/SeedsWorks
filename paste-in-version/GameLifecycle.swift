@@ -64,6 +64,8 @@ extension GameModel {
                 visual.eulerAngles.y = item.rotation
                 scene.rootNode.addChildNode(visual)
                 let building: Building = Building(id: item.id, kind: item.kind, position: position, rotation: item.rotation, outputKind: item.outputKind, node: visual)
+                building.buffer = item.buffer ?? 0
+                building.bufferKind = item.bufferKind
                 buildings.append(building)
             }
             for item in saved.robots {
@@ -76,6 +78,9 @@ extension GameModel {
                         _ = addResource(kind, 1, ignoreCapacity: true)
                     }
                 }
+            }
+            for item in saved.plantedTrees ?? [] {
+                spawnPlantedTree(id: item.id, position: SCNVector3(x: item.x, y: 0, z: item.z), growth: item.growth)
             }
             saveDeleted = false
             // Reload chunks last, so saved remaining amounts apply and
@@ -139,6 +144,7 @@ extension GameModel {
         lairEnemyCounts = [:]
         beltItems = []
         villagers = []
+        plantedTrees = []
         savedVillagerQuests = [:]
         previewNode = nil
         previewBaseMaterial = nil
@@ -194,7 +200,9 @@ extension GameModel {
                 x: building.position.x,
                 z: building.position.z,
                 rotation: building.rotation,
-                outputKind: building.outputKind
+                outputKind: building.outputKind,
+                buffer: building.buffer,
+                bufferKind: building.bufferKind
             )
             savedBuildings.append(item)
         }
@@ -236,7 +244,8 @@ extension GameModel {
             villagerQuests: currentVillagerQuests(),
             helperGuardMode: helperGuardMode,
             fighterGuardMode: fighterGuardMode,
-            beltCargo: beltItems.map { $0.kind.rawValue }
+            beltCargo: beltItems.map { $0.kind.rawValue },
+            plantedTrees: savedTrees()
         )
         do {
             let data: Data = try JSONEncoder().encode(saved)
@@ -245,5 +254,19 @@ extension GameModel {
         } catch {
             // Saving is best-effort; gameplay continues either way.
         }
+    }
+
+    func savedTrees() -> [SavedTree] {
+        var trees: [SavedTree] = plantedTrees.map {
+            SavedTree(id: $0.id, x: $0.position.x, z: $0.position.z, growth: $0.growth)
+        }
+        // Grown farm trees live in resources; save them as grown saplings.
+        for resource in resources.values {
+            if resource.id.hasPrefix("planted-"),
+               let uuid = UUID(uuidString: String(resource.id.dropFirst(8))) {
+                trees.append(SavedTree(id: uuid, x: resource.position.x, z: resource.position.z, growth: 1))
+            }
+        }
+        return trees
     }
 }

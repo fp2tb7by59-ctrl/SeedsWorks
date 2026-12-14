@@ -96,7 +96,7 @@ extension GameModel {
     func unloadChunk(_ key: ChunkKey) {
         var ids: [String] = []
         for resource in resources.values {
-            if resource.chunk == key {
+            if resource.chunk == key && !resource.id.hasPrefix("planted-") {
                 if resource.amount == resource.kind.startingAmount {
                     remainingResources.removeValue(forKey: resource.id)
                 } else {

@@ -8,6 +8,7 @@ struct CraftingPanelView: View {
     @ObservedObject var model: GameModel
     let size: CGSize
     @State private var craftCategory: RecipeCategory = .machines
+    @State private var showGuide: Bool = false
 
     var body: some View {
 
@@ -21,6 +22,15 @@ struct CraftingPanelView: View {
                         .font(.system(size: 20, weight: .heavy, design: .monospaced))
                         .foregroundColor(.white)
                     Spacer()
+                    Button(action: { showGuide.toggle() }) {
+                        Text(showGuide ? "🔨 Craft" : "📖 Guide")
+                            .font(.system(size: 15, weight: .heavy, design: .monospaced))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 14)
+                            .frame(height: 42)
+                            .background(Color.blue.opacity(0.85))
+                            .overlay(Rectangle().stroke(Color.white.opacity(0.6), lineWidth: 2))
+                    }
                     Button(action: { model.showCrafting = false }) {
                         Text("✕")
                             .font(.system(size: 19, weight: .heavy))
@@ -45,7 +55,37 @@ struct CraftingPanelView: View {
                         .overlay(Rectangle().stroke(Color.white.opacity(0.4), lineWidth: 2))
                     }
                 }
-                if !model.nearCraftingTable {
+                if showGuide {
+                    // Description menu: basic blueprint for every machine.
+                    ScrollView {
+                        VStack(spacing: 8) {
+                            ForEach(BuildingKind.allCases, id: \.self) { kind in
+                                HStack(alignment: .top, spacing: 10) {
+                                    Text(kind.icon)
+                                        .font(.system(size: 30))
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text("\(kind.title)  ·  \(kind.costText)")
+                                            .font(.system(size: 15, weight: .heavy, design: .monospaced))
+                                            .foregroundColor(.white)
+                                        Text(kind.blueprint)
+                                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                                            .foregroundColor(.white.opacity(0.85))
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    Spacer()
+                                }
+                                .padding(10)
+                                .background(Color.white.opacity(0.08))
+                                .overlay(Rectangle().stroke(Color.white.opacity(0.35), lineWidth: 2))
+                            }
+                            Text("🌱 Tree farm: punch trees for seeds, plant from Inventory. Seeds snap to a 3m grid, so plant in straight rows. Trees grow in about 3 minutes.")
+                                .font(.system(size: 13, weight: .bold, design: .monospaced))
+                                .foregroundColor(.yellow)
+                                .padding(10)
+                        }
+                    }
+                    .frame(maxHeight: size.height * 0.52)
+                } else if !model.nearCraftingTable {
                     // Inventory away from a table: your resources, plus
                     // the one thing you can craft by hand - the table.
                     // Everything else is built at the Crafting Table.
@@ -70,6 +110,18 @@ struct CraftingPanelView: View {
                         .padding(.vertical, 14)
                         .background(Color.green.opacity(0.85))
                         .overlay(Rectangle().stroke(Color.white.opacity(0.6), lineWidth: 2))
+                    }
+                    Button(action: {
+                        model.showCrafting = false
+                        model.plantSeed()
+                    }) {
+                        Text("🌱 Plant Tree Seed (\(model.amount(.treeSeed)))")
+                            .font(.system(size: 16, weight: .heavy, design: .monospaced))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 28)
+                            .padding(.vertical, 14)
+                            .background(model.amount(.treeSeed) > 0 ? Color.green.opacity(0.85) : Color.gray.opacity(0.7))
+                            .overlay(Rectangle().stroke(Color.white.opacity(0.6), lineWidth: 2))
                     }
                     Spacer()
                 } else {
