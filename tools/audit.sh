@@ -28,7 +28,7 @@ sed -n '1,4p;134,$p' SeedWorks.swiftpm/SettingsView.swift > "$STUBS/SettingsExt.
   SeedWorks.swiftpm/MachineUpdate.swift SeedWorks.swiftpm/GameCombat.swift \
   SeedWorks.swiftpm/Combat.swift SeedWorks.swiftpm/GameRobots.swift \
   SeedWorks.swiftpm/GameCrafting.swift SeedWorks.swiftpm/GameVillagers.swift \
-  SeedWorks.swiftpm/GameUpdate.swift SeedWorks.swiftpm/TreeFarm.swift "$STUBS/SettingsExt.swift"
+  SeedWorks.swiftpm/GameUpdate.swift SeedWorks.swiftpm/TreeFarm.swift SeedWorks.swiftpm/Connections.swift SeedWorks.swiftpm/PowerSystem.swift "$STUBS/SettingsExt.swift"
 echo "AUDIT 3/3: duplicate declarations"
 python3 - <<'PY'
 import pathlib, re, collections, sys

@@ -143,6 +143,30 @@ struct ContentView: View {
                 .position(x: 14 + min(370, width * 0.44) / 2, y: 36)
                 .allowsHitTesting(false)
 
+            // Power level bar + sphere status, under the objective
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text("⚡ \(model.powerUsed)/\(model.powerGenerated)")
+                        .font(.system(size: 12, weight: .heavy, design: .monospaced))
+                        .foregroundColor(model.hasEnoughPower ? .yellow : .red)
+                    ZStack(alignment: .leading) {
+                        Rectangle().fill(Color.black.opacity(0.6)).frame(width: 150, height: 12)
+                        Rectangle()
+                            .fill(model.hasEnoughPower ? Color.yellow : Color.red)
+                            .frame(width: 150 * CGFloat(min(1.0, Double(model.powerUsed) / Double(max(1, model.powerGenerated)))), height: 12)
+                    }
+                    .overlay(Rectangle().stroke(Color.white.opacity(0.5), lineWidth: 1))
+                }
+                Text(model.playerInsideSphere ? "🫧 Inside protective sphere - safe" : "⚠️ Outside the sphere - enemies can attack you and your machines!")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundColor(model.playerInsideSphere ? .white.opacity(0.85) : .orange)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(Color.black.opacity(0.45))
+            .position(x: 14 + min(370, width * 0.44) / 2, y: 92)
+            .allowsHitTesting(false)
+
             // Top-right buttons: Inventory, Map, Camera, Pause
             HStack(spacing: 8) {
                 squareButton(title: "📦", label: "Inventory") {
@@ -181,7 +205,9 @@ struct ContentView: View {
                     .position(x: width / 2, y: height - 128)
             }
 
-            // Hearts + power/storage above hotbar
+            // Hearts + power/storage above hotbar (hidden while building:
+            // the hotbar was a mess during machine placement)
+            if model.selectedBuilding == nil {
             HStack {
                 heartsView
                 Spacer()
@@ -194,9 +220,9 @@ struct ContentView: View {
             .position(x: width / 2, y: height - 84)
             .allowsHitTesting(false)
 
-            // Hotbar: Hand, Axe, Pickaxe, Sword (table is crafted from Inventory)
             hotbar
                 .position(x: width / 2, y: height - 42)
+            }
 
             // Action buttons, bottom-right
             VStack(spacing: 10) {
@@ -230,6 +256,25 @@ struct ContentView: View {
             }
             .position(x: width - 112, y: height - 205)
 
+            // Context buttons for what you are pointing at / standing near
+            if model.selectedBuilding == nil {
+                VStack(spacing: 8) {
+                    if model.nearestBuilding(maxDistance: 7) != nil {
+                        contextButton("🧹 Erase (half back)") { model.demolishNearest() }
+                    }
+                    if let near = model.nearestBuilding(maxDistance: 6), near.kind == .storage {
+                        contextButton("📦 Chest filter: \(near.filterKind?.title ?? "All")") { model.cycleChestFilter() }
+                    }
+                    if let near = model.nearestBuilding(maxDistance: 6), near.kind.isExtractor {
+                        contextButton("⬆️ Upgrade \(near.kind.title) Lv\(near.level)") { model.upgradeNearestExtractor() }
+                    }
+                    if let robot = model.nearestRobot(maxDistance: 6) {
+                        contextButton("🤖 Robot settings · 🔋\(Int(robot.battery))%") { model.toggleNearestRobotMode() }
+                    }
+                }
+                .position(x: width - 112, y: height - 448)
+            }
+
             // Talk button when a villager is near
             if let villager = model.nearestVillager(maxDistance: 5) {
                 Button(action: { model.talkingVillager = villager.index }) {
@@ -261,6 +306,18 @@ struct ContentView: View {
             if let villagerIndex = model.talkingVillager {
                 TalkPanelView(model: model, villagerIndex: villagerIndex, size: size)
             }
+        }
+    }
+
+    private func contextButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 13, weight: .heavy, design: .monospaced))
+                .foregroundColor(.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(Color.black.opacity(0.72))
+                .overlay(Rectangle().stroke(Color.white.opacity(0.6), lineWidth: 2))
         }
     }
 

@@ -59,6 +59,26 @@ struct CraftingPanelView: View {
                     // Description menu: basic blueprint for every machine.
                     ScrollView {
                         VStack(spacing: 8) {
+                            // Blueprint layout drawings: how to connect.
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("📐 BLUEPRINT LAYOUTS")
+                                    .font(.system(size: 16, weight: .heavy, design: .monospaced))
+                                    .foregroundColor(.yellow)
+                                Text("1) BASIC HARVEST LINE\n🌳 Tree\n   ▲ extractor faces tree\n🪚 Extractor\n   │ orange OUTPUT (back)\n➡️➡️ Belt ➡️ (arrow = direction)\n   ▼\n📦 Big Chest / Core")
+                                Text("2) REFINERY LINE\n⛏️ Drill ─➡️➡️─ 🟢 INPUT 🏭 Refinery 🟠 OUTPUT ─➡️➡️─ 📦 Chest\n⬛ Coal ──➡️➡️─ 🟢 INPUT (refinery needs coal!)\n2 Iron Ore + 1 Coal → 1 Iron Plate\n1 Copper Ore + 1 Coal → 2 Copper Wire")
+                                Text("3) POWER LINE\n⬛ Coal ─➡️➡️─ 🟢 INPUT ⚡ Generator ┈wire┈ 🪚⛏️🏭 machines (14m)\n☀️ Solar ┈wire┈ machines · 📡 Repeater extends wire +14m\nNo wire / no coal = machine stops. Watch the ⚡ bar!")
+                                Text("4) ROBOTS\n🔋 Charging Station FIRST, then 🤖 Robot (expensive!)\nBattery drains → robot drives home to charge.")
+                                Text("5) VILLAGER HOUSE\n🧱🧱🧱\n🧱🛏️🚪  bed + 4 walls = a room\n🧱🧱🧱  + each villager's wish below")
+                                Text("Villager wishes: Mia: \(model.villagerRequirementText(index: 0)) · Leo: \(model.villagerRequirementText(index: 1)) · Sofia: \(model.villagerRequirementText(index: 2)) · Ben: \(model.villagerRequirementText(index: 3)) · Lena: \(model.villagerRequirementText(index: 4)) · Finn: \(model.villagerRequirementText(index: 5))")
+                                    .foregroundColor(.yellow)
+                            }
+                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                            .foregroundColor(.white)
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.blue.opacity(0.25))
+                            .overlay(Rectangle().stroke(Color.yellow.opacity(0.7), lineWidth: 2))
+
                             ForEach(BuildingKind.allCases, id: \.self) { kind in
                                 HStack(alignment: .top, spacing: 10) {
                                     Text(kind.icon)

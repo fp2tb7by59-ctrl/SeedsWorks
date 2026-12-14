@@ -99,6 +99,7 @@ enum ResourceKind: String, CaseIterable, Codable {
     case ironPlate
     case copperWire
     case treeSeed
+    case coal
 
     var title: String {
         switch self {
@@ -110,6 +111,7 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .ironPlate: return "Iron Plate"
         case .copperWire: return "Copper Wire"
         case .treeSeed: return "Tree Seed"
+        case .coal: return "Coal"
         }
     }
 
@@ -123,6 +125,7 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .ironPlate: return "⬜"
         case .copperWire: return "🧵"
         case .treeSeed: return "🌱"
+        case .coal: return "⬛"
         }
     }
 
@@ -136,6 +139,7 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .ironPlate: return UIColor(rgb: 0xC7CDD4)
         case .copperWire: return UIColor(rgb: 0xE09A52)
         case .treeSeed: return UIColor(rgb: 0x5FAE4E)
+        case .coal: return UIColor(rgb: 0x2B2B30)
         }
     }
 }
@@ -147,6 +151,7 @@ enum NodeKind: String, CaseIterable {
     case copper
     case crystal
     case richCrystal
+    case coal
 
     var title: String {
         switch self {
@@ -156,6 +161,7 @@ enum NodeKind: String, CaseIterable {
         case .copper: return "Copper Deposit"
         case .crystal: return "Crystal"
         case .richCrystal: return "Rich Crystal Rock"
+        case .coal: return "Coal Ore"
         }
     }
 
@@ -167,6 +173,7 @@ enum NodeKind: String, CaseIterable {
         case .copper: return .copperOre
         case .crystal: return .crystal
         case .richCrystal: return .crystal
+        case .coal: return .coal
         }
     }
 
@@ -178,6 +185,7 @@ enum NodeKind: String, CaseIterable {
         case .copper: return 16
         case .crystal: return 8
         case .richCrystal: return 30
+        case .coal: return 16
         }
     }
 
@@ -189,6 +197,7 @@ enum NodeKind: String, CaseIterable {
         case .copper: return 1.1
         case .crystal: return 0.9
         case .richCrystal: return 1.35
+        case .coal: return 1.1
         }
     }
 }

@@ -12,6 +12,11 @@ extension GameModel {
             showMessage(buildHint)
             return
         }
+        if (kind == .robot || kind == .fighterRobot) && countBuildings(.chargingStation) == 0 {
+            showMessage("🔋 Build a Charging Station first! Robots need it to charge.")
+            cancelBuild()
+            return
+        }
         spendCost(kind)
         totalBuilt += 1
 
@@ -41,6 +46,7 @@ extension GameModel {
             }
         }
 
+        refreshPower()
         checkObjectives()
         saveGame()
 
@@ -58,6 +64,12 @@ extension GameModel {
         // Power and conveyor positions are computed once per tick,
         // not once per building.
         let powerFactor: Float = hasEnoughPower ? 1.0 : 0.3
+        powerRefreshTimer += dt
+        if powerRefreshTimer > 1.0 {
+            powerRefreshTimer = 0
+            refreshPower()
+        }
+        updateGenerators(dt: dt)
         var conveyorPositions: [SCNVector3] = []
         for other in buildings {
             if other.kind == .conveyor {
@@ -105,6 +117,10 @@ extension GameModel {
             }
 
             var factor: Float = powerFactor
+            if building.kind.powerUse > 0 && !building.powered {
+                factor = 0
+            }
+            factor *= 1 + Float(building.level - 1) * 0.6
             if building.kind != .conveyor {
                 for conveyorPosition in conveyorPositions {
                     if distanceSquaredXZ(building.position, conveyorPosition) <= 64 {
@@ -150,28 +166,44 @@ extension GameModel {
                     }
                 }
             case .refinery:
+                // CLEAR system: ore + coal arrive at the green INPUT
+                // (belt or by hand), plates/wire leave at the orange
+                // OUTPUT. Nothing is taken from global storage.
                 if building.timer >= 4.0 {
                     var refined: Bool = false
-                    // Alternate iron and copper so neither recipe starves.
                     let preferIron: Bool = !building.refineryFlip
-                    if preferIron && amount(.ironOre) >= 2 && totalStored < storageCapacity {
-                        inventory[.ironOre] = amount(.ironOre) - 2
-                        _ = produceResource(.ironPlate, from: building, ignoreCapacity: true)
-                        refined = true
-                    } else if amount(.copperOre) >= 1 && totalStored < storageCapacity {
-                        inventory[.copperOre] = amount(.copperOre) - 1
-                        _ = produceResource(.copperWire, from: building, ignoreCapacity: true)
-                        _ = produceResource(.copperWire, from: building, ignoreCapacity: true)
-                        refined = true
-                    } else if amount(.ironOre) >= 2 && totalStored < storageCapacity {
-                        inventory[.ironOre] = amount(.ironOre) - 2
-                        _ = produceResource(.ironPlate, from: building, ignoreCapacity: true)
-                        refined = true
+                    if building.inputCoal >= 1 && preferIron && building.inputIron >= 2 {
+                        building.inputIron -= 2
+                        building.inputCoal -= 1
+                        if produceResource(.ironPlate, from: building, ignoreCapacity: true) {
+                            refined = true
+                        } else {
+                            building.inputIron += 2
+                            building.inputCoal += 1
+                        }
+                    } else if building.inputCoal >= 1 && building.inputCopper >= 1 {
+                        building.inputCopper -= 1
+                        building.inputCoal -= 1
+                        let first: Bool = produceResource(.copperWire, from: building, ignoreCapacity: true)
+                        let second: Bool = produceResource(.copperWire, from: building, ignoreCapacity: true)
+                        if first || second {
+                            refined = true
+                        } else {
+                            building.inputCopper += 1
+                            building.inputCoal += 1
+                        }
+                    } else if building.inputCoal >= 1 && building.inputIron >= 2 {
+                        building.inputIron -= 2
+                        building.inputCoal -= 1
+                        if produceResource(.ironPlate, from: building, ignoreCapacity: true) {
+                            refined = true
+                        } else {
+                            building.inputIron += 2
+                            building.inputCoal += 1
+                        }
                     }
                     if refined {
                         building.refineryFlip = !building.refineryFlip
-                    }
-                    if refined {
                         totalRefined += 1
                         building.timer = 0
                         checkObjectives()
@@ -186,8 +218,12 @@ extension GameModel {
                     building.timer = 0
                     chestOutput(from: building)
                 }
+            case .generator:
+                break
             case .solarPanel, .conveyor, .robot, .fighterRobot, .craftingTable,
-                 .floor, .wall, .windowWall, .door, .roof, .fence:
+                 .floor, .wall, .windowWall, .door, .roof, .fence,
+                 .chargingStation, .repeater, .bed, .lampPost,
+                 .stairs, .stoneWall, .stoneFloor:
                 building.timer = 0
             }
         }

@@ -88,6 +88,10 @@ extension GameModel {
         case "pick3": if pickLevel < 2 { return "Craft Stone Pickaxe first" }
         case "sword2": if swordLevel < 1 { return "Craft Wooden Sword first" }
         case "sword3": if swordLevel < 2 { return "Craft Stone Sword first" }
+        case "build-robot", "build-fighterRobot":
+            if countBuildings(.chargingStation) == 0 {
+                return "Build a Charging Station 🔋 first"
+            }
         default: break
         }
         return nil
@@ -169,10 +173,75 @@ extension GameModel {
         }
         building.node.removeFromParentNode()
         buildings.removeAll { $0 === building }
+        refreshPower()
         if selectedBuilding != nil {
             cancelBuild()
         }
         showMessage("🧱 Demolished \(building.kind.title). Half the materials refunded.")
+        saveGame()
+    }
+
+    func nearestBuilding(maxDistance: Float) -> Building? {
+        var best: Building?
+        var bestDistance: Float = maxDistance
+        for building in buildings {
+            let distance: Float = distanceXZ(playerPosition, building.position)
+            if distance < bestDistance {
+                bestDistance = distance
+                best = building
+            }
+        }
+        return best
+    }
+
+    /// Chest filter: cycle All -> each resource. Belts and robots
+    /// only deliver the chosen resource into this chest.
+    func cycleChestFilter() {
+        guard let chest = nearestBuilding(maxDistance: 6), chest.kind == .storage else {
+            showMessage("Stand near a Big Chest to set its filter.")
+            return
+        }
+        let options: [ResourceKind?] = [nil, .wood, .stone, .ironOre, .copperOre, .coal, .ironPlate, .copperWire, .crystal]
+        var nextIndex: Int = 0
+        for (index, option) in options.enumerated() {
+            if option == chest.filterKind {
+                nextIndex = (index + 1) % options.count
+            }
+        }
+        chest.filterKind = options[nextIndex]
+        if let filter = chest.filterKind {
+            showMessage("📦 Chest filter: only \(filter.icon) \(filter.title) goes in.")
+        } else {
+            showMessage("📦 Chest filter: everything goes in.")
+        }
+        saveGame()
+    }
+
+    /// Extractor upgrades: expensive, +60% speed per level, max 3.
+    func upgradeNearestExtractor() {
+        guard let machine = nearestBuilding(maxDistance: 6), machine.kind.isExtractor else {
+            showMessage("Stand near an extractor/miner/drill to upgrade it.")
+            return
+        }
+        if machine.level >= 3 {
+            showMessage("\(machine.kind.title) is already level 3 (max).")
+            return
+        }
+        let cost: [(ResourceKind, Int)] = machine.level == 1
+            ? [(.ironPlate, 8), (.copperWire, 12), (.crystal, 2)]
+            : [(.ironPlate, 16), (.copperWire, 24), (.crystal, 5)]
+        if !canAfford(cost: cost) {
+            showMessage("⬆️ Upgrade to level \(machine.level + 1) needs \(formatCostText(for: cost))")
+            return
+        }
+        for item in cost {
+            inventory[item.0] = amount(item.0) - item.1
+        }
+        machine.level += 1
+        machine.node.scale = SCNVector3(x: 1 + Float(machine.level - 1) * 0.12,
+                                        y: 1 + Float(machine.level - 1) * 0.12,
+                                        z: 1 + Float(machine.level - 1) * 0.12)
+        showMessage("⬆️ \(machine.kind.title) upgraded to level \(machine.level)! Much faster now.")
         saveGame()
     }
 }

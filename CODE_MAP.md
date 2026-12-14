@@ -93,3 +93,7 @@ Open `SeedWorks.swiftpm` in Swift Playground and Run.
   git commit + tag `vN`, update `PROJECT_LOG.md`, push to GitHub.
 
 - `TreeFarm.swift` — tree seeds, planting on 3m farm grid, growth.
+
+- `Connections.swift` — strict port/belt-chain connection system.
+
+- `PowerSystem.swift` — wired power, repeaters, generator fuel, wire visuals.

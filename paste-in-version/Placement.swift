@@ -77,6 +77,41 @@ extension GameModel {
         if kind == .craftingTable {
             return (true, "✅ Stand near it and open 📦 Inventory to craft")
         }
+        if kind == .conveyor {
+            // Tell the player if this belt actually connects.
+            let forward: (Float, Float) = forwardXZ(rotation: rotation)
+            let start: SCNVector3 = SCNVector3(x: position.x - forward.0 * 1.7, y: 0, z: position.z - forward.1 * 1.7)
+            let end: SCNVector3 = SCNVector3(x: position.x + forward.0 * 1.7, y: 0, z: position.z + forward.1 * 1.7)
+            var connected: Bool = false
+            for building in buildings {
+                if building.kind == .conveyor && distanceXZ(start, conveyorEnd(building)) < 1.9 { connected = true }
+                if (building.kind.isExtractor || building.kind == .refinery)
+                    && distanceXZ(start, outputPort(building)) < 1.9 { connected = true }
+                if (building.kind == .refinery || building.kind == .generator)
+                    && distanceXZ(end, inputPort(building)) < 2.0 { connected = true }
+                if building.kind == .storage && distanceXZ(start, building.position) < 4.6 { connected = true }
+                if building.kind == .storage && distanceXZ(end, building.position) < 3.6 { connected = true }
+            }
+            if distanceXZ(end, corePosition) < 4.4 { connected = true }
+            return (true, connected
+                ? "✅ Connected! Arrow shows item direction"
+                : "⚠️ Not connected to anything yet - snap it to a port or belt end")
+        }
+        if kind.powerUse > 0 {
+            var wired: Bool = distanceXZ(position, corePosition) <= 17
+            for building in buildings {
+                if (building.kind == .solarPanel || building.kind == .generator || building.kind == .repeater)
+                    && distanceXZ(position, building.position) <= wireRange {
+                    wired = true
+                }
+            }
+            if !wired {
+                return (true, "⚠️ No wire power here - build Solar/Generator/Repeater within 14m")
+            }
+        }
+        if distanceXZ(position, corePosition) > sphereRadius && !kind.isBuildingPiece {
+            return (true, "⚠️ Outside protective sphere - enemies can attack it!")
+        }
         return (true, "✅ Good spot — tap CONFIRM")
     }
 

@@ -17,7 +17,8 @@ public class SCNCamera { public init() {}; public var fieldOfView: CGFloat = 0; 
 public class SCNLight { public init() {}
     public enum LightType { case directional, ambient, omni }
     public var type: LightType = .omni; public var intensity: CGFloat = 0
-    public var color: Any?; public var castsShadow = false; public var shadowRadius: CGFloat = 0 }
+    public var color: Any?; public var castsShadow = false; public var shadowRadius: CGFloat = 0
+    public var attenuationStartDistance: CGFloat = 0; public var attenuationEndDistance: CGFloat = 0 }
 public class SCNNode {
     public init() {}
     public init(geometry: SCNGeometry?) { self.geometry = geometry }

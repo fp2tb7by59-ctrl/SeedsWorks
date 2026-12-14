@@ -32,12 +32,14 @@ extension GameModel {
         case 1: // forest
             if roll < 0.62 { return .tree }
             if roll < 0.82 { return .stone }
-            if roll < 0.92 { return .iron }
+            if roll < 0.88 { return .iron }
+            if roll < 0.95 { return .coal }
             return .copper
         case 2: // desert
             if roll < 0.16 { return .tree }
             if roll < 0.52 { return .stone }
-            if roll < 0.74 { return .copper }
+            if roll < 0.68 { return .copper }
+            if roll < 0.82 { return .coal }
             return .iron
         case 3: // rocky
             if roll < 0.14 { return .tree }
@@ -65,6 +67,8 @@ extension GameModel {
             addRockCluster(parent: root, baseColor: UIColor(rgb: 0x6E6259), fleckColor: UIColor(rgb: 0xC46A3B), rng: &rng)
         case .copper:
             addRockCluster(parent: root, baseColor: UIColor(rgb: 0x77665C), fleckColor: UIColor(rgb: 0x3FA7A0), rng: &rng)
+        case .coal:
+            addRockCluster(parent: root, baseColor: UIColor(rgb: 0x3A3A40), fleckColor: UIColor(rgb: 0x101014), rng: &rng)
         case .richCrystal:
             let richBase: SCNNode = addSphere(radius: 1.35, color: UIColor(rgb: 0x4E4458), x: 0, y: 0.55, z: 0, parent: root)
             richBase.scale = SCNVector3(x: 1.2, y: 0.75, z: 1.05)

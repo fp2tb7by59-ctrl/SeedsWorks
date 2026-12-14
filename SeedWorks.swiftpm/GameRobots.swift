@@ -40,6 +40,9 @@ extension GameModel {
         var bestDistance: Float = distanceXZ(robot.position, corePosition)
         for building in buildings {
             if building.kind == .storage {
+                if let filter = building.filterKind, let carry = robot.carryKind, filter != carry {
+                    continue
+                }
                 let distance: Float = distanceXZ(robot.position, building.position)
                 if distance < bestDistance {
                     bestDistance = distance
@@ -89,8 +92,80 @@ extension GameModel {
         return distance - step < 0.2
     }
 
+    func nearestChargingStation(to position: SCNVector3) -> Building? {
+        var best: Building?
+        var bestDistance: Float = 9999
+        for building in buildings where building.kind == .chargingStation {
+            let distance: Float = distanceXZ(position, building.position)
+            if distance < bestDistance {
+                bestDistance = distance
+                best = building
+            }
+        }
+        return best
+    }
+
+    func nearestRobot(maxDistance: Float) -> Robot? {
+        var best: Robot?
+        var bestDistance: Float = maxDistance
+        for robot in robots {
+            let distance: Float = distanceXZ(playerPosition, robot.position)
+            if distance < bestDistance {
+                bestDistance = distance
+                best = robot
+            }
+        }
+        return best
+    }
+
+    /// Robot settings when you look at / stand near a robot.
+    func toggleNearestRobotMode() {
+        guard let robot = nearestRobot(maxDistance: 6) else {
+            showMessage("Stand near a robot to open its settings.")
+            return
+        }
+        if robot.kind == .helper {
+            helperGuardMode = !helperGuardMode
+            showMessage("🤖 Helper setting: \(helperGuardMode ? "stay near base" : "roam far") · 🔋 \(Int(robot.battery))%")
+        } else {
+            fighterGuardMode = !fighterGuardMode
+            showMessage("🛡️ Fighter setting: \(fighterGuardMode ? "guard the base" : "follow me") · 🔋 \(Int(robot.battery))%")
+        }
+        saveGame()
+    }
+
     func updateRobots(dt: Float) {
         for robot in robots {
+            // Battery: drains while working, robot drives to a
+            // Charging Station under 25% and charges there.
+            if robot.charging {
+                if let station = nearestChargingStation(to: robot.position) {
+                    if distanceXZ(robot.position, station.position) > 2.6 {
+                        _ = moveRobot(robot, toward: station.position, speed: 4.6, dt: dt)
+                    } else if station.powered {
+                        robot.battery = min(100, robot.battery + dt * 14)
+                    }
+                }
+                if robot.battery >= 98 {
+                    robot.charging = false
+                    showMessage("🔋 Robot fully charged!")
+                }
+                robot.node.position = SCNVector3(x: robot.position.x, y: 0, z: robot.position.z)
+                robot.node.eulerAngles.y = robot.heading
+                continue
+            }
+            robot.battery -= dt * 0.42
+            if robot.battery <= 25 {
+                if nearestChargingStation(to: robot.position) != nil {
+                    robot.charging = true
+                    showMessage("🪫 Robot battery low - going to charge.")
+                    continue
+                }
+                robot.battery = max(0, robot.battery)
+                if robot.battery <= 0 {
+                    continue
+                }
+            }
             if robot.kind == .fighter {
                 updateFighter(robot, dt: dt)
                 continue

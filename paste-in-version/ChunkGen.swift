@@ -221,6 +221,7 @@ extension GameModel {
             placements.append((.stone, 14, -3))
             placements.append((.iron, -15, -11))
             placements.append((.copper, 16, 12))
+            placements.append((.coal, -16, 8))
         }
 
         let extraCount: Int = rng.rangeInt(7, 10)

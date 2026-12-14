@@ -41,6 +41,14 @@ final class Building {
     var buffer: Int = 0
     var bufferKind: ResourceKind?
     var bufferNode: SCNNode?
+    var health: Float = 100
+    var level: Int = 1
+    var fuel: Int = 0
+    var inputIron: Int = 0
+    var inputCopper: Int = 0
+    var inputCoal: Int = 0
+    var filterKind: ResourceKind?
+    var powered: Bool = false
 
     init(id: UUID, kind: BuildingKind, position: SCNVector3, rotation: Float, outputKind: ResourceKind?, node: SCNNode) {
         self.id = id
@@ -77,6 +85,8 @@ final class Robot {
     var carryAmount: Int = 0
     var harvestTimer: Float = 0
     var bobPhase: Float = 0
+    var battery: Float = 100
+    var charging: Bool = false
     let node: SCNNode
     let carryNode: SCNNode
 
@@ -139,6 +149,8 @@ final class BeltItem {
     var waypoints: [SCNVector3]
     var waypointIndex: Int = 0
     var waitTimer: Float = 0
+    var destinationID: UUID?
+    var destinationIsCore: Bool = false
 
     init(kind: ResourceKind, node: SCNNode, waypoints: [SCNVector3]) {
         self.kind = kind

@@ -21,6 +21,14 @@ enum BuildingKind: String, CaseIterable, Codable {
     case door
     case roof
     case fence
+    case generator
+    case chargingStation
+    case repeater
+    case bed
+    case lampPost
+    case stairs
+    case stoneWall
+    case stoneFloor
 
     var title: String {
         switch self {
@@ -40,6 +48,14 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .door: return "Door"
         case .roof: return "Roof"
         case .fence: return "Fence"
+        case .generator: return "Coal Generator"
+        case .chargingStation: return "Charging Station"
+        case .repeater: return "Power Repeater"
+        case .bed: return "Bed"
+        case .lampPost: return "Lamp Post"
+        case .stairs: return "Stairs"
+        case .stoneWall: return "Stone Wall"
+        case .stoneFloor: return "Stone Floor"
         }
     }
 
@@ -61,6 +77,14 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .door: return "🚪"
         case .roof: return "🏠"
         case .fence: return "🪵"
+        case .generator: return "⚡"
+        case .chargingStation: return "🔋"
+        case .repeater: return "📡"
+        case .bed: return "🛏️"
+        case .lampPost: return "💡"
+        case .stairs: return "🪜"
+        case .stoneWall: return "🏰"
+        case .stoneFloor: return "⬜"
         }
     }
 
@@ -82,6 +106,14 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .door: return "Doorway you can walk through."
         case .roof: return "Roof tile. Place over walls."
         case .fence: return "Fence piece for yards and pens."
+        case .generator: return "Burns coal for +60 power. Feed coal by belt into its green input, or by hand."
+        case .chargingStation: return "Robots charge here. Build this BEFORE any robot!"
+        case .repeater: return "Extends wires: carries power 14m further."
+        case .bed: return "A villager needs a bed in a walled room to move in."
+        case .lampPost: return "Lights up your base at night."
+        case .stairs: return "Stairs for building up to roofs."
+        case .stoneWall: return "Strong stone wall."
+        case .stoneFloor: return "Stone floor tile."
         }
     }
 
@@ -94,8 +126,8 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .storage: return [(.wood, 25), (.stone, 10)]
         case .solarPanel: return [(.stone, 10), (.copperOre, 5), (.wood, 10)]
         case .conveyor: return [(.wood, 6), (.stone, 4)]
-        case .robot: return [(.wood, 20), (.stone, 10), (.ironOre, 5)]
-        case .fighterRobot: return [(.wood, 10), (.stone, 15), (.ironOre, 10), (.copperOre, 5)]
+        case .robot: return [(.wood, 30), (.stone, 20), (.ironPlate, 6), (.copperWire, 10), (.crystal, 1)]
+        case .fighterRobot: return [(.wood, 20), (.stone, 25), (.ironPlate, 10), (.copperWire, 12), (.crystal, 2)]
         case .craftingTable: return [(.wood, 8)]
         case .floor: return [(.wood, 4)]
         case .wall: return [(.wood, 6)]
@@ -103,6 +135,14 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .door: return [(.wood, 8)]
         case .roof: return [(.wood, 6), (.stone, 2)]
         case .fence: return [(.wood, 3)]
+        case .generator: return [(.stone, 25), (.ironOre, 15), (.copperOre, 10)]
+        case .chargingStation: return [(.stone, 15), (.ironPlate, 4), (.copperWire, 8)]
+        case .repeater: return [(.wood, 8), (.copperWire, 4), (.stone, 5)]
+        case .bed: return [(.wood, 12), (.stone, 2)]
+        case .lampPost: return [(.wood, 4), (.stone, 4), (.copperWire, 2)]
+        case .stairs: return [(.wood, 8), (.stone, 2)]
+        case .stoneWall: return [(.stone, 8)]
+        case .stoneFloor: return [(.stone, 5)]
         }
     }
 
@@ -122,12 +162,17 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .robot: return 3
         case .fighterRobot: return 5
         case .craftingTable: return 0
-        case .floor, .wall, .windowWall, .door, .roof, .fence: return 0
+        case .generator: return 0
+        case .chargingStation: return 5
+        case .repeater: return 1
+        case .lampPost: return 1
+        case .floor, .wall, .windowWall, .door, .roof, .fence, .bed, .stairs, .stoneWall, .stoneFloor: return 0
         }
     }
 
     var powerGenerated: Int {
         if self == .solarPanel { return 25 }
+        if self == .generator { return 60 }
         return 0
     }
 
@@ -135,7 +180,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         switch self {
         case .lumberExtractor: return [.tree]
         case .stoneMiner: return [.stone]
-        case .mineralDrill: return [.iron, .copper, .crystal, .richCrystal]
+        case .mineralDrill: return [.iron, .copper, .crystal, .richCrystal, .coal]
         case .refinery: return []
         case .storage: return []
         case .solarPanel: return []
@@ -144,6 +189,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .fighterRobot: return []
         case .craftingTable: return []
         case .floor, .wall, .windowWall, .door, .roof, .fence: return []
+        case .generator, .chargingStation, .repeater, .bed, .lampPost, .stairs, .stoneWall, .stoneFloor: return []
         }
     }
 
@@ -167,6 +213,14 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .door: return "🚪 Walk-through doorway. Snaps between walls."
         case .roof: return "🏠 Roof tile over walls. Snaps to the house grid."
         case .fence: return "🪵 Fence for tree farms and yards. Snaps in a line."
+        case .generator: return "⬛ Coal belt → 🟢 INPUT → ⚡ +60 power → wires to machines within 14m. No coal = no power!"
+        case .chargingStation: return "🔋 Build BEFORE robots. Low-battery robots drive here and charge. Needs wire power."
+        case .repeater: return "📡 Put between a generator/solar and far machines: wire range +14m each hop."
+        case .bed: return "🛏️ Villager home: bed + walled room (4+ walls near the bed). Each villager has extra wishes - see Guide list."
+        case .lampPost: return "💡 Night light. Needs wire power (1)."
+        case .stairs: return "🪜 Snaps to walls/floors to reach roofs."
+        case .stoneWall: return "🏰 Stronger house wall, snaps like wood."
+        case .stoneFloor: return "⬜ Stone floor, snaps like wood."
         }
     }
 
@@ -176,7 +230,7 @@ enum BuildingKind: String, CaseIterable, Codable {
 
     var isBuildingPiece: Bool {
         switch self {
-        case .floor, .wall, .windowWall, .door, .roof, .fence:
+        case .floor, .wall, .windowWall, .door, .roof, .fence, .bed, .lampPost, .stairs, .stoneWall, .stoneFloor:
             return true
         default:
             return false
@@ -186,7 +240,7 @@ enum BuildingKind: String, CaseIterable, Codable {
     /// Floors, doors and roofs never trap the player.
     var blocksMovement: Bool {
         switch self {
-        case .floor, .door, .roof:
+        case .floor, .door, .roof, .stairs, .stoneFloor:
             return false
         default:
             return true

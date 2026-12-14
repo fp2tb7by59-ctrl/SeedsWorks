@@ -66,10 +66,20 @@ extension GameModel {
                 let building: Building = Building(id: item.id, kind: item.kind, position: position, rotation: item.rotation, outputKind: item.outputKind, node: visual)
                 building.buffer = item.buffer ?? 0
                 building.bufferKind = item.bufferKind
+                building.health = item.health ?? 100
+                building.level = item.level ?? 1
+                building.fuel = item.fuel ?? 0
+                building.inputIron = item.inputIron ?? 0
+                building.inputCopper = item.inputCopper ?? 0
+                building.inputCoal = item.inputCoal ?? 0
+                building.filterKind = item.filterKind
                 buildings.append(building)
             }
             for item in saved.robots {
                 spawnRobot(at: SCNVector3(x: item.x, y: 0, z: item.z), id: item.id, kind: item.kind ?? .helper, health: item.health, carryKind: item.carryKind, carryAmount: item.carryAmount ?? 0)
+                if let robot = robots.last {
+                    robot.battery = item.battery ?? 100
+                }
             }
             // Credit resources that were riding belts at save time.
             if let beltCargo = saved.beltCargo {
@@ -87,6 +97,7 @@ extension GameModel {
             // resources do not spawn inside restored machines.
             clearChunks()
             loadInitialChunks()
+            refreshPower()
             seedText = String(saved.seed)
             updateCamera(snap: true)
             phase = .playing
@@ -202,13 +213,20 @@ extension GameModel {
                 rotation: building.rotation,
                 outputKind: building.outputKind,
                 buffer: building.buffer,
-                bufferKind: building.bufferKind
+                bufferKind: building.bufferKind,
+                health: building.health,
+                level: building.level,
+                fuel: building.fuel,
+                inputIron: building.inputIron,
+                inputCopper: building.inputCopper,
+                inputCoal: building.inputCoal,
+                filterKind: building.filterKind
             )
             savedBuildings.append(item)
         }
         var savedRobots: [SavedRobot] = []
         for robot in robots {
-            savedRobots.append(SavedRobot(id: robot.id, x: robot.position.x, z: robot.position.z, kind: robot.kind, health: robot.health, carryKind: robot.carryKind, carryAmount: robot.carryAmount))
+            savedRobots.append(SavedRobot(id: robot.id, x: robot.position.x, z: robot.position.z, kind: robot.kind, health: robot.health, carryKind: robot.carryKind, carryAmount: robot.carryAmount, battery: robot.battery))
         }
         // Remember partially harvested nodes that are currently loaded.
         for resource in resources.values {

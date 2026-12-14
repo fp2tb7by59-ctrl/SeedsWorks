@@ -13,6 +13,13 @@ struct SavedBuilding: Codable {
     var outputKind: ResourceKind?
     var buffer: Int?
     var bufferKind: ResourceKind?
+    var health: Float?
+    var level: Int?
+    var fuel: Int?
+    var inputIron: Int?
+    var inputCopper: Int?
+    var inputCoal: Int?
+    var filterKind: ResourceKind?
 }
 
 struct SavedRobot: Codable {
@@ -23,6 +30,7 @@ struct SavedRobot: Codable {
     var health: Float?
     var carryKind: ResourceKind?
     var carryAmount: Int?
+    var battery: Float?
 }
 
 struct SavedGame: Codable {

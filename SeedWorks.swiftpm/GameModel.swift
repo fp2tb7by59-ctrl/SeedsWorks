@@ -99,6 +99,12 @@ final class GameModel: ObservableObject {
     var previewOffsetX: Float = 0
     var previewOffsetZ: Float = 0
     var plantedTrees: [PlantedTree] = []
+    var wireRoot: SCNNode?
+    var powerRefreshTimer: Float = 0
+    var playerInsideSphere: Bool {
+        return distanceXZ(playerPosition, corePosition) <= sphereRadius
+    }
+    let sphereRadius: Float = 30
 
     // Progress
     var totalHarvested: Int = 0
@@ -156,7 +162,11 @@ final class GameModel: ObservableObject {
     var powerGenerated: Int {
         var total: Int = 35
         for building in buildings {
-            total += building.kind.powerGenerated
+            if building.kind == .generator {
+                if building.fuel > 0 { total += 60 }
+            } else {
+                total += building.kind.powerGenerated
+            }
         }
         return total
     }
@@ -232,7 +242,7 @@ final class GameModel: ObservableObject {
         case 1: return "🎯 Open 📦 Inventory and place a Crafting Table 🔨"
         case 2: return "🎯 At the table, craft a Lumber Extractor"
         case 3: return "🎯 Craft a Stone Miner near stone"
-        case 4: return "🎯 Craft your first Helper Robot 🤖"
+        case 4: return "🎯 Build a Charging Station 🔋, then a Helper Robot 🤖"
         case 5: return "🎯 Craft a Big Chest 📦"
         case 6: return "🎯 Craft a Refinery, refine 5 items (\(min(totalRefined, 5))/5)"
         case 7: return "🎯 Craft a Solar Panel for more power"

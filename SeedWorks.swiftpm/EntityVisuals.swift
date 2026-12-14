@@ -69,6 +69,14 @@ extension GameModel {
             let pipe: SCNNode = addCylinder(radius: 0.14, height: 1.5, color: accent, x: 0.62, y: 2.0, z: 0.35, parent: root)
             pipe.eulerAngles.z = Float.pi / 2.6
             _ = addSphere(radius: 0.16, color: UIColor(rgb: 0xFFE08A), x: -0.9, y: 1.95, z: 0.84, parent: root, emissive: true)
+            // CLEAR ports: green INPUT hopper at front (+Z), orange
+            // OUTPUT chute at back (-Z). Belts must touch these.
+            _ = addBox(width: 1.5, height: 0.85, depth: 0.7, color: UIColor(rgb: 0x2E9E6B), x: 0, y: 0.75, z: 1.55, parent: root, emissive: true)
+            let inArrow: SCNNode = addCone(topRadius: 0.03, bottomRadius: 0.34, height: 0.8, color: UIColor(rgb: 0x35C759), x: 0, y: 1.55, z: 1.95, parent: root, emissive: true)
+            inArrow.eulerAngles.x = -Float.pi / 2
+            _ = addBox(width: 1.5, height: 0.85, depth: 0.7, color: UIColor(rgb: 0xE07B39), x: 0, y: 0.75, z: -1.55, parent: root, emissive: true)
+            let outArrow: SCNNode = addCone(topRadius: 0.03, bottomRadius: 0.34, height: 0.8, color: UIColor(rgb: 0xFF8A3D), x: 0, y: 1.55, z: -1.95, parent: root, emissive: true)
+            outArrow.eulerAngles.x = Float.pi / 2
 
         case .storage:
             // Big Chest: wide wooden chest with a curved lid, metal
@@ -127,6 +135,11 @@ extension GameModel {
                 let stripe: SCNNode = addBox(width: 1.15, height: 0.06, depth: 0.28, color: UIColor(rgb: 0xFFD166), x: 0, y: 0.86, z: -1.35 + Float(stripeIndex) * 0.9, parent: root)
                 stripe.name = "stripe\(stripeIndex)"
             }
+            // Big glowing arrow: items travel this way. Visible in
+            // building planning so direction is never a guess.
+            let beltArrow: SCNNode = addCone(topRadius: 0.03, bottomRadius: 0.55, height: 1.15, color: UIColor(rgb: 0x35C759), x: 0, y: 1.02, z: 0.95, parent: root, emissive: true)
+            beltArrow.eulerAngles.x = Float.pi / 2
+            _ = addBox(width: 0.34, height: 0.1, depth: 0.85, color: UIColor(rgb: 0x35C759), x: 0, y: 1.02, z: 0.15, parent: root, emissive: true)
             _ = addBox(width: 0.62, height: 0.5, depth: 0.62, color: UIColor(rgb: 0x9A6735), x: 0, y: 1.08, z: -0.55, parent: root)
             _ = addBox(width: 0.5, height: 0.42, depth: 0.5, color: UIColor(rgb: 0x8B9299), x: 0, y: 1.04, z: 0.75, parent: root)
 
@@ -211,6 +224,70 @@ extension GameModel {
             }
             _ = addBox(width: 2.05, height: 0.18, depth: 0.12, color: UIColor(rgb: 0xA66A35), x: 0, y: 1.18, z: 0.08, parent: root)
             _ = addBox(width: 2.05, height: 0.18, depth: 0.12, color: UIColor(rgb: 0xA66A35), x: 0, y: 0.62, z: 0.08, parent: root)
+
+        case .generator:
+            _ = addBox(width: 2.5, height: 2.0, depth: 2.2, color: UIColor(rgb: 0x39434D), x: 0, y: 1.2, z: 0, parent: root)
+            _ = addCylinder(radius: 0.36, height: 2.0, color: darkSteel, x: -0.75, y: 3.1, z: -0.6, parent: root)
+            let genFire: SCNNode = addBox(width: 1.0, height: 1.0, depth: 0.14, color: UIColor(rgb: 0xFF8A3D), x: 0.45, y: 1.05, z: 1.12, parent: root, emissive: true)
+            genFire.name = "moving"
+            _ = addSphere(radius: 0.3, color: UIColor(rgb: 0xFFE08A), x: 0, y: 2.65, z: 0.4, parent: root, emissive: true)
+            // Green coal INPUT hopper at front.
+            _ = addBox(width: 1.5, height: 0.85, depth: 0.7, color: UIColor(rgb: 0x2E9E6B), x: 0, y: 0.75, z: 1.6, parent: root, emissive: true)
+            _ = addBox(width: 0.9, height: 0.5, depth: 0.5, color: UIColor(rgb: 0x2B2B30), x: 0, y: 1.3, z: 1.6, parent: root)
+        case .chargingStation:
+            _ = addBox(width: 2.2, height: 0.3, depth: 2.2, color: darkSteel, x: 0, y: 0.35, z: 0, parent: root)
+            _ = addBox(width: 0.35, height: 2.6, depth: 0.35, color: steel, x: -0.9, y: 1.5, z: -0.9, parent: root)
+            _ = addBox(width: 0.35, height: 2.6, depth: 0.35, color: steel, x: 0.9, y: 1.5, z: -0.9, parent: root)
+            _ = addBox(width: 2.15, height: 0.35, depth: 0.4, color: UIColor(rgb: 0x2456A6), x: 0, y: 2.9, z: -0.9, parent: root)
+            let chargeLight: SCNNode = addSphere(radius: 0.26, color: UIColor(rgb: 0x35C759), x: 0, y: 2.45, z: -0.85, parent: root, emissive: true)
+            chargeLight.name = "moving"
+            _ = addBox(width: 0.18, height: 1.1, depth: 0.18, color: UIColor(rgb: 0xFFE08A), x: 0, y: 1.5, z: -0.68, parent: root, emissive: true)
+        case .repeater:
+            _ = addCylinder(radius: 0.16, height: 3.0, color: UIColor(rgb: 0x8A5A33), x: 0, y: 1.7, z: 0, parent: root)
+            _ = addBox(width: 1.5, height: 0.18, depth: 0.18, color: UIColor(rgb: 0x65401F), x: 0, y: 2.85, z: 0, parent: root)
+            let repLight: SCNNode = addSphere(radius: 0.24, color: UIColor(rgb: 0x63E6BE), x: 0, y: 3.35, z: 0, parent: root, emissive: true)
+            repLight.name = "moving"
+            _ = addSphere(radius: 0.13, color: UIColor(rgb: 0xFFE08A), x: -0.65, y: 2.85, z: 0, parent: root, emissive: true)
+            _ = addSphere(radius: 0.13, color: UIColor(rgb: 0xFFE08A), x: 0.65, y: 2.85, z: 0, parent: root, emissive: true)
+        case .bed:
+            _ = addBox(width: 1.5, height: 0.45, depth: 2.1, color: UIColor(rgb: 0x8A5A33), x: 0, y: 0.45, z: 0, parent: root)
+            _ = addBox(width: 1.35, height: 0.32, depth: 1.95, color: UIColor(rgb: 0xD94F6B), x: 0, y: 0.8, z: 0.05, parent: root)
+            _ = addBox(width: 1.1, height: 0.28, depth: 0.55, color: UIColor(rgb: 0xFFFFFF), x: 0, y: 0.95, z: -0.68, parent: root)
+            _ = addBox(width: 1.5, height: 1.0, depth: 0.2, color: UIColor(rgb: 0x65401F), x: 0, y: 0.9, z: -1.05, parent: root)
+        case .lampPost:
+            _ = addCylinder(radius: 0.13, height: 3.1, color: darkSteel, x: 0, y: 1.75, z: 0, parent: root)
+            _ = addBox(width: 0.7, height: 0.25, depth: 0.7, color: darkSteel, x: 0, y: 0.32, z: 0, parent: root)
+            let lampBall: SCNNode = addSphere(radius: 0.42, color: UIColor(rgb: 0xFFE8A3), x: 0, y: 3.55, z: 0, parent: root, emissive: true)
+            lampBall.name = "moving"
+            _ = addCone(topRadius: 0.05, bottomRadius: 0.62, height: 0.5, color: darkSteel, x: 0, y: 4.1, z: 0, parent: root)
+            if !ghost {
+                let lightNode: SCNNode = SCNNode()
+                lightNode.position = SCNVector3(x: 0, y: 3.55, z: 0)
+                let omni: SCNLight = SCNLight()
+                omni.type = .omni
+                omni.color = UIColor(rgb: 0xFFD98A)
+                omni.intensity = 650
+                omni.attenuationStartDistance = 2
+                omni.attenuationEndDistance = 16
+                lightNode.light = omni
+                root.addChildNode(lightNode)
+            }
+        case .stairs:
+            for stepIndex in 0..<5 {
+                _ = addBox(width: 1.9, height: 0.32, depth: 0.55, color: UIColor(rgb: 0xB07B45), x: 0, y: 0.45 + Float(stepIndex) * 0.52, z: -0.85 + Float(stepIndex) * 0.46, parent: root)
+            }
+            _ = addBox(width: 0.16, height: 0.16, depth: 2.6, color: UIColor(rgb: 0x8A5A33), x: -0.95, y: 1.9, z: 0, parent: root)
+            _ = addBox(width: 0.16, height: 0.16, depth: 2.6, color: UIColor(rgb: 0x8A5A33), x: 0.95, y: 1.9, z: 0, parent: root)
+        case .stoneWall:
+            _ = addBox(width: 2.05, height: 2.7, depth: 0.45, color: UIColor(rgb: 0x8B9299), x: 0, y: 1.55, z: 0, parent: root)
+            _ = addBox(width: 2.2, height: 0.35, depth: 0.6, color: UIColor(rgb: 0x6E767E), x: 0, y: 3.05, z: 0, parent: root)
+            for brickRow in 0..<4 {
+                _ = addBox(width: 2.05, height: 0.08, depth: 0.5, color: UIColor(rgb: 0x6E767E), x: 0, y: 0.7 + Float(brickRow) * 0.62, z: 0, parent: root)
+            }
+        case .stoneFloor:
+            _ = addBox(width: 2.05, height: 0.2, depth: 2.05, color: UIColor(rgb: 0x9AA0A3), x: 0, y: 0.3, z: 0, parent: root)
+            _ = addBox(width: 2.05, height: 0.06, depth: 0.1, color: UIColor(rgb: 0x6E767E), x: 0, y: 0.42, z: 0, parent: root)
+            _ = addBox(width: 0.1, height: 0.06, depth: 2.05, color: UIColor(rgb: 0x6E767E), x: 0, y: 0.42, z: 0, parent: root)
 
         case .robot, .fighterRobot:
             let robotVisual: SCNNode = makeRobotVisual(accentColor: kind == .fighterRobot ? UIColor(rgb: 0xC0392B) : green, fighter: kind == .fighterRobot)

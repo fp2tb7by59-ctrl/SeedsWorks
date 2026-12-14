@@ -222,3 +222,20 @@ do not overwrite that project.
 - Trees: apple/palm/sequoia added (pine/oak/birch/blossom kept).
 - New file TreeFarm.swift (added to audit.sh). Audit 3x clean
   after every chunk.
+
+## v8 (sent 2026-12-14, awaiting confirmation)
+- Mark's 12-point list. Belt arrow in planning; erase button near
+  building (half back); protective sphere r30 (enemies attack
+  player+machines outside, building HP); hotbar hidden in build
+  mode; blueprint layout drawings in Guide; strict connections
+  (Connections.swift: output/input ports, beltPath nil if chain
+  ends nowhere - no delivery without proper connection, verified
+  snap math in Python for 24 rotations); refinery green input /
+  orange output, ore+coal inputs, hand-feed; robots expensive +
+  battery + charging station required first + settings button;
+  coal ore/nodes, generator (coal belt/hand, +60, burns 1/20s),
+  wires+repeaters (PowerSystem.swift, unpowered machines stop),
+  power bar HUD; villagers bed+room+wish; chest filters; extractor
+  upgrades expensive Lv2/3; lamp posts (real light), stairs, stone
+  wall/floor, bed.
+- Audit 3x clean after every chunk. EntityVisuals 513 lines.

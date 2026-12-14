@@ -8,10 +8,54 @@ extension GameModel {
         return ["Mia", "Leo", "Sofia", "Ben", "Lena", "Finn"]
     }
 
-    /// Bigger base = more villagers move in (Stardew-style).
+    /// A villager needs a bed inside a walled room (4+ wall pieces
+    /// near the bed), plus their own requirement.
+    func validBedCount() -> Int {
+        var count: Int = 0
+        for bed in buildings where bed.kind == .bed {
+            var walls: Int = 0
+            for other in buildings {
+                if other.kind == .wall || other.kind == .windowWall
+                    || other.kind == .door || other.kind == .stoneWall {
+                    if distanceXZ(bed.position, other.position) < 7 {
+                        walls += 1
+                    }
+                }
+            }
+            if walls >= 4 { count += 1 }
+        }
+        return count
+    }
+
+    func villagerRequirementMet(index: Int) -> Bool {
+        switch index {
+        case 0: return true
+        case 1: return countBuildings(.storage) >= 1
+        case 2: return countBuildings(.lampPost) >= 2
+        case 3: return countBuildings(.refinery) >= 1
+        case 4: return robots.count >= 1
+        default: return countBuildings(.generator) + countBuildings(.solarPanel) >= 2
+        }
+    }
+
+    func villagerRequirementText(index: Int) -> String {
+        switch index {
+        case 0: return "bed in a walled room"
+        case 1: return "bed + room + a Big Chest 📦"
+        case 2: return "bed + room + 2 Lamp Posts 💡"
+        case 3: return "bed + room + a Refinery 🏭"
+        case 4: return "bed + room + a Robot 🤖"
+        default: return "bed + room + 2 power sources ⚡☀️"
+        }
+    }
+
     var desiredVillagerCount: Int {
-        let byBase: Int = 1 + buildings.count / 5
-        return min(6, byBase)
+        var count: Int = 0
+        let beds: Int = validBedCount()
+        while count < 6 && count < beds && villagerRequirementMet(index: count) {
+            count += 1
+        }
+        return count
     }
 
     var currentDayNumber: Int {

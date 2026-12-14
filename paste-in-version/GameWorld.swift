@@ -53,6 +53,14 @@ extension GameModel {
         scene.rootNode.addChildNode(ambientNode)
 
         makeCore()
+        // Protective sphere: enemies cannot hurt you or your machines
+        // inside it. Outside it, they can attack both.
+        let dome: SCNNode = addSphere(radius: sphereRadius, color: UIColor(rgb: 0x63E6BE), x: 0, y: 0, z: 0, parent: scene.rootNode, emissive: true)
+        dome.opacity = 0.07
+        dome.castsShadow = false
+        let ring: SCNNode = addCylinder(radius: sphereRadius, height: 0.12, color: UIColor(rgb: 0x63E6BE), x: 0, y: 0.06, z: 0, parent: scene.rootNode, emissive: true)
+        ring.opacity = 0.18
+        ring.castsShadow = false
         makePlayer()
         makeBackdrop()
         applySettings()

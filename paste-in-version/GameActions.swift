@@ -42,6 +42,34 @@ extension GameModel {
 
     func harvest() {
         guard phase == .playing else { return }
+        // Feed a refinery/generator by hand.
+        for building in buildings {
+            if distanceXZ(playerPosition, building.position) >= 4.6 { continue }
+            if building.kind == .generator && amount(.coal) > 0 {
+                let fed: Int = min(amount(.coal), 10)
+                inventory[.coal] = amount(.coal) - fed
+                building.fuel += fed
+                showMessage("⬛ Fed \(fed) coal into the Generator. Fuel: \(building.fuel) · ⚡ \(powerUsed)/\(powerGenerated)")
+                refreshPower()
+                saveGame()
+                return
+            }
+            if building.kind == .refinery
+                && (amount(.ironOre) > 0 || amount(.copperOre) > 0 || amount(.coal) > 0) {
+                let iron: Int = min(amount(.ironOre), 10)
+                let copper: Int = min(amount(.copperOre), 10)
+                let coal: Int = min(amount(.coal), 10)
+                inventory[.ironOre] = amount(.ironOre) - iron
+                inventory[.copperOre] = amount(.copperOre) - copper
+                inventory[.coal] = amount(.coal) - coal
+                building.inputIron += iron
+                building.inputCopper += copper
+                building.inputCoal += coal
+                showMessage("🏭 Refinery input: ⛏️\(building.inputIron) 🟠\(building.inputCopper) ⬛\(building.inputCoal). Needs coal to refine!")
+                saveGame()
+                return
+            }
+        }
         // Collect a machine's waiting output by hand first.
         for building in buildings {
             if building.buffer > 0, let kind = building.bufferKind,
@@ -191,41 +219,69 @@ extension GameModel {
         // Snap to a friendly 2 metre grid so pieces line up.
         targetX = (targetX / 2).rounded() * 2
         targetZ = (targetZ / 2).rounded() * 2
-        // Easy connecting: belts snap to the end of a nearby belt,
-        // house pieces snap beside a nearby piece, lined up with it.
+        // Connection system: belts snap exactly onto ports and belt
+        // ends (position AND rotation), pieces snap to the closest
+        // neighbouring tile. Checked case by case in v8.
         if previewOffsetX == 0 && previewOffsetZ == 0 {
             if kind == .conveyor {
-                var bestDistance: Float = 3.2
-                for building in buildings where building.kind == .conveyor {
-                    let dirX: Float = sinf(building.rotation)
-                    let dirZ: Float = cosf(building.rotation)
-                    let snapX: Float = building.position.x + dirX * 3.4
-                    let snapZ: Float = building.position.z + dirZ * 3.4
-                    let gap: Float = distanceXZ(SCNVector3(x: snapX, y: 0, z: snapZ), SCNVector3(x: targetX, y: 0, z: targetZ))
+                var candidates: [(Float, Float, Float)] = []
+                for building in buildings {
+                    let machineForward: (Float, Float) = forwardXZ(rotation: building.rotation)
+                    if building.kind == .conveyor {
+                        // Chain: start touching the other belt's end.
+                        candidates.append((building.position.x + machineForward.0 * 3.4,
+                                           building.position.z + machineForward.1 * 3.4,
+                                           building.rotation))
+                    } else if building.kind.isExtractor || building.kind == .refinery {
+                        // Start touching the OUTPUT port, pointing away.
+                        let port: SCNVector3 = outputPort(building)
+                        candidates.append((port.x - machineForward.0 * 1.7,
+                                           port.z - machineForward.1 * 1.7,
+                                           atan2f(-machineForward.0, -machineForward.1)))
+                    }
+                    if building.kind == .refinery || building.kind == .generator {
+                        // End touching the INPUT hopper, pointing in.
+                        let port: SCNVector3 = inputPort(building)
+                        candidates.append((port.x + machineForward.0 * 1.7,
+                                           port.z + machineForward.1 * 1.7,
+                                           atan2f(-machineForward.0, -machineForward.1)))
+                    }
+                    if building.kind == .storage {
+                        // Out of any chest side, pointing away.
+                        for side in [(1, 0), (-1, 0), (0, 1), (0, -1)] as [(Float, Float)] {
+                            candidates.append((building.position.x + side.0 * 4.6,
+                                               building.position.z + side.1 * 4.6,
+                                               atan2f(side.0, side.1)))
+                        }
+                    }
+                }
+                var bestDistance: Float = 4.2
+                for candidate in candidates {
+                    let gap: Float = distanceXZ(SCNVector3(x: candidate.0, y: 0, z: candidate.1),
+                                                SCNVector3(x: targetX, y: 0, z: targetZ))
                     if gap < bestDistance {
                         bestDistance = gap
-                        targetX = snapX
-                        targetZ = snapZ
-                        previewRotation = building.rotation
+                        targetX = candidate.0
+                        targetZ = candidate.1
+                        previewRotation = candidate.2
                     }
                 }
             } else if kind.isBuildingPiece {
-                var bestDistance: Float = 3.4
+                var bestDistance: Float = 4.6
                 for building in buildings where building.kind.isBuildingPiece {
-                    let dx: Float = targetX - building.position.x
-                    let dz: Float = targetZ - building.position.z
-                    let gap: Float = sqrtf(dx * dx + dz * dz)
-                    if gap < bestDistance && gap > 0.1 {
-                        bestDistance = gap
-                        if abs(dx) > abs(dz) {
-                            targetX = building.position.x + (dx > 0 ? 2 : -2)
-                            targetZ = building.position.z
-                        } else {
-                            targetX = building.position.x
-                            targetZ = building.position.z + (dz > 0 ? 2 : -2)
-                        }
-                        if kind == .wall || kind == .windowWall || kind == .door || kind == .fence {
-                            previewRotation = building.rotation
+                    for side in [(2, 0), (-2, 0), (0, 2), (0, -2)] as [(Float, Float)] {
+                        let snapX: Float = building.position.x + side.0
+                        let snapZ: Float = building.position.z + side.1
+                        let gap: Float = distanceXZ(SCNVector3(x: snapX, y: 0, z: snapZ),
+                                                    SCNVector3(x: targetX, y: 0, z: targetZ))
+                        if gap < bestDistance {
+                            bestDistance = gap
+                            targetX = snapX
+                            targetZ = snapZ
+                            if kind == .wall || kind == .windowWall || kind == .door
+                                || kind == .fence || kind == .stoneWall {
+                                previewRotation = building.rotation
+                            }
                         }
                     }
                 }

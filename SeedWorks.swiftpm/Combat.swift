@@ -126,6 +126,19 @@ extension GameModel {
         }
     }
 
+    func damageBuilding(_ building: Building, amount: Float) {
+        building.health -= amount
+        if building.health <= 0 {
+            building.node.removeFromParentNode()
+            buildings.removeAll { $0 === building }
+            showMessage("💥 Enemies destroyed your \(building.kind.title) outside the protective sphere!", seconds: 5)
+            refreshPower()
+            saveGame()
+        } else if Int(building.health) % 35 == 0 {
+            showMessage("⚠️ Your \(building.kind.title) outside the sphere is under attack! HP \(Int(building.health))")
+        }
+    }
+
     func damageRobot(_ robot: Robot, amount: Float) {
         robot.health -= amount
         if robot.health <= 0 {
@@ -149,16 +162,30 @@ extension GameModel {
                 enemy.attackTimer -= dt
             }
 
-            // Pick the closest target: player or any robot.
+            // Pick the closest target outside the protective sphere:
+            // player, robot, or a machine built outside the sphere.
             var targetPosition: SCNVector3 = playerPosition
             var targetRobot: Robot?
-            var targetDistance: Float = distanceXZ(enemy.position, playerPosition)
+            var targetBuilding: Building?
+            var targetDistance: Float = distanceXZ(playerPosition, corePosition) <= sphereRadius
+                ? 9999 : distanceXZ(enemy.position, playerPosition)
             for robot in robots {
                 let distance: Float = distanceXZ(enemy.position, robot.position)
                 if distance < targetDistance {
                     targetDistance = distance
                     targetPosition = robot.position
                     targetRobot = robot
+                }
+            }
+            for building in buildings {
+                if building.kind.isBuildingPiece { continue }
+                if distanceXZ(building.position, corePosition) <= sphereRadius { continue }
+                let distance: Float = distanceXZ(enemy.position, building.position)
+                if distance < targetDistance {
+                    targetDistance = distance
+                    targetPosition = building.position
+                    targetRobot = nil
+                    targetBuilding = building
                 }
             }
             let distanceFromHome: Float = distanceXZ(enemy.position, enemy.home)
@@ -176,7 +203,9 @@ extension GameModel {
                         enemy.node.position.y = 0.35
                         if let robot = targetRobot {
                             damageRobot(robot, amount: 11)
-                        } else {
+                        } else if let building = targetBuilding {
+                            damageBuilding(building, amount: 7)
+                        } else if distanceXZ(playerPosition, corePosition) > sphereRadius {
                             damagePlayer(damage: 9)
                         }
                     }
