@@ -274,3 +274,46 @@ do not overwrite that project.
 
 ## v15 (sent 2026-12-14, awaiting confirmation)
 - Gear Crafter, gear/wool/gold costs, gold ore+bars, sheep/wool, 4 armor types.
+
+## v16 (sent 2026-12-14, awaiting confirmation)
+- Mark: "do it all" progression rework + coal is MAIN power, solar
+  really weak (hundreds needed), Battery for far lights/no long wire.
+- Eras 1-5 = Core levels (Survival/Automation/Industry/Village/
+  Expedition), recipe gating with locked cards, grandfathering:
+  Core level derived from buildings owned on load, objective
+  recomputed from state (old index never sends advanced players
+  back). Core bundles use current-era goods (no deadlocks);
+  benefits: sphere 30->46m, +150 storage/level, villager cap
+  2->6, Core power 60->220, dome/ring/crystal scale.
+- Objective chain fixed: harvest/table/lumber/stone/COAL
+  generator/belt+chest/Core2/drill/refinery/Core3/gear/charging+
+  robot/Core4/villager/fighter+lair/research/Core5/cave-or-train.
+- Power x10 uses (extractor 50, drill/refinery 100, gear 70,
+  lamp 10, belt 5, robot 30/50); generator +800 burns 1 coal/12s
+  (drill 1 coal/5s sustains ~2); solar +1 noon/0 night, cheap
+  (4 wood/2 stone/1 copper), Solar Mk2 +1 more, Solar Array +2
+  more (max +4, still weak); Core trickle 60+. Unpowered-by-design
+  machines (beehive) no longer slow on grid overload.
+- Battery (Industry, 4 plate/8 wire/1 gear): charge 0-1000,
+  +25/s wired to strong Core/coal points, +0.5/s/panel solar
+  trickle within 12m; powers lamps/machines in 12m wirelessly,
+  drain = load*0.15/s (lamp ~11min full), charge bar + nearby %,
+  charge saved, unpowered lamps stay dark (capLights).
+- Contracts: 3 active finished-goods deliveries, tier scaling,
+  coins + occasional crystal, persisted. Villager jobs Farmer/
+  Cook/Miner/Trader with passive effects, persisted, talk-panel
+  buttons. Tech branches: Fast Belts vs Strong Extractors
+  (extractorMk2 id kept), Coal Efficiency (+1000, 18s burn) vs
+  Solar Array (needs Solar Mk2), Robot Hauler (+12 carry) vs
+  Robot Miner (faster harvest); Core prerequisites; old saves
+  owning both rivals keep both. Deep Drill now actually works.
+- Landmarks: Ancient Grove/Crystal Spire/Gold Canyon/Sunken Ruin
+  deterministic 135-185m, rich 3x nodes in chunk gen, discovery
+  +150 coins/+3 crystal, saved ids, Guide/Map direction hint.
+- Save: coreLevel/contracts/contractsCompleted/villagerJobs/
+  discoveredLandmarks + building charge/inputGold, all optional;
+  playtest strips v16 keys and verifies v15 save loads.
+- Audit 3x clean; playtest extended with v16 checks (power
+  numbers, battery far lamp/drain/charge, era gating +
+  grandfathering, objective remap/order, Core upgrade, contract,
+  tech branches, jobs/trader, landmarks, save + old-save compat).

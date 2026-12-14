@@ -32,7 +32,11 @@ extension GameModel {
             Achievement(id: "farm", icon: "🌱", title: "Tree Farmer", detail: "Plant 5 tree seeds"),
             Achievement(id: "house", icon: "🏠", title: "Home Builder", detail: "Build 20 house pieces"),
             Achievement(id: "rich", icon: "📦", title: "Stockpile", detail: "Store 400 resources"),
-            Achievement(id: "explorer", icon: "🗺️", title: "Explorer", detail: "Travel 150m from the Core")
+            Achievement(id: "explorer", icon: "🗺️", title: "Explorer", detail: "Travel 150m from the Core"),
+            Achievement(id: "core5", icon: "⭐", title: "Expedition Core", detail: "Upgrade the Core to Lv 5"),
+            Achievement(id: "battery", icon: "🔋", title: "Wireless Light", detail: "Build a Battery"),
+            Achievement(id: "contract", icon: "📜", title: "Contractor", detail: "Complete a contract"),
+            Achievement(id: "landmark", icon: "🧭", title: "Landmark Found", detail: "Discover a far landmark")
         ]
     }
 
@@ -56,6 +60,10 @@ extension GameModel {
         case "house": return buildings.filter { $0.kind.isBuildingPiece }.count >= 20
         case "rich": return totalStored >= 400
         case "explorer": return distanceXZ(playerPosition, corePosition) >= 150
+        case "core5": return coreLevel >= 5
+        case "battery": return countBuildings(.battery) >= 1
+        case "contract": return contractsCompleted >= 1
+        case "landmark": return !discoveredLandmarks.isEmpty
         default: return false
         }
     }

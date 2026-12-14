@@ -99,7 +99,9 @@ struct MenuOverlayView: View {
                         Text("⛏️ Harvest, ⚔️ Attack, ⬆️ Jump. Craft axes, pickaxes, swords and upgrades.")
                         Text("➡️ Conveyor belts carry items to the Core or a Big Chest. Chain them! Extractors must face their resource.")
                         Text("🤖 Helper Robots harvest. 🛡️ Fighter Robots follow and fight.")
-                        Text("🏡 Villagers move in as your base grows. Talk to them for daily quests.")
+                        Text("⚡ Coal is MAIN power (+800/generator). Solar is only +1 — hundreds needed! Batteries power far lamps with no wire.")
+                        Text("⭐ Upgrade the Core in the Guide to unlock eras: Survival → Automation → Industry → Village → Expedition.")
+                        Text("🏡 Villagers move in as your base grows. Talk to them for quests and give them jobs.")
                         Text("👹 Enemy colonies guard Rich Crystal Rocks in their lairs.")
                     }
                     .font(.system(size: 14, weight: .medium, design: .monospaced))

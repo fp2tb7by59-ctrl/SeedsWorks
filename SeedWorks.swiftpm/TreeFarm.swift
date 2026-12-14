@@ -98,6 +98,7 @@ extension GameModel {
                     break
                 }
             }
+            if hasVillagerJob(.farmer) { rate *= 1.5 }
             if weather == .rain || weather == .storm { rate *= 1.8 }
             if isWinter { rate *= 0.45 }
             tree.growth += rate

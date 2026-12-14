@@ -71,6 +71,10 @@ struct MapPanelView: View {
                 .clipped()
                 .overlay(Rectangle().stroke(Color.white.opacity(0.7), lineWidth: 3))
                 Text("🧑 you   ⭐ Core   🟦 machines   🟢 villagers   👹 lair   🏳️ cleared lair")
+                Text(model.landmarkHintText)
+                    .font(.system(size: 13, weight: .bold, design: .monospaced))
+                    .foregroundColor(.yellow)
+                    .multilineTextAlignment(.center)
                     .font(.system(size: 13, weight: .bold, design: .monospaced))
                     .foregroundColor(.white)
             }
@@ -131,6 +135,17 @@ struct TalkPanelView: View {
                                 .background(model.questComplete(quest) ? Color.green.opacity(0.95) : Color.gray.opacity(0.8))
                                 .overlay(Rectangle().stroke(Color.white.opacity(0.7), lineWidth: 3))
                         }
+                    }
+                    Text("Job: \(model.job(for: villager).title) — \(model.job(for: villager).detail)")
+                        .font(.system(size: 13, weight: .bold, design: .monospaced))
+                        .foregroundColor(.yellow)
+                        .multilineTextAlignment(.center)
+                    HStack(spacing: 6) {
+                        marketButton("Farmer") { model.setJob(.farmer, for: villager) }
+                        marketButton("Cook") { model.setJob(.cook, for: villager) }
+                        marketButton("Miner") { model.setJob(.miner, for: villager) }
+                        marketButton("Trader") { model.setJob(.trader, for: villager) }
+                        marketButton("None") { model.setJob(.none, for: villager) }
                     }
                     Text("Market today · your coins: \(model.coins)")
                         .font(.system(size: 15, weight: .heavy, design: .monospaced))

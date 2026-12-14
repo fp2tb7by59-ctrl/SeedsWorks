@@ -22,6 +22,8 @@ struct SavedBuilding: Codable {
     var filterKind: ResourceKind?
     var inputWood: Int?
     var inputStone: Int?
+    var charge: Float?
+    var inputGold: Int?
 }
 
 struct SavedRobot: Codable {
@@ -75,6 +77,11 @@ struct SavedGame: Codable {
     var weather: String?
     var tech: [String]?
     var armorLevel: Int?
+    var coreLevel: Int?
+    var contracts: [Contract]?
+    var contractsCompleted: Int?
+    var villagerJobs: [String: String]?
+    var discoveredLandmarks: [String]?
 }
 
 struct SavedTree: Codable {

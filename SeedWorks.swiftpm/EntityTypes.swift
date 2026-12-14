@@ -52,6 +52,9 @@ final class Building {
     var inputGold: Int = 0
     var filterKind: ResourceKind?
     var powered: Bool = false
+    var charge: Float = 0 // Battery only, 0...1000
+    var poweredByBattery: Bool = false
+    var batteryCharging: Bool = false
 
     init(id: UUID, kind: BuildingKind, position: SCNVector3, rotation: Float, outputKind: ResourceKind?, node: SCNNode) {
         self.id = id

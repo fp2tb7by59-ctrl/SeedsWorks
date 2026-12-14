@@ -173,7 +173,9 @@ m.inventory[.honey] = 10
 m.sellToMarket(.honey)
 check("market sells for coins", m.coins > coinsBefore, "coins=\(m.coins)")
 
-// v14 tech/blueprint/cave/train
+// v14 tech/blueprint/cave/train (v16: pretend Core Lv5 so era
+// gating + tech Core requirements pass, as in a progressed base)
+m.coreLevel = 5
 _ = place(m, .researchTable, m.playerPosition.x + 2, m.playerPosition.z, 0)
 m.inventory[.copperWire] = 30; m.inventory[.ironPlate] = 30
 m.research(m.allTech[0])
@@ -218,6 +220,161 @@ m.armorLevel = 4
 check("crystal armor reduces damage", m.armorDamageFactor < 0.3)
 check("bed needs wool", BuildingKind.bed.cost.contains { $0.0 == .wool })
 check("robot needs gears", BuildingKind.robot.cost.contains { $0.0 == .gear })
+
+// v16 progression + coal-first power + battery + contracts/jobs
+let m3 = GameModel()
+m3.startNewGame()
+check("v16 core Lv1 power is a trickle", m3.coreLevel == 1 && m3.powerGenerated == 60,
+      "gen=\(m3.powerGenerated)")
+check("v16 power uses x10 scale", BuildingKind.lumberExtractor.powerUse == 50
+      && BuildingKind.refinery.powerUse == 100 && BuildingKind.lampPost.powerUse == 10)
+m3.dayTime = 0.5; m3.weather = .clear
+let beforeSolar = m3.powerGenerated
+_ = place(m3, .solarPanel, 10, 10, 0)
+check("v16 solar is +1 at noon", m3.powerGenerated == beforeSolar + 1,
+      "gen=\(m3.powerGenerated)")
+m3.dayTime = 0.0
+check("v16 solar is 0 at night", m3.powerGenerated == 60, "gen=\(m3.powerGenerated)")
+m3.dayTime = 0.5
+let beforeGen = m3.powerGenerated
+let coalGen = place(m3, .generator, 14, 10, 0)!
+coalGen.fuel = 5
+m3.refreshPower()
+check("v16 coal generator is +800 main power", m3.powerGenerated == beforeGen + 800,
+      "gen=\(m3.powerGenerated)")
+// Battery powers a far lamp with no wires, drains, then recharges.
+let battery = place(m3, .battery, 70, -70, 0)!
+battery.charge = 500
+let farLamp = place(m3, .lampPost, 74, -70, 0)!
+m3.refreshPower()
+check("v16 battery powers far lamp wirelessly", farLamp.powered && farLamp.poweredByBattery)
+let chargeBeforeDrain = battery.charge
+ticks(m3, 5)
+check("v16 battery drains under load", battery.charge < chargeBeforeDrain,
+      "charge \(chargeBeforeDrain)->\(battery.charge)")
+let farGen = place(m3, .generator, 66, -70, 0)!
+farGen.fuel = 5
+m3.refreshPower()
+check("v16 battery charges wired to generator", battery.batteryCharging)
+let chargeBeforeCharge = battery.charge
+ticks(m3, 5)
+check("v16 battery charge rises while wired", battery.charge > chargeBeforeCharge,
+      "charge \(chargeBeforeCharge)->\(battery.charge)")
+// Era gating + grandfathering
+let robotRecipe = m3.recipes(in: .machines).first(where: { $0.id == "build-robot" })!
+check("v16 robot locked in Survival era",
+      (m3.recipeLockedReason(robotRecipe) ?? "").contains("Industry"),
+      "reason=\(m3.recipeLockedReason(robotRecipe) ?? "nil")")
+let lumberRecipe = m3.recipes(in: .machines).first(where: { $0.id == "build-lumberExtractor" })!
+check("v16 lumber extractor unlocked in Survival", m3.recipeLockedReason(lumberRecipe) == nil)
+_ = place(m3, .cavePortal, 30, 30, 0)
+m3.deriveCoreLevelFromBuildings()
+check("v16 grandfathering derives Core from buildings", m3.coreLevel == 5,
+      "core=\(m3.coreLevel)")
+
+let m5 = GameModel()
+m5.startNewGame()
+m5.totalHarvested = 20
+_ = place(m5, .craftingTable, 4, 4, 0)
+_ = place(m5, .lumberExtractor, 8, 4, 0)
+_ = place(m5, .stoneMiner, 12, 4, 0)
+_ = place(m5, .generator, 16, 4, 0)
+_ = place(m5, .storage, 20, 4, 0)
+_ = place(m5, .conveyor, 24, 4, 0)
+_ = place(m5, .conveyor, 28, 4, 0)
+m5.remapObjectiveFromState(savedIndex: 0)
+check("v16 objective remap skips proven steps", m5.objectiveIndex == 6,
+      "objective=\(m5.objectiveIndex)")
+m5.objectiveIndex = 4
+check("v16 objective teaches coal before robots", m5.objectiveText.contains("Coal Generator"))
+m5.objectiveIndex = 11
+check("v16 robot objective comes after gears", m5.objectiveText.contains("Helper Robot"))
+// Core upgrade cost + benefits
+m5.inventory[.wood] = 30; m5.inventory[.stone] = 20
+m5.inventory[.coal] = 10; m5.inventory[.meal] = 2
+let storageBefore = m5.storageCapacity
+m5.upgradeCore()
+check("v16 Core upgrade to Lv2", m5.coreLevel == 2 && m5.currentEraName == "Automation")
+check("v16 Core upgrade benefits", m5.sphereRadius == 34
+      && m5.storageCapacity == storageBefore + 150 && m5.corePower == 100,
+      "sphere=\(m5.sphereRadius) storage=\(m5.storageCapacity)")
+let drillRecipe = m5.recipes(in: .machines).first(where: { $0.id == "build-mineralDrill" })!
+check("v16 Automation era unlocks drill", m5.recipeLockedReason(drillRecipe) == nil)
+// Contracts
+m5.ensureContracts()
+check("v16 three contracts posted", m5.contracts.count == 3)
+let firstContract = m5.contracts[0]
+m5.inventory[firstContract.kind] = firstContract.target
+let coinsBeforeContract = m5.coins
+m5.deliverContract(index: 0)
+check("v16 contract completion pays + replaces",
+      m5.contractsCompleted == 1 && m5.contracts.count == 3 && m5.coins > coinsBeforeContract,
+      "coins \(coinsBeforeContract)->\(m5.coins)")
+// Tech branches are mutually exclusive
+m5.coreLevel = 3
+_ = place(m5, .researchTable, m5.playerPosition.x + 2, m5.playerPosition.z, 0)
+for kind in ResourceKind.allCases { m5.inventory[kind] = 999 }
+func techByID(_ model: GameModel, _ id: String) -> TechNode {
+    return model.allTech.first(where: { $0.id == id })!
+}
+m5.research(techByID(m5, "solarMk2"))
+m5.research(techByID(m5, "coalEfficiency"))
+check("v16 coal branch researched", m5.unlockedTech.contains("coalEfficiency")
+      && m5.generatorPower == 1000)
+m5.research(techByID(m5, "solarArray"))
+check("v16 solar branch locked by coal choice", !m5.unlockedTech.contains("solarArray")
+      && (m5.techLockedReason(techByID(m5, "solarArray")) ?? "").contains("Coal Efficiency"))
+m5.research(techByID(m5, "fastBelts"))
+check("v16 extractor branch locked by belts choice",
+      (m5.techLockedReason(techByID(m5, "extractorMk2")) ?? "").contains("Fast Belts"))
+// Villager jobs
+m5.spawnVillager(index: 0)
+let worker = m5.villagers[0]
+m5.setJob(.farmer, for: worker)
+check("v16 villager job assigned", m5.job(for: worker) == .farmer && m5.hasVillagerJob(.farmer))
+m5.setJob(.trader, for: worker)
+m5.inventory[.honey] = 10
+let honeyPrice = m5.marketPrice(.honey)
+let coinsBeforeSale = m5.coins
+m5.sellToMarket(.honey)
+check("v16 trader boosts market sales", m5.coins - coinsBeforeSale >= 10 * honeyPrice,
+      "earned=\(m5.coins - coinsBeforeSale) base=\(10 * honeyPrice)")
+// Landmarks
+check("v16 four far landmarks", m5.landmarkDefinitions.count == 4
+      && m5.landmarkDefinitions.allSatisfy { distanceXZ($0.position, m5.corePosition) > 120 })
+let landmark = m5.landmarkDefinitions[0]
+m5.playerPosition = landmark.position
+let coinsBeforeLandmark = m5.coins
+m5.checkLandmarks()
+check("v16 landmark discovery reward", m5.discoveredLandmarks.contains(landmark.id)
+      && m5.coins == coinsBeforeLandmark + 150)
+// v16 save roundtrip (core/contracts/jobs/battery charge)
+let savedBattery = place(m5, .battery, 40, 40, 0)!
+savedBattery.charge = 321
+m5.saveGame()
+let m6 = GameModel()
+m6.continueGame()
+let loadedBattery = m6.buildings.first(where: { $0.kind == .battery })
+check("v16 save roundtrip", m6.coreLevel >= 3 && m6.contractsCompleted == 1
+      && m6.villagerJobs["0"] == "trader"
+      && abs((loadedBattery?.charge ?? 0) - 321) < 1,
+      "core=\(m6.coreLevel) contracts=\(m6.contractsCompleted) charge=\(loadedBattery?.charge ?? -1)")
+// Old-save compatibility: strip every v16 key, must still load and
+// grandfather the Core level from buildings owned.
+if let data = UserDefaults.standard.data(forKey: m5.saveKey),
+   var object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+    for key in ["coreLevel", "contracts", "contractsCompleted", "villagerJobs", "discoveredLandmarks"] {
+        object.removeValue(forKey: key)
+    }
+    if let stripped = try? JSONSerialization.data(withJSONObject: object) {
+        UserDefaults.standard.set(stripped, forKey: m5.saveKey)
+        let m7 = GameModel()
+        m7.continueGame()
+        check("v15 save loads + grandfathers", m7.phase == .playing && m7.coreLevel >= 3
+              && m7.contracts.count == 3,
+              "core=\(m7.coreLevel) objective=\(m7.objectiveIndex)")
+    }
+}
 
 // Long soak: 5 minutes game time, random movement
 for i in 0..<9000 {

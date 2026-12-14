@@ -75,6 +75,8 @@ extension GameModel {
                 building.filterKind = item.filterKind
                 building.inputWood = item.inputWood ?? 0
                 building.inputStone = item.inputStone ?? 0
+                building.charge = item.charge ?? 0
+                building.inputGold = item.inputGold ?? 0
                 buildings.append(building)
             }
             for item in saved.robots {
@@ -101,6 +103,12 @@ extension GameModel {
             weather = WeatherKind(rawValue: saved.weather ?? "clear") ?? .clear
             unlockedTech = Set(saved.tech ?? [])
             armorLevel = saved.armorLevel ?? (hasArmor ? 2 : 0)
+            coreLevel = min(5, max(1, saved.coreLevel ?? 1))
+            contractsCompleted = saved.contractsCompleted ?? 0
+            contracts = saved.contracts ?? []
+            villagerJobs = saved.villagerJobs ?? [:]
+            discoveredLandmarks = Set(saved.discoveredLandmarks ?? [])
+            jobTimer = 0
             for item in saved.plantedTrees ?? [] {
                 spawnPlantedTree(id: item.id, position: SCNVector3(x: item.x, y: 0, z: item.z), growth: item.growth)
             }
@@ -109,6 +117,12 @@ extension GameModel {
             // resources do not spawn inside restored machines.
             clearChunks()
             loadInitialChunks()
+            // v16 grandfathering: era/Core from buildings owned,
+            // objective recomputed from state (old index ignored
+            // for any base that proves it is further along).
+            deriveCoreLevelFromBuildings()
+            remapObjectiveFromState(savedIndex: saved.objectiveIndex)
+            ensureContracts()
             refreshPower()
             seedText = String(saved.seed)
             updateCamera(snap: true)
@@ -133,6 +147,13 @@ extension GameModel {
         coins = 0
         weather = .clear
         unlockedTech = []
+        coreLevel = 1
+        contracts = []
+        contractsCompleted = 0
+        villagerJobs = [:]
+        discoveredLandmarks = []
+        jobTimer = 0
+        ensureContracts()
         inCave = false
         caveBuilt = false
         trainCarts = []
@@ -247,7 +268,9 @@ extension GameModel {
                 inputCoal: building.inputCoal,
                 filterKind: building.filterKind,
                 inputWood: building.inputWood,
-                inputStone: building.inputStone
+                inputStone: building.inputStone,
+                charge: building.charge,
+                inputGold: building.inputGold
             )
             savedBuildings.append(item)
         }
@@ -300,7 +323,12 @@ extension GameModel {
             coins: coins,
             weather: weather.rawValue,
             tech: Array(unlockedTech),
-            armorLevel: armorLevel
+            armorLevel: armorLevel,
+            coreLevel: coreLevel,
+            contracts: contracts,
+            contractsCompleted: contractsCompleted,
+            villagerJobs: villagerJobs,
+            discoveredLandmarks: Array(discoveredLandmarks)
         )
         do {
             let data: Data = try JSONEncoder().encode(saved)

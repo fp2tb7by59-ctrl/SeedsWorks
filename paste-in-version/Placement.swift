@@ -106,9 +106,13 @@ extension GameModel {
                     && distanceXZ(position, building.position) <= wireRange {
                     wired = true
                 }
+                if building.kind == .battery && building.charge > 1
+                    && distanceXZ(position, building.position) <= batteryRange {
+                    wired = true
+                }
             }
             if !wired {
-                return (true, "⚠️ No wire power here - build Solar/Generator/Repeater within 14m")
+                return (true, "⚠️ No power here - Coal Generator/Repeater wire within 14m, or a charged Battery within 12m")
             }
         }
         if distanceXZ(position, corePosition) > sphereRadius && !kind.isBuildingPiece {

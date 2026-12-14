@@ -149,6 +149,19 @@ extension GameModel {
             }
             _ = addBox(width: 1.4, height: 0.8, depth: 0.65, color: UIColor(rgb: 0x2E9E6B), x: 0, y: 0.7, z: 1.5, parent: root, emissive: true)
             _ = addBox(width: 1.4, height: 0.8, depth: 0.65, color: UIColor(rgb: 0xE07B39), x: 0, y: 0.7, z: -1.5, parent: root, emissive: true)
+        case .battery:
+            // Big cell with terminals and a charge bar on the front.
+            _ = addBox(width: 2.0, height: 2.2, depth: 1.5, color: UIColor(rgb: 0x2456A6), x: 0, y: 1.3, z: 0, parent: root)
+            _ = addBox(width: 2.1, height: 0.28, depth: 1.6, color: darkSteel, x: 0, y: 2.52, z: 0, parent: root)
+            _ = addCylinder(radius: 0.2, height: 0.45, color: UIColor(rgb: 0xE23B3B), x: -0.55, y: 2.85, z: 0, parent: root, emissive: true)
+            _ = addCylinder(radius: 0.2, height: 0.45, color: UIColor(rgb: 0x333C45), x: 0.55, y: 2.85, z: 0, parent: root)
+            _ = addBox(width: 1.6, height: 0.42, depth: 0.1, color: darkSteel, x: 0, y: 1.75, z: 0.78, parent: root)
+            let chargeBar: SCNNode = addBox(width: 1.5, height: 0.3, depth: 0.12,
+                                            color: UIColor(rgb: 0x35C759),
+                                            x: 0, y: 1.75, z: 0.8, parent: root, emissive: true)
+            chargeBar.name = "chargeBar"
+            chargeBar.scale = SCNVector3(x: 0.02, y: 1, z: 1)
+            _ = addSphere(radius: 0.22, color: UIColor(rgb: 0xFFE08A), x: 0, y: 0.95, z: 0.78, parent: root, emissive: true)
         default:
             break
         }

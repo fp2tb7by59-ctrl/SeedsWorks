@@ -159,7 +159,7 @@ struct ContentView: View {
                 Text("\(model.clockText) · \(model.weatherText) · Solar \(Int(model.daylightFactor * model.weather.solarFactor * 100))% · Coins \(model.coins)")
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
                     .foregroundColor(.white.opacity(0.9))
-                Text("🍗 Hunger \(Int(model.hunger))/100 · 🏆 \(model.unlockedAchievements.count)/\(model.allAchievements.count) achievements")
+                Text("⭐ Core Lv \(model.coreLevel) \(model.currentEraName) · 🍗 \(Int(model.hunger))/100 · 🏆 \(model.unlockedAchievements.count)/\(model.allAchievements.count)")
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
                     .foregroundColor(model.hunger < 25 ? .red : .white.opacity(0.85))
                 Text(model.playerInsideSphere ? "🫧 Inside protective sphere - safe" : "⚠️ Outside the sphere - enemies can attack you and your machines!")

@@ -9,6 +9,9 @@ struct TechNode {
     let title: String
     let detail: String
     let cost: [(ResourceKind, Int)]
+    var branch: String? = nil
+    var requiredCore: Int = 3
+    var prerequisite: String? = nil
 }
 
 struct CopiedPiece {
@@ -22,17 +25,48 @@ extension GameModel {
 
     var allTech: [TechNode] {
         return [
-            TechNode(id: "fastBelts", title: "Fast Belts", detail: "Belt items move 60% faster",
-                     cost: [(.copperWire, 12), (.ironPlate, 4)]),
-            TechNode(id: "extractorMk2", title: "Extractor Mk2", detail: "All extractors +50% speed",
-                     cost: [(.ironPlate, 10), (.crystal, 2)]),
-            TechNode(id: "solarMk2", title: "Solar Mk2", detail: "Solar panels +60% power",
+            TechNode(id: "fastBelts", title: "Fast Belts", detail: "Belt items move 60% faster [branch: production]",
+                     cost: [(.copperWire, 12), (.ironPlate, 4)], branch: "production"),
+            TechNode(id: "extractorMk2", title: "Strong Extractors", detail: "All extractors +50% speed [branch: production]",
+                     cost: [(.ironPlate, 10), (.crystal, 2)], branch: "production"),
+            TechNode(id: "solarMk2", title: "Solar Mk2", detail: "Solar panels +1 more each (still weak!)",
                      cost: [(.copperWire, 16), (.crystal, 2)]),
+            TechNode(id: "coalEfficiency", title: "Coal Efficiency", detail: "Generators +1000 power, burn coal slower [branch: power]",
+                     cost: [(.gear, 4), (.ironPlate, 8)], branch: "power"),
+            TechNode(id: "solarArray", title: "Solar Array", detail: "Solar panels +2 more each (still weak!) [branch: power]",
+                     cost: [(.copperWire, 24), (.crystal, 2)], branch: "power",
+                     prerequisite: "solarMk2"),
             TechNode(id: "robotMk2", title: "Robot Mk2", detail: "Helper robots carry 18, battery drains slower",
                      cost: [(.ironPlate, 12), (.copperWire, 16), (.crystal, 3)]),
+            TechNode(id: "robotHauler", title: "Robot Hauler", detail: "Helper robots carry +12 more [branch: robot]",
+                     cost: [(.gear, 5), (.ironPlate, 6)], branch: "robot"),
+            TechNode(id: "robotMiner", title: "Robot Miner", detail: "Helper robots harvest much faster [branch: robot]",
+                     cost: [(.gear, 5), (.copperWire, 10)], branch: "robot"),
             TechNode(id: "deepDrill", title: "Deep Drill", detail: "Drills sometimes find crystal underground",
-                     cost: [(.ironPlate, 14), (.crystal, 4)])
+                     cost: [(.ironPlate, 14), (.crystal, 4)], requiredCore: 4)
         ]
+    }
+
+    /// Why a tech cannot be researched right now (nil = can).
+    /// Branch rivals lock each other; already-owned rivals from
+    /// old saves keep working (grandfathered, never removed).
+    func techLockedReason(_ tech: TechNode) -> String? {
+        if unlockedTech.contains(tech.id) { return "Researched" }
+        if let branch = tech.branch {
+            for other in allTech where other.branch == branch && other.id != tech.id {
+                if unlockedTech.contains(other.id) {
+                    return "Locked: you chose \(other.title)"
+                }
+            }
+        }
+        if coreLevel < tech.requiredCore {
+            return "Needs Core Lv \(tech.requiredCore) (\(eraName(tech.requiredCore)) era)"
+        }
+        if let prerequisite = tech.prerequisite, !unlockedTech.contains(prerequisite) {
+            let name: String = allTech.first(where: { $0.id == prerequisite })?.title ?? prerequisite
+            return "Research \(name) first"
+        }
+        return nil
     }
 
     func research(_ tech: TechNode) {
@@ -46,6 +80,10 @@ extension GameModel {
         }
         if !nearTable {
             showMessage("Stand near a Research Table to research.")
+            return
+        }
+        if let reason = techLockedReason(tech) {
+            showMessage("\(tech.title): \(reason)", seconds: 4)
             return
         }
         if !canAfford(cost: tech.cost) {
@@ -88,6 +126,12 @@ extension GameModel {
         for piece in copiedLayout {
             for item in piece.kind.cost {
                 totalCost[item.0] = (totalCost[item.0] ?? 0) + item.1
+            }
+        }
+        for piece in copiedLayout {
+            if let locked = eraLockedReason(for: piece.kind) {
+                showMessage("Blueprint contains locked pieces: \(locked)", seconds: 4)
+                return
             }
         }
         for (kind, count) in totalCost {

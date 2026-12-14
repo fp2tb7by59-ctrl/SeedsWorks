@@ -206,6 +206,7 @@ extension GameModel {
 
         scene.rootNode.addChildNode(root)
         chunks[key] = root
+        addLandmarkIfNeeded(key: key, root: root, centerX: centerX, centerZ: centerZ)
 
         // Decide the resources for this chunk.
         let distanceFromSpawn: Float = sqrtf(centerX * centerX + centerZ * centerZ)

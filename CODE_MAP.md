@@ -48,7 +48,7 @@ Open `SeedWorks.swiftpm` in Swift Playground and Run.
   validity hints (cost, overlap, required resource within 9 m).
   Most things are crafted at a **Crafting Table**; cost is paid on CONFIRM.
 - **Machines**: extractors/miner/drill produce on timers; refinery converts
-  ore to plates/wire; storage +200; solar +25 power; low power slows
+  ore to plates/wire; Big Chest +300; COAL generator +800 main power, solar +1 weak; low power slows
   machines to 30%. Output rides **conveyor belts** (nearest belt, chains
   belt-to-belt, delivers to Core/nearest Big Chest) when a belt is nearby.
   A belt pointing away from a Big Chest pulls stored items out of it.
@@ -58,7 +58,7 @@ Open `SeedWorks.swiftpm` in Swift Playground and Run.
 - **Enemies**: lair colonies patrol/chase/attack player and robots;
   health bars, loot, lair-clear bonus; cleared state and remaining
   guard counts are saved.
-- **Villagers**: 1 + 1 per 5 buildings (max 6) move into the base,
+- **Villagers**: bed+room+wish, cap grows with Core level (max 6),
   wander, and give a daily quest each (deliver/harvest/build/refine/
   defeat/clear lair) with rewards. Quests reset each real-world day.
 - **Tools/upgrades**: axe/pickaxe/sword tiers, armor, swift boots,
@@ -96,4 +96,8 @@ Open `SeedWorks.swiftpm` in Swift Playground and Run.
 
 - `Connections.swift` — strict port/belt-chain connection system.
 
-- `PowerSystem.swift` — wired power, repeaters, generator fuel, wire visuals.
+- `PowerSystem.swift` — wired power (strong Core/coal vs weak solar),
+  repeaters, generator fuel, Battery charge/drain/wireless 12m
+  coverage, lamp light capping, wire visuals.
+- `Progression.swift` — eras/Core levels/objective chain/landmarks.
+- `Contracts.swift` — contract board + villager jobs.

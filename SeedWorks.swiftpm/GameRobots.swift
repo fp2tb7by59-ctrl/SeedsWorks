@@ -205,14 +205,17 @@ extension GameModel {
                 let dz: Float = resource.position.z - robot.position.z
                 robot.heading = atan2f(dx, dz)
                 robot.harvestTimer += dt
-                if robot.harvestTimer >= 0.85 {
+                let harvestInterval: Float = unlockedTech.contains("robotMiner") ? 0.55 : 0.85
+                if robot.harvestTimer >= harvestInterval {
                     robot.harvestTimer = 0
                     let got: Int = collectFrom(resource: resource, count: 1, byRobot: true)
                     if got > 0 {
                         robot.carryKind = resource.kind.resource
                         robot.carryAmount += got
                     }
-                    if robot.carryAmount >= (unlockedTech.contains("robotMk2") ? 18 : 10) || resources[targetID] == nil {
+                    var carryCap: Int = unlockedTech.contains("robotMk2") ? 18 : 10
+                    if unlockedTech.contains("robotHauler") { carryCap += 12 }
+                    if robot.carryAmount >= carryCap || resources[targetID] == nil {
                         robot.state = .returnHome
                         robot.targetID = nil
                     }

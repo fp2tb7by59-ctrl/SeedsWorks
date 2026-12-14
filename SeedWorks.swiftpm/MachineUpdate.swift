@@ -7,6 +7,11 @@ import UIKit
 extension GameModel {
     func confirmBuild() {
         guard let kind = selectedBuilding else { return }
+        if let locked = eraLockedReason(for: kind) {
+            showMessage(locked, seconds: 4)
+            cancelBuild()
+            return
+        }
         updatePreview()
         if !buildValid {
             showMessage(buildHint)
@@ -71,6 +76,7 @@ extension GameModel {
             refreshPower()
         }
         updateGenerators(dt: dt)
+        updateBatteries(dt: dt)
         var conveyorPositions: [SCNVector3] = []
         for other in buildings {
             if other.kind == .conveyor {
@@ -117,7 +123,9 @@ extension GameModel {
                 }
             }
 
-            var factor: Float = powerFactor
+            // Unpowered-by-design things (beehive, campfire) never
+            // slow down just because the grid is overloaded.
+            var factor: Float = building.kind.powerUse > 0 ? powerFactor : 1
             if building.kind.powerUse > 0 && !building.powered {
                 factor = 0
             }
@@ -160,7 +168,10 @@ extension GameModel {
                     building.timer = 0
                 } else if building.timer >= 5.0 {
                     let faced = facedResource(kind: building.kind, at: building.position, rotation: building.rotation)
-                    let output: ResourceKind = faced?.kind.resource ?? building.outputKind ?? .ironOre
+                    var output: ResourceKind = faced?.kind.resource ?? building.outputKind ?? .ironOre
+                    if unlockedTech.contains("deepDrill") && Float.random(in: 0..<1) < 0.1 {
+                        output = .crystal
+                    }
                     if produceResource(output, from: building) {
                         building.timer = 0
                     } else {
@@ -286,7 +297,7 @@ extension GameModel {
                  .chargingStation, .repeater, .bed, .lampPost,
                  .stairs, .stoneWall, .stoneFloor,
                  .campfire, .stove, .sprinkler, .researchTable,
-                 .cavePortal, .rail, .trainStation, .trainCart:
+                 .cavePortal, .rail, .trainStation, .trainCart, .battery:
                 break
             case .beehive:
                 if building.timer >= 14 {

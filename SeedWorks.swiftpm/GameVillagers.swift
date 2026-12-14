@@ -34,7 +34,7 @@ extension GameModel {
         case 2: return countBuildings(.lampPost) >= 2
         case 3: return countBuildings(.refinery) >= 1
         case 4: return robots.count >= 1
-        default: return countBuildings(.generator) + countBuildings(.solarPanel) >= 2
+        default: return countBuildings(.generator) >= 2
         }
     }
 
@@ -45,14 +45,14 @@ extension GameModel {
         case 2: return "bed + room + 2 Lamp Posts 💡"
         case 3: return "bed + room + a Refinery 🏭"
         case 4: return "bed + room + a Robot 🤖"
-        default: return "bed + room + 2 power sources ⚡☀️"
+        default: return "bed + room + 2 Coal Generators ⚡ (solar is too weak!)"
         }
     }
 
     var desiredVillagerCount: Int {
         var count: Int = 0
         let beds: Int = validBedCount()
-        while count < 6 && count < beds && villagerRequirementMet(index: count) {
+        while count < villagerCap && count < beds && villagerRequirementMet(index: count) {
             count += 1
         }
         return count

@@ -86,6 +86,13 @@ extension GameModel {
     }
 
     func recipeLockedReason(_ recipe: Recipe) -> String? {
+        // Era gating first: locked recipes stay visible with the
+        // era needed. Grandfathered saves derive Core level from
+        // buildings owned, so nothing already built locks out.
+        let neededEra: Int = recipeEra(recipe)
+        if neededEra > currentEra {
+            return "🔒 \(eraName(neededEra)) era — Core Lv \(neededEra)"
+        }
         // Tool levels must be crafted in order.
         switch recipe.id {
         case "axe2": if axeLevel < 1 { return "Craft Wooden Axe first" }

@@ -9,76 +9,180 @@ import UIKit
 extension GameModel {
 
     var wireRange: Float { return 14 }
+    var batteryRange: Float { return 12 }
+    var batteryCapacity: Float { return 1000 }
 
     func isPowerSource(_ building: Building) -> Bool {
         if building.kind == .solarPanel { return daylightFactor * weather.solarFactor > 0.08 }
         if building.kind == .generator { return building.fuel > 0 }
+        if building.kind == .battery { return building.charge > 1 }
         return false
     }
 
-    /// Recompute which buildings are wired to a live source, and
-    /// redraw the wire lines. Called when buildings change and once
-    /// a second (generator fuel runs out).
+    /// Recompute wired power + battery coverage, redraw wires.
+    /// Strong points (Core, fueled Coal Generators, repeaters fed
+    /// by them) charge Batteries fast. Solar points are weak: they
+    /// keep the wired flag alive but only trickle into Batteries.
+    /// A charged Battery then powers everything within 12m with
+    /// NO wires — far lamp posts included (Mark, v16).
     func refreshPower() {
-        var livePoints: [(SCNVector3, Float)] = [(corePosition, 17)]
-        for building in buildings where isPowerSource(building) {
-            livePoints.append((building.position, wireRange))
+        // (position, range, isStrong)
+        var livePoints: [(SCNVector3, Float, Bool)] = [(corePosition, 17, true)]
+        for building in buildings {
+            if building.kind == .generator && building.fuel > 0 {
+                livePoints.append((building.position, wireRange, true))
+            } else if building.kind == .solarPanel
+                        && daylightFactor * weather.solarFactor > 0.08 {
+                livePoints.append((building.position, wireRange, false))
+            }
         }
-        // Repeaters chain: a repeater near a live point becomes live.
-        var changed: Bool = true
+        // Repeaters chain; strong if any strong point feeds them.
         var liveRepeaters: Set<UUID> = []
+        var strongRepeaters: Set<UUID> = []
+        var changed: Bool = true
         while changed {
             changed = false
-            for building in buildings where building.kind == .repeater && !liveRepeaters.contains(building.id) {
+            for building in buildings where building.kind == .repeater {
+                var fedStrong: Bool = false
+                var fed: Bool = false
                 for point in livePoints {
                     if distanceXZ(building.position, point.0) <= point.1 {
-                        liveRepeaters.insert(building.id)
-                        livePoints.append((building.position, wireRange))
-                        changed = true
-                        break
+                        fed = true
+                        if point.2 { fedStrong = true }
                     }
+                }
+                if fed && !liveRepeaters.contains(building.id) {
+                    liveRepeaters.insert(building.id)
+                    if fedStrong { strongRepeaters.insert(building.id) }
+                    livePoints.append((building.position, wireRange, fedStrong))
+                    changed = true
+                } else if fedStrong && !strongRepeaters.contains(building.id) {
+                    strongRepeaters.insert(building.id)
+                    livePoints.append((building.position, wireRange, true))
+                    changed = true
                 }
             }
         }
+        func wiredState(_ building: Building) -> (Bool, Bool) {
+            var fed: Bool = false
+            var fedStrong: Bool = false
+            for point in livePoints {
+                if distanceXZ(building.position, point.0) <= point.1 {
+                    fed = true
+                    if point.2 { fedStrong = true }
+                }
+            }
+            return (fed, fedStrong)
+        }
+        // First pass: wired power + battery charging state.
         for building in buildings {
+            building.poweredByBattery = false
             if building.kind == .repeater {
                 building.powered = liveRepeaters.contains(building.id)
-            } else if isPowerSource(building) {
+                building.batteryCharging = false
+            } else if building.kind == .battery {
+                let state: (Bool, Bool) = wiredState(building)
+                // Fast charge only from strong points; solar trickle
+                // is handled in updateBatteries by nearby panels.
+                building.batteryCharging = state.1
+                building.powered = state.0 || building.charge > 1
+            } else if building.kind == .generator {
+                building.powered = building.fuel > 0 || wiredState(building).0
+                building.batteryCharging = false
+            } else if building.kind == .solarPanel {
                 building.powered = true
+                building.batteryCharging = false
             } else {
-                var powered: Bool = false
-                for point in livePoints {
-                    if distanceXZ(building.position, point.0) <= point.1 {
-                        powered = true
-                        break
-                    }
-                }
-                building.powered = powered
+                building.powered = wiredState(building).0
+                building.batteryCharging = false
             }
         }
-        // Only redraw wires when something actually changed
-        // (swarm perf bot: rebuilding 140 nodes every second).
+        // Second pass: charged batteries power their 12m radius
+        // wirelessly. They do not charge other batteries.
+        for battery in buildings where battery.kind == .battery && battery.charge > 1 {
+            for building in buildings {
+                if building === battery || building.kind == .battery { continue }
+                if building.powered { continue }
+                if distanceXZ(building.position, battery.position) <= batteryRange {
+                    building.powered = true
+                    building.poweredByBattery = true
+                }
+            }
+        }
         var signature: String = ""
         for building in buildings where building.powered {
-            signature += "\(building.id.uuidString);"
+            signature += "\(building.id.uuidString)\(building.poweredByBattery ? "b" : "w");"
         }
-        signature += "|\(livePoints.count)|\(Int(daylightFactor * 10))"
+        signature += "|\(livePoints.count)|\(Int(daylightFactor * 10))|\(coreLevel)"
         if signature != wireSignature {
             wireSignature = signature
-            rebuildWires(livePoints: livePoints)
+            let wiredPoints: [(SCNVector3, Float)] = livePoints.map { ($0.0, $0.1) }
+            rebuildWires(livePoints: wiredPoints)
         }
         capLights()
     }
 
-    /// At most 6 real lights near the player (lamps/campfires);
-    /// the rest glow emissive only. SceneKit charges every light
-    /// against every fragment.
+    /// Battery charge/drain. Charging: +25/s wired to Core/coal,
+    /// +0.5/s per nearby solar panel in daylight. Drain is
+    /// proportional to the load it alone serves (a 10-power lamp
+    /// drains 1.5/s, so a full battery lights it ~11 minutes;
+    /// a 50-power extractor drains 7.5/s).
+    func updateBatteries(dt: Float) {
+        var needsRefresh: Bool = false
+        for battery in buildings where battery.kind == .battery {
+            let before: Float = battery.charge
+            if battery.batteryCharging {
+                battery.charge = min(batteryCapacity, battery.charge + 25 * dt)
+            } else {
+                var panels: Int = 0
+                for other in buildings where other.kind == .solarPanel {
+                    if distanceXZ(other.position, battery.position) <= batteryRange {
+                        panels += 1
+                    }
+                }
+                if panels > 0 {
+                    let trickle: Float = Float(panels) * 0.5 * daylightFactor * weather.solarFactor
+                    battery.charge = min(batteryCapacity, battery.charge + trickle * dt)
+                }
+            }
+            var load: Int = 0
+            for building in buildings where building.poweredByBattery {
+                if distanceXZ(building.position, battery.position) <= batteryRange {
+                    load += building.kind.powerUse
+                }
+            }
+            if load > 0 && battery.charge > 0 {
+                battery.charge = max(0, battery.charge - Float(load) * 0.15 * dt)
+            }
+            if (before > 1 && battery.charge <= 1) || (before <= 1 && battery.charge > 1) {
+                needsRefresh = true
+            }
+            // Charge bar visual.
+            if let bar = battery.node.childNode(withName: "chargeBar", recursively: false) {
+                let fraction: Float = max(0.02, battery.charge / batteryCapacity)
+                bar.scale = SCNVector3(x: fraction, y: 1, z: 1)
+                bar.isHidden = battery.charge <= 1
+            }
+        }
+        if needsRefresh {
+            refreshPower()
+        }
+    }
+
+    /// At most 6 real lights near the player (powered lamps and
+    /// campfires); unpowered lamps stay dark. The rest glow
+    /// emissive only. SceneKit charges every light per fragment.
     func capLights() {
         var lights: [(SCNNode, Float)] = []
         for building in buildings {
-            if building.kind == .lampPost || building.kind == .campfire {
+            let isLamp: Bool = building.kind == .lampPost && building.powered
+            if isLamp || building.kind == .campfire {
                 if let lightNode = building.node.childNode(withName: "pointLight", recursively: false) {
                     lights.append((lightNode, distanceXZ(playerPosition, building.position)))
+                }
+            } else if building.kind == .lampPost {
+                if let lightNode = building.node.childNode(withName: "pointLight", recursively: false) {
+                    lightNode.isHidden = true
                 }
             }
         }
@@ -130,12 +234,15 @@ extension GameModel {
         wireRoot = root
     }
 
-    /// Generators burn one coal every 20 seconds while they have fuel.
+    /// Generators burn one coal every 12 seconds (18 with Coal
+    /// Efficiency). A coal drill makes 1 coal / 5s, so one drill
+    /// line sustains about two generators plus a refinery.
     func updateGenerators(dt: Float) {
         for building in buildings where building.kind == .generator {
             if building.fuel > 0 {
                 building.timer += dt
-                if building.timer >= 20 {
+                let burnInterval: Float = unlockedTech.contains("coalEfficiency") ? 18 : 12
+                if building.timer >= burnInterval {
                     building.timer = 0
                     building.fuel -= 1
                     if building.fuel == 0 {

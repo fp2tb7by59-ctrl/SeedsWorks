@@ -31,6 +31,15 @@ extension GameModel {
                 break
             }
         }
+        if newText.isEmpty {
+            for building in buildings where building.kind == .battery {
+                if distanceXZ(playerPosition, building.position) < 5 {
+                    let percent: Int = Int(building.charge / batteryCapacity * 100)
+                    newText = "🔋 Battery \(percent)% charged — powers lamps/machines within 12m, no wires"
+                    break
+                }
+            }
+        }
         if newText.isEmpty, let resource = nearestResource(to: playerPosition, maxDistance: 3.8) {
             newText = "\(resource.kind.resource.icon) Harvest \(resource.kind.title) (\(resource.amount) left)"
         }
@@ -45,6 +54,12 @@ extension GameModel {
         // Feed a refinery/generator by hand.
         for building in buildings {
             if distanceXZ(playerPosition, building.position) >= 4.6 { continue }
+            if building.kind == .battery {
+                let percent: Int = Int(building.charge / batteryCapacity * 100)
+                let state: String = building.batteryCharging ? "charging from wire" : (building.charge > 1 ? "powering 12m around it" : "empty — wire it to Core/Coal Generator")
+                showMessage("🔋 Battery \(percent)% — \(state). Far lamps need no long wire!", seconds: 4)
+                return
+            }
             if building.kind == .gearCrafter && (amount(.ironPlate) > 0 || amount(.copperWire) > 0) {
                 let plates: Int = min(amount(.ironPlate), 6)
                 let wire: Int = min(amount(.copperWire), 12)
@@ -183,6 +198,10 @@ extension GameModel {
     // MARK: Building
 
     func selectBuilding(_ kind: BuildingKind) {
+        if let locked = eraLockedReason(for: kind) {
+            showMessage(locked, seconds: 4)
+            return
+        }
         if selectedBuilding == kind {
             cancelBuild()
             return

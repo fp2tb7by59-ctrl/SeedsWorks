@@ -47,6 +47,7 @@ extension GameModel {
         updateEnemies(dt: dt)
         updateBeltItems(dt: dt)
         updateVillagers(dt: dt)
+        updateVillagerJobs(dt: dt)
         updatePlantedTrees(dt: dt)
         updateHunger(dt: dt)
         updateWeather(dt: dt)
@@ -84,12 +85,13 @@ extension GameModel {
         if objectiveTimer >= 0.8 {
             objectiveTimer = 0
             checkObjectives()
+            checkLandmarks()
         }
         powerWarningTimer += dt
         if powerWarningTimer >= 14 {
             powerWarningTimer = 0
             if !hasEnoughPower {
-                showMessage("⚡ Not enough power (\(powerUsed)/\(powerGenerated)) — machines are slow. Build a Solar Panel ☀️", seconds: 4)
+                showMessage("⚡ Not enough power (\(powerUsed)/\(powerGenerated)) — machines are slow. Build/feed a Coal Generator ⚡ (solar is only +1!)", seconds: 4)
             }
         }
 

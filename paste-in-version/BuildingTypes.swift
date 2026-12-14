@@ -41,6 +41,7 @@ enum BuildingKind: String, CaseIterable, Codable {
     case trainStation
     case trainCart
     case gearCrafter
+    case battery
 
     var title: String {
         switch self {
@@ -80,6 +81,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .trainStation: return "Train Station"
         case .trainCart: return "Train Cart"
         case .gearCrafter: return "Gear Crafter"
+        case .battery: return "Battery"
         }
     }
 
@@ -121,6 +123,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .trainStation: return "🚉"
         case .trainCart: return "🚃"
         case .gearCrafter: return "⚙️"
+        case .battery: return "🔋"
         }
     }
 
@@ -131,7 +134,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .mineralDrill: return "Must FACE iron, copper or crystal."
         case .refinery: return "Ore → plates and wire."
         case .storage: return "+300 storage. Belts and robots drop off here; a belt pointing away takes items out."
-        case .solarPanel: return "+25 power."
+        case .solarPanel: return "+1 power at noon. Really weak — hundreds needed. Coal is main power."
         case .conveyor: return "Carries items to the Core or a Big Chest. Chain belts together!"
         case .robot: return "Harvests and delivers for you."
         case .fighterRobot: return "Follows you and fights enemies."
@@ -142,11 +145,11 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .door: return "Doorway you can walk through."
         case .roof: return "Roof tile. Place over walls."
         case .fence: return "Fence piece for yards and pens."
-        case .generator: return "Burns coal for +80 power. Feed coal by belt into its green input, or by hand."
+        case .generator: return "MAIN POWER: burns coal for +800 power. Feed coal by belt into its green input, or by hand."
         case .chargingStation: return "Robots charge here. Build this BEFORE any robot!"
         case .repeater: return "Extends wires: carries power 14m further."
         case .bed: return "A villager needs a bed in a walled room to move in."
-        case .lampPost: return "Lights up your base at night."
+        case .lampPost: return "Lights up your base at night. Uses 10 power; a Battery can power far lamps with no wire."
         case .stairs: return "Stairs for building up to roofs."
         case .stoneWall: return "Strong stone wall."
         case .stoneFloor: return "Stone floor tile."
@@ -162,6 +165,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .trainStation: return "Belt items into its buffer, train hauls them."
         case .trainCart: return "Hauls cargo between stations."
         case .gearCrafter: return "Iron Plate + Copper Wire in, Gears out. Robots need gears!"
+        case .battery: return "Stores charge. Wire it to Core/Generator to charge, then it powers lamps/machines within 12m with NO wires."
         }
     }
 
@@ -172,7 +176,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .mineralDrill: return [(.wood, 20), (.stone, 15), (.ironOre, 5)]
         case .refinery: return [(.stone, 20), (.ironOre, 10), (.wood, 10)]
         case .storage: return [(.wood, 25), (.stone, 10)]
-        case .solarPanel: return [(.stone, 10), (.copperOre, 5), (.wood, 10)]
+        case .solarPanel: return [(.wood, 4), (.stone, 2), (.copperOre, 1)]
         case .conveyor: return [(.wood, 6), (.stone, 4)]
         case .robot: return [(.wood, 30), (.stone, 20), (.gear, 4), (.copperWire, 10), (.crystal, 1)]
         case .fighterRobot: return [(.wood, 20), (.stone, 25), (.gear, 6), (.ironPlate, 6), (.crystal, 2)]
@@ -183,7 +187,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .door: return [(.wood, 8)]
         case .roof: return [(.wood, 6), (.stone, 2)]
         case .fence: return [(.wood, 3)]
-        case .generator: return [(.stone, 25), (.ironOre, 15), (.copperOre, 10)]
+        case .generator: return [(.stone, 18), (.ironOre, 8), (.copperOre, 4)]
         case .chargingStation: return [(.stone, 15), (.gear, 2), (.copperWire, 8)]
         case .repeater: return [(.wood, 8), (.copperWire, 4), (.stone, 5)]
         case .bed: return [(.plank, 6), (.wool, 4)]
@@ -203,6 +207,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .trainStation: return [(.wood, 25), (.stone, 15), (.ironPlate, 6)]
         case .trainCart: return [(.wood, 1)]
         case .gearCrafter: return [(.stone, 12), (.ironPlate, 3), (.copperWire, 6)]
+        case .battery: return [(.ironPlate, 4), (.copperWire, 8), (.gear, 1)]
         }
     }
 
@@ -212,39 +217,40 @@ enum BuildingKind: String, CaseIterable, Codable {
 
     var powerUse: Int {
         switch self {
-        case .lumberExtractor: return 5
-        case .stoneMiner: return 5
-        case .mineralDrill: return 10
-        case .refinery: return 10
+        case .lumberExtractor: return 50
+        case .stoneMiner: return 50
+        case .mineralDrill: return 100
+        case .refinery: return 100
         case .storage: return 0
         case .solarPanel: return 0
-        case .conveyor: return 1
-        case .robot: return 3
-        case .fighterRobot: return 5
+        case .conveyor: return 5
+        case .robot: return 30
+        case .fighterRobot: return 50
         case .craftingTable: return 0
         case .generator: return 0
-        case .chargingStation: return 5
-        case .repeater: return 1
-        case .lampPost: return 1
-        case .stove: return 4
-        case .sawmill: return 6
-        case .crusher: return 8
-        case .sprinkler: return 3
+        case .chargingStation: return 50
+        case .repeater: return 10
+        case .lampPost: return 10
+        case .stove: return 40
+        case .sawmill: return 60
+        case .crusher: return 80
+        case .sprinkler: return 30
         case .campfire: return 0
         case .beehive: return 0
-        case .researchTable: return 3
-        case .cavePortal: return 5
+        case .researchTable: return 30
+        case .cavePortal: return 50
         case .rail: return 0
-        case .trainStation: return 4
+        case .trainStation: return 40
         case .trainCart: return 0
-        case .gearCrafter: return 7
+        case .gearCrafter: return 70
+        case .battery: return 0
         case .floor, .wall, .windowWall, .door, .roof, .fence, .bed, .stairs, .stoneWall, .stoneFloor: return 0
         }
     }
 
     var powerGenerated: Int {
-        if self == .solarPanel { return 25 }
-        if self == .generator { return 80 }
+        if self == .solarPanel { return 1 }
+        if self == .generator { return 800 }
         return 0
     }
 
@@ -263,7 +269,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .floor, .wall, .windowWall, .door, .roof, .fence: return []
         case .generator, .chargingStation, .repeater, .bed, .lampPost, .stairs, .stoneWall, .stoneFloor: return []
         case .campfire, .stove, .sawmill, .crusher, .sprinkler, .beehive: return []
-        case .researchTable, .cavePortal, .rail, .trainStation, .trainCart, .gearCrafter: return []
+        case .researchTable, .cavePortal, .rail, .trainStation, .trainCart, .gearCrafter, .battery: return []
         }
     }
 
@@ -276,7 +282,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .mineralDrill: return "⛏️ Ore in front → 🛠️ drills → ore in its crate. Belt to a chest, or collect by hand."
         case .refinery: return "2 Iron Ore → 1 Iron Plate, 1 Copper Ore → 2 Copper Wire. Output waits in its crate for a belt or your hands."
         case .storage: return "📦 Belts and robots drop items IN. A belt pointing away takes items OUT. +300 storage."
-        case .solarPanel: return "☀️ +25 power. Machines slow down when power runs out."
+        case .solarPanel: return "☀️ +1 power at noon, 0 at night. REALLY weak: a normal base needs hundreds. Build Coal Generators for real power; solar only trickles into Batteries."
         case .conveyor: return "➡️ Place next to a machine/chest and it snaps to connect. Items ride belt to belt into a chest or the Core."
         case .robot: return "🤖 Harvests trees/rocks and delivers to the nearest Big Chest or Core."
         case .fighterRobot: return "🛡️ Follows you and fights lair guards. Set to guard the base in Inventory."
@@ -287,11 +293,11 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .door: return "🚪 Walk-through doorway. Snaps between walls."
         case .roof: return "🏠 Roof tile over walls. Snaps to the house grid."
         case .fence: return "🪵 Fence for tree farms and yards. Snaps in a line."
-        case .generator: return "⬛ Coal belt → 🟢 INPUT → ⚡ +80 power → wires to machines within 14m. No coal = no power!"
+        case .generator: return "⬛ Coal belt → 🟢 INPUT → ⚡ +800 power → wires to machines within 14m. This is your MAIN power. No coal = no power!"
         case .chargingStation: return "🔋 Build BEFORE robots. Low-battery robots drive here and charge. Needs wire power."
-        case .repeater: return "📡 Put between a generator/solar and far machines: wire range +14m each hop."
+        case .repeater: return "📡 Put between a Coal Generator and far machines: wire range +14m each hop. Or use a Battery for far lamps."
         case .bed: return "🛏️ Villager home: bed + walled room (4+ walls near the bed). Each villager has extra wishes - see Guide list."
-        case .lampPost: return "💡 Night light. Needs wire power (1)."
+        case .lampPost: return "💡 Night light. Uses 10 power by wire, or place a charged Battery within 12m — no long wire needed!"
         case .stairs: return "🪜 Snaps to walls/floors to reach roofs."
         case .stoneWall: return "🏰 Stronger house wall, snaps like wood."
         case .stoneFloor: return "⬜ Stone floor, snaps like wood."
@@ -307,6 +313,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .trainStation: return "🚉 Belt items to the station, they wait in its buffer. Cart hauls up to 30 to the other station."
         case .trainCart: return "🚃 Automatic cargo cart."
         case .gearCrafter: return "⚙️ Two materials in green INPUT: 1 Iron Plate + 2 Copper Wire -> 1 Gear out orange OUTPUT."
+        case .battery: return "🔋 Wire to Core/Coal Generator to charge fast (nearby solar trickles). Charged, it powers lamps + machines within 12m with NO wires, draining as it works. Perfect for far lights!"
         }
     }
 

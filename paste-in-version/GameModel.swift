@@ -104,7 +104,7 @@ final class GameModel: ObservableObject {
     var playerInsideSphere: Bool {
         return distanceXZ(playerPosition, corePosition) <= sphereRadius
     }
-    let sphereRadius: Float = 30
+    // sphereRadius is computed from coreLevel in Progression.swift
 
     // Progress
     var totalHarvested: Int = 0
@@ -140,6 +140,14 @@ final class GameModel: ObservableObject {
     var sheepTimer: Float = 0
     var totalWoolSheared: Int = 0
     @Published var armorLevel: Int = 0
+    @Published var coreLevel: Int = 1
+    var contracts: [Contract] = []
+    var contractsCompleted: Int = 0
+    var villagerJobs: [String: String] = [:]
+    var discoveredLandmarks: Set<String> = []
+    var jobTimer: Float = 0
+    var sphereDomeNode: SCNNode?
+    var sphereRingNode: SCNNode?
     var armorDamageFactor: Float {
         switch armorLevel {
         case 1: return 0.78
@@ -196,7 +204,7 @@ final class GameModel: ObservableObject {
     }
 
     var storageCapacity: Int {
-        var capacity: Int = hasBackpack ? 340 : 220
+        var capacity: Int = (hasBackpack ? 340 : 220) + max(0, coreLevel - 1) * 150
         for building in buildings {
             if building.kind == .storage {
                 capacity += 300
@@ -205,17 +213,36 @@ final class GameModel: ObservableObject {
         return capacity
     }
 
+    /// Power per solar panel at noon. Solar is REALLY weak by
+    /// design (Mark, v16): +1, tech can raise it to +2/+4, still
+    /// hundreds of panels for a normal base. Coal is main power.
+    var solarPerPanel: Int {
+        var perPanel: Int = 1
+        if unlockedTech.contains("solarMk2") { perPanel += 1 }
+        if unlockedTech.contains("solarArray") { perPanel += 2 }
+        return perPanel
+    }
+
+    var generatorPower: Int {
+        return unlockedTech.contains("coalEfficiency") ? 1000 : 800
+    }
+
     var powerGenerated: Int {
-        var total: Int = 45
+        var total: Int = corePower
+        var solarPanels: Int = 0
         for building in buildings {
             if building.kind == .generator {
-                if building.fuel > 0 { total += 80 }
+                if building.fuel > 0 { total += generatorPower }
             } else if building.kind == .solarPanel {
-                total += Int(Float(building.kind.powerGenerated) * daylightFactor * weather.solarFactor * (unlockedTech.contains("solarMk2") ? 1.6 : 1))
+                solarPanels += 1
             } else {
                 total += building.kind.powerGenerated
             }
         }
+        // Aggregate solar so hundreds of +1 panels add up; a single
+        // panel contributes its +1 at noon and 0 at night.
+        let solarFloat: Float = Float(solarPanels * solarPerPanel) * daylightFactor * weather.solarFactor
+        total += Int(solarFloat.rounded())
         return total
     }
 
@@ -280,76 +307,6 @@ final class GameModel: ObservableObject {
     func showMessage(_ text: String, seconds: Float = 3.0) {
         message = text
         messageTimer = seconds
-    }
-
-    // MARK: Objectives
-
-    var objectiveText: String {
-        switch objectiveIndex {
-        case 0: return "🎯 Punch trees and harvest 15 resources (\(min(totalHarvested, 15))/15)"
-        case 1: return "🎯 Open 📦 Inventory and place a Crafting Table 🔨"
-        case 2: return "🎯 At the table, craft a Lumber Extractor"
-        case 3: return "🎯 Craft a Stone Miner near stone"
-        case 4: return "🎯 Build a Charging Station 🔋, then a Helper Robot 🤖"
-        case 5: return "🎯 Craft a Big Chest 📦"
-        case 6: return "🎯 Craft a Refinery, refine 5 items (\(min(totalRefined, 5))/5)"
-        case 7: return "🎯 Craft a Solar Panel for more power"
-        case 8: return "🎯 Craft a Mineral Drill near ore"
-        case 9: return "🎯 Craft a Fighter Robot 🛡️"
-        case 10: return "🎯 Clear an enemy lair, collect 5 Crystal (\(min(totalCrystal, 5))/5)"
-        case 11: return "🎯 Grow your base: 12 machines, villagers will move in!"
-        default: return "🎯 Free play — help your villagers, grow your factory!"
-        }
-    }
-
-    func countBuildings(_ kind: BuildingKind) -> Int {
-        var total: Int = 0
-        for building in buildings {
-            if building.kind == kind {
-                total += 1
-            }
-        }
-        return total
-    }
-
-    var fighterCount: Int {
-        var total: Int = 0
-        for robot in robots {
-            if robot.kind == .fighter { total += 1 }
-        }
-        return total
-    }
-
-    func objectiveComplete(_ index: Int) -> Bool {
-        switch index {
-        case 0: return totalHarvested >= 15
-        case 1: return countBuildings(.craftingTable) >= 1
-        case 2: return countBuildings(.lumberExtractor) >= 1
-        case 3: return countBuildings(.stoneMiner) >= 1
-        case 4: return robots.count >= 1
-        case 5: return countBuildings(.storage) >= 1
-        case 6: return countBuildings(.refinery) >= 1 && totalRefined >= 5
-        case 7: return countBuildings(.solarPanel) >= 1
-        case 8: return countBuildings(.mineralDrill) >= 1
-        case 9: return fighterCount >= 1
-        case 10: return clearedLairs.count >= 1 && totalCrystal >= 5
-        case 11: return totalBuilt >= 12
-        default: return false
-        }
-    }
-
-    func checkObjectives() {
-        var advanced: Bool = true
-        while advanced && objectiveIndex <= 11 {
-            if objectiveComplete(objectiveIndex) {
-                objectiveIndex += 1
-                addResource(.wood, 10, ignoreCapacity: true)
-                addResource(.stone, 10, ignoreCapacity: true)
-                showMessage("✅ Objective complete! Reward: +10 🪵 +10 🪨", seconds: 4)
-            } else {
-                advanced = false
-            }
-        }
     }
 
 }

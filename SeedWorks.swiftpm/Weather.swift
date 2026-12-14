@@ -193,14 +193,20 @@ extension GameModel {
             return
         }
         inventory[kind] = amount(kind) - count
-        let earned: Int = count * marketPrice(kind)
+        var earned: Int = count * marketPrice(kind)
+        if hasVillagerJob(.trader) {
+            earned = Int(Float(earned) * 1.25)
+        }
         coins += earned
         showMessage("Sold \(count) \(kind.title) for \(earned) coins. Balance: \(coins)")
         saveGame()
     }
 
     func buyFromMarket(_ kind: ResourceKind) {
-        let price: Int = marketPrice(kind) * 2
+        var price: Int = marketPrice(kind) * 2
+        if hasVillagerJob(.trader) {
+            price = max(1, Int(Float(price) * 0.85))
+        }
         if coins < price {
             showMessage("Need \(price) coins for \(kind.title). Sell surplus first.")
             return
