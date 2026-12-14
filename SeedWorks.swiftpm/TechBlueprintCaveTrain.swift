@@ -25,7 +25,7 @@ extension GameModel {
 
     var allTech: [TechNode] {
         return [
-            TechNode(id: "fastBelts", title: "Fast Belts", detail: "Belt items move 60% faster [branch: production]",
+            TechNode(id: "fastBelts", title: "Fast Belts", detail: "Belt items 60% faster, belt-fed machines work faster [branch: production]",
                      cost: [(.copperWire, 12), (.ironPlate, 4)], branch: "production"),
             TechNode(id: "extractorMk2", title: "Strong Extractors", detail: "All extractors +50% speed [branch: production]",
                      cost: [(.ironPlate, 10), (.crystal, 2)], branch: "production"),
@@ -42,7 +42,7 @@ extension GameModel {
                      cost: [(.gear, 5), (.ironPlate, 6)], branch: "robot"),
             TechNode(id: "robotMiner", title: "Robot Miner", detail: "Helper robots harvest much faster [branch: robot]",
                      cost: [(.gear, 5), (.copperWire, 10)], branch: "robot"),
-            TechNode(id: "deepDrill", title: "Deep Drill", detail: "Drills sometimes find crystal underground",
+            TechNode(id: "deepDrill", title: "Deep Drill", detail: "Drills rarely find crystal underground",
                      cost: [(.ironPlate, 14), (.crystal, 4)], requiredCore: 4)
         ]
     }
@@ -106,7 +106,7 @@ extension GameModel {
         for building in buildings {
             let dx: Float = building.position.x - playerPosition.x
             let dz: Float = building.position.z - playerPosition.z
-            if abs(dx) <= 13 && abs(dz) <= 13 && building.kind != .robot && building.kind != .fighterRobot && building.kind != .trainCart {
+            if abs(dx) <= 13 && abs(dz) <= 13 && building.kind != .robot && building.kind != .fighterRobot && building.kind != .trainCart && building.kind != .cavePortal {
                 copiedLayout.append(CopiedPiece(kind: building.kind, dx: dx, dz: dz, rotation: building.rotation))
             }
         }
@@ -122,16 +122,36 @@ extension GameModel {
             showMessage("Copy a blueprint first.")
             return
         }
-        var totalCost: [ResourceKind: Int] = [:]
-        for piece in copiedLayout {
-            for item in piece.kind.cost {
-                totalCost[item.0] = (totalCost[item.0] ?? 0) + item.1
-            }
-        }
         for piece in copiedLayout {
             if let locked = eraLockedReason(for: piece.kind) {
                 showMessage("Blueprint contains locked pieces: \(locked)", seconds: 4)
                 return
+            }
+        }
+        // Only charge for pieces that can actually be placed
+        // (blocked pieces used to eat materials, swarm v16).
+        var placeable: [(CopiedPiece, SCNVector3)] = []
+        for piece in copiedLayout {
+            let position: SCNVector3 = SCNVector3(x: playerPosition.x + piece.dx, y: 0, z: playerPosition.z + piece.dz)
+            var blocked: Bool = distanceXZ(position, corePosition) < 3.5
+            for building in buildings {
+                if distanceXZ(position, building.position) < 1.6 { blocked = true }
+            }
+            for other in placeable {
+                if distanceXZ(position, other.1) < 1.6 { blocked = true }
+            }
+            if !blocked {
+                placeable.append((piece, position))
+            }
+        }
+        if placeable.isEmpty {
+            showMessage("No room here: every blueprint piece is blocked.")
+            return
+        }
+        var totalCost: [ResourceKind: Int] = [:]
+        for entry in placeable {
+            for item in entry.0.kind.cost {
+                totalCost[item.0] = (totalCost[item.0] ?? 0) + item.1
             }
         }
         for (kind, count) in totalCost {
@@ -143,24 +163,21 @@ extension GameModel {
         for (kind, count) in totalCost {
             inventory[kind] = amount(kind) - count
         }
-        var placed: Int = 0
-        for piece in copiedLayout {
-            let position: SCNVector3 = SCNVector3(x: playerPosition.x + piece.dx, y: 0, z: playerPosition.z + piece.dz)
-            var blocked: Bool = false
-            for building in buildings {
-                if distanceXZ(position, building.position) < 1.6 { blocked = true }
-            }
-            if blocked { continue }
+        for entry in placeable {
+            let piece: CopiedPiece = entry.0
+            let position: SCNVector3 = entry.1
             let visual: SCNNode = makeBuildingVisual(kind: piece.kind, ghost: false)
             visual.position = position
             visual.eulerAngles.y = piece.rotation
             scene.rootNode.addChildNode(visual)
+            let output: ResourceKind? = piece.kind.isExtractor
+                ? outputKindForExtractor(kind: piece.kind, at: position, rotation: piece.rotation)
+                : nil
             buildings.append(Building(id: UUID(), kind: piece.kind, position: position,
-                                      rotation: piece.rotation, outputKind: nil, node: visual))
-            placed += 1
+                                      rotation: piece.rotation, outputKind: output, node: visual))
         }
         refreshPower()
-        showMessage("Blueprint pasted: \(placed)/\(copiedLayout.count) pieces built!", seconds: 4)
+        showMessage("Blueprint pasted: \(placeable.count)/\(copiedLayout.count) pieces built!", seconds: 4)
         saveGame()
     }
 

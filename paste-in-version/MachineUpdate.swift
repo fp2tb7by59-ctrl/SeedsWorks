@@ -134,12 +134,12 @@ extension GameModel {
             if building.kind != .conveyor {
                 for conveyorPosition in conveyorPositions {
                     if distanceSquaredXZ(building.position, conveyorPosition) <= 64 {
-                        factor *= 1.5
+                        factor *= unlockedTech.contains("fastBelts") ? 1.9 : 1.5
                         break
                     }
                 }
             }
-            building.timer += dt * factor
+            if building.kind != .generator { building.timer += dt * factor }
 
             switch building.kind {
             case .lumberExtractor:
@@ -169,7 +169,7 @@ extension GameModel {
                 } else if building.timer >= 5.0 {
                     let faced = facedResource(kind: building.kind, at: building.position, rotation: building.rotation)
                     var output: ResourceKind = faced?.kind.resource ?? building.outputKind ?? .ironOre
-                    if unlockedTech.contains("deepDrill") && Float.random(in: 0..<1) < 0.1 {
+                    if unlockedTech.contains("deepDrill") && Float.random(in: 0..<1) < 0.03 {
                         output = .crystal
                     }
                     if produceResource(output, from: building) {

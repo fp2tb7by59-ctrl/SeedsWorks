@@ -279,6 +279,7 @@ extension GameModel {
         let geometry: SCNCylinder = SCNCylinder(radius: CGFloat(radius), height: CGFloat(height))
         geometry.materials = [makeMaterial(color: color, emissive: emissive, unique: uniqueMaterial)]
         let node: SCNNode = SCNNode(geometry: geometry)
+        if radius < 0.45 && height < 0.9 { node.castsShadow = false }
         node.position = SCNVector3(x: x, y: y, z: z)
         parent.addChildNode(node)
         return node
@@ -290,6 +291,7 @@ extension GameModel {
         geometry.segmentCount = 10
         geometry.materials = [makeMaterial(color: color, emissive: emissive, unique: uniqueMaterial)]
         let node: SCNNode = SCNNode(geometry: geometry)
+        if radius < 0.45 { node.castsShadow = false }
         node.position = SCNVector3(x: x, y: y, z: z)
         parent.addChildNode(node)
         return node

@@ -82,6 +82,9 @@ struct SavedGame: Codable {
     var contractsCompleted: Int?
     var villagerJobs: [String: String]?
     var discoveredLandmarks: [String]?
+    var inCave: Bool?
+    var caveReturnX: Float?
+    var caveReturnZ: Float?
 }
 
 struct SavedTree: Codable {

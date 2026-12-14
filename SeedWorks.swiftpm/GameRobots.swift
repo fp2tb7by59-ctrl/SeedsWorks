@@ -57,6 +57,10 @@ extension GameModel {
         var best: ResourceNode?
         var bestScore: Float = 9999
         for resource in resources.values {
+            // Never mix cargo: a loaded robot only tops up the
+            // same resource (mixed loads used to transform).
+            if robot.carryAmount > 0, let carried = robot.carryKind,
+               resource.kind.resource != carried { continue }
             var score: Float = distanceXZ(robot.position, resource.position)
             if score > 95 { continue }
             if helperGuardMode && distanceXZ(resource.position, corePosition) > 40 { continue }
@@ -209,7 +213,7 @@ extension GameModel {
                 if robot.harvestTimer >= harvestInterval {
                     robot.harvestTimer = 0
                     let got: Int = collectFrom(resource: resource, count: 1, byRobot: true)
-                    if got > 0 {
+                    if got > 0 && (robot.carryAmount == 0 || robot.carryKind == resource.kind.resource) {
                         robot.carryKind = resource.kind.resource
                         robot.carryAmount += got
                     }

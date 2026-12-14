@@ -52,6 +52,7 @@ extension GameModel {
         }
         enemies = []
         lairs = [:]
+        pondCenters = [:]
         chunks = [:]
         resources = [:]
         chunkQueue = []
@@ -130,6 +131,7 @@ extension GameModel {
             node.removeFromParentNode()
         }
         chunks.removeValue(forKey: key)
+        pondCenters.removeValue(forKey: "\(key.x),\(key.z)")
     }
 
     func loadChunk(_ key: ChunkKey) {
@@ -192,7 +194,7 @@ extension GameModel {
             let pondX: Float = rng.rangeFloat(-13, 13)
             let pondZ: Float = rng.rangeFloat(-13, 13)
             let pond: SCNNode = addCylinder(radius: rng.rangeFloat(3.2, 4.6), height: 0.09, color: UIColor(rgb: 0x4FA8D8), x: pondX, y: 0.05, z: pondZ, parent: root, emissive: true)
-            pondCenters.append(SCNVector3(x: centerX + pondX, y: 0, z: centerZ + pondZ))
+            pondCenters["\(key.x),\(key.z)"] = SCNVector3(x: centerX + pondX, y: 0, z: centerZ + pondZ)
             pond.scale = SCNVector3(x: 1, y: 1, z: rng.rangeFloat(0.65, 0.9))
             for reedIndex in 0..<6 {
                 let reedAngle: Float = Float(reedIndex) / 6 * Float.pi * 2

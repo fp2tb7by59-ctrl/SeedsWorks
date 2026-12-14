@@ -123,6 +123,16 @@ extension GameModel {
             deriveCoreLevelFromBuildings()
             remapObjectiveFromState(savedIndex: saved.objectiveIndex)
             ensureContracts()
+            inCave = saved.inCave ?? false
+            caveReturnPosition = SCNVector3(x: saved.caveReturnX ?? 0, y: 0, z: saved.caveReturnZ ?? 7)
+            if inCave && !caveBuilt {
+                buildCave()
+                caveBuilt = true
+            }
+            if !inCave && abs(playerPosition.x) > 1500 {
+                playerPosition = caveReturnPosition
+            }
+            spawnTrainCartIfNeeded()
             refreshPower()
             seedText = String(saved.seed)
             updateCamera(snap: true)
@@ -178,6 +188,13 @@ extension GameModel {
         pickLevel = 0
         swordLevel = 0
         hasArmor = false
+        armorLevel = 0
+        copiedLayout = []
+        sheep = []
+        pondCenters = [:]
+        wireSignature = ""
+        totalFishCaught = 0
+        totalWoolSheared = 0
         hasBoots = false
         hasBackpack = false
         helperGuardMode = false
@@ -328,7 +345,10 @@ extension GameModel {
             contracts: contracts,
             contractsCompleted: contractsCompleted,
             villagerJobs: villagerJobs,
-            discoveredLandmarks: Array(discoveredLandmarks)
+            discoveredLandmarks: Array(discoveredLandmarks),
+            inCave: inCave,
+            caveReturnX: caveReturnPosition.x,
+            caveReturnZ: caveReturnPosition.z
         )
         do {
             let data: Data = try JSONEncoder().encode(saved)

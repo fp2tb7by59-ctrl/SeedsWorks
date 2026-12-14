@@ -158,7 +158,7 @@ let clearPower = m.powerGenerated
 m.weather = .storm
 check("storm cuts solar", m.powerGenerated < clearPower, "clear=\(clearPower) storm=\(m.powerGenerated)")
 m.weather = .clear
-m.pondCenters = [m.playerPosition]
+m.pondCenters = ["test": m.playerPosition]
 let fishBefore = m.amount(.fish) + m.amount(.crystal)
 for _ in 0..<10 { m.goFishing() }
 check("fishing catches something", m.amount(.fish) + m.amount(.crystal) > fishBefore)
@@ -375,6 +375,14 @@ if let data = UserDefaults.standard.data(forKey: m5.saveKey),
               "core=\(m7.coreLevel) objective=\(m7.objectiveIndex)")
     }
 }
+
+// v17 swarm fixes
+let gen17 = place(m, .generator, 6, 12, 0)!
+gen17.fuel = 3
+ticks(m, 11)
+check("generator burns 1 coal per 12s", gen17.fuel == 3, "fuel=\(gen17.fuel)")
+ticks(m, 2)
+check("generator burned after 12s", gen17.fuel == 2, "fuel=\(gen17.fuel)")
 
 // Long soak: 5 minutes game time, random movement
 for i in 0..<9000 {

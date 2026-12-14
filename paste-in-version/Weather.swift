@@ -93,7 +93,7 @@ extension GameModel {
     // MARK: Fishing
 
     func nearPond() -> Bool {
-        for pond in pondCenters {
+        for pond in pondCenters.values {
             if distanceXZ(playerPosition, pond) < 7.5 { return true }
         }
         return false

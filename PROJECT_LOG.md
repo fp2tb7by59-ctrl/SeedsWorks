@@ -317,3 +317,14 @@ do not overwrite that project.
   numbers, battery far lamp/drain/charge, era gating +
   grandfathering, objective remap/order, Core upgrade, contract,
   tech branches, jobs/trader, landmarks, save + old-save compat).
+
+## v17 (sent 2026-12-14, awaiting confirmation) - swarm playtest fixes
+- Generator double-timer bug (burned coal 2x fast) fixed.
+- Cave save stranding, train cart respawn on load, resetWorld
+  gaps (armor/blueprint/sheep/ponds), pond leak per chunk.
+- Blueprint paste charges only placed pieces, no cave portal copy.
+- Objective high-water mark; grandfather from tech/armor/jobs.
+- Battery load sharing + gentler drain; robot mixed cargo fixed;
+  hand-feed gold; Deep Drill 3%; Fast Belts boosts belt-fed
+  machines; Miner job buffed; market sells coal/wool/gear;
+  small-shape shadows off; audit slice by marker.

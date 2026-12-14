@@ -37,7 +37,7 @@ enum VillagerJob: String, CaseIterable, Codable {
         case .none: return "Wanders and gives daily quests."
         case .farmer: return "Planted trees grow 50% faster; finds apples/seeds."
         case .cook: return "Cooks a meal from apples+wood, else eases hunger."
-        case .miner: return "Brings a trickle of stone/ore/coal."
+        case .miner: return "Brings stone/ore/coal/gold regularly."
         case .trader: return "Market sells +25%, buys -15%."
         }
     }
@@ -181,9 +181,9 @@ extension GameModel {
                     hunger = min(100, hunger + 3)
                 }
             case .miner:
-                let kinds: [ResourceKind] = [.stone, .stone, .ironOre, .copperOre, .coal]
+                let kinds: [ResourceKind] = [.stone, .ironOre, .copperOre, .coal, .coal, .goldOre]
                 let kind: ResourceKind = kinds[Int.random(in: 0..<kinds.count)]
-                let got: Int = Int.random(in: 1...2)
+                let got: Int = Int.random(in: 3...5)
                 _ = addResource(kind, got, ignoreCapacity: true)
                 showMessage("⛏️ \(villager.name) the Miner brought \(got) \(kind.title).")
             case .trader, .none:

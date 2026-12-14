@@ -159,6 +159,9 @@ struct TalkPanelView: View {
                         marketButton("Sell meals \(model.marketPrice(.meal))c") { model.sellToMarket(.meal) }
                         marketButton("Buy seeds \(model.marketPrice(.treeSeed) * 2)c") { model.buyFromMarket(.treeSeed) }
                         marketButton("Buy plate \(model.marketPrice(.ironPlate) * 2)c") { model.buyFromMarket(.ironPlate) }
+                        marketButton("Buy coal \(model.marketPrice(.coal) * 2)c") { model.buyFromMarket(.coal) }
+                        marketButton("Buy wool \(model.marketPrice(.wool) * 2)c") { model.buyFromMarket(.wool) }
+                        marketButton("Buy gear \(model.marketPrice(.gear) * 2)c") { model.buyFromMarket(.gear) }
                     }
                     Button(action: { model.talkingVillager = nil }) {
                         Text("Bye")

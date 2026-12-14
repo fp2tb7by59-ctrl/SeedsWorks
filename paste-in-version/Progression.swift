@@ -152,6 +152,9 @@ extension GameModel {
         }
         if !robots.isEmpty { derived = max(derived, 3) }
         if fighterCount > 0 { derived = max(derived, 4) }
+        if unlockedTech.count >= 2 { derived = max(derived, 4) }
+        if armorLevel >= 3 { derived = max(derived, 4) }
+        if !villagerJobs.isEmpty { derived = max(derived, 4) }
         if derived > coreLevel {
             coreLevel = derived
         }
@@ -236,9 +239,10 @@ extension GameModel {
         }
         // A brand-new player keeps 0; an old save with no buildings
         // but a mid index (demolished base) keeps a clamped index.
-        if buildings.isEmpty && totalHarvested < 15 {
-            objectiveIndex = min(max(savedIndex, 0), 17)
-            if totalHarvested >= 15 { objectiveIndex = max(objectiveIndex, 1) }
+        // High-water mark: demolishing a machine never sends an
+        // advanced player backward (v16 index space only).
+        if coreLevel >= 2 || totalBuilt > 5 {
+            objectiveIndex = max(objectiveIndex, min(max(savedIndex, 0), 18))
         }
         objectiveIndex = min(max(objectiveIndex, 0), 18)
     }

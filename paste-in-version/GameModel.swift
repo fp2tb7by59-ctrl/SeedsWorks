@@ -126,7 +126,7 @@ final class GameModel: ObservableObject {
     var weather: WeatherKind = .clear
     var weatherTimer: Float = 90
     var rainNode: SCNNode?
-    var pondCenters: [SCNVector3] = []
+    var pondCenters: [String: SCNVector3] = [:]
     var coins: Int = 0
     var totalFishCaught: Int = 0
     var lastHoneyHarvest: Float = -999

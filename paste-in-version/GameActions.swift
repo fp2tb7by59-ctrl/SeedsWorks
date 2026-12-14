@@ -97,16 +97,19 @@ extension GameModel {
                 return
             }
             if building.kind == .refinery
-                && (amount(.ironOre) > 0 || amount(.copperOre) > 0 || amount(.coal) > 0) {
+                && (amount(.ironOre) > 0 || amount(.copperOre) > 0 || amount(.coal) > 0 || amount(.goldOre) > 0) {
                 let iron: Int = min(amount(.ironOre), 10)
                 let copper: Int = min(amount(.copperOre), 10)
                 let coal: Int = min(amount(.coal), 10)
+                let gold: Int = min(amount(.goldOre), 10)
                 inventory[.ironOre] = amount(.ironOre) - iron
                 inventory[.copperOre] = amount(.copperOre) - copper
                 inventory[.coal] = amount(.coal) - coal
+                inventory[.goldOre] = amount(.goldOre) - gold
                 building.inputIron += iron
                 building.inputCopper += copper
                 building.inputCoal += coal
+                building.inputGold += gold
                 showMessage("🏭 Refinery input: ⛏️\(building.inputIron) 🟠\(building.inputCopper) ⬛\(building.inputCoal). Needs coal to refine!")
                 saveGame()
                 return

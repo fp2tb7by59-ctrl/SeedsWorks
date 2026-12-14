@@ -145,14 +145,20 @@ extension GameModel {
                     battery.charge = min(batteryCapacity, battery.charge + trickle * dt)
                 }
             }
-            var load: Int = 0
+            var load: Float = 0
             for building in buildings where building.poweredByBattery {
                 if distanceXZ(building.position, battery.position) <= batteryRange {
-                    load += building.kind.powerUse
+                    var servers: Int = 0
+                    for other in buildings where other.kind == .battery && other.charge > 1 {
+                        if distanceXZ(building.position, other.position) <= batteryRange {
+                            servers += 1
+                        }
+                    }
+                    load += Float(building.kind.powerUse) / Float(max(1, servers))
                 }
             }
             if load > 0 && battery.charge > 0 {
-                battery.charge = max(0, battery.charge - Float(load) * 0.15 * dt)
+                battery.charge = max(0, battery.charge - load * 0.08 * dt)
             }
             if (before > 1 && battery.charge <= 1) || (before <= 1 && battery.charge > 1) {
                 needsRefresh = true

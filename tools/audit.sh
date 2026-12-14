@@ -17,7 +17,7 @@ for f in SeedWorks.swiftpm/*.swift; do
   "$SWIFT" -parse "$f"
 done
 echo "AUDIT 2/3: typecheck game logic"
-sed -n '1,4p;134,$p' SeedWorks.swiftpm/SettingsView.swift > "$STUBS/SettingsExt.swift"
+{ sed -n '1,4p' SeedWorks.swiftpm/SettingsView.swift; awk '/^extension GameModel/{f=1} f' SeedWorks.swiftpm/SettingsView.swift; } > "$STUBS/SettingsExt.swift"
 "$SWIFT" -typecheck -I "$STUBS" \
   SeedWorks.swiftpm/GameTypes.swift SeedWorks.swiftpm/BuildingTypes.swift \
   SeedWorks.swiftpm/EntityTypes.swift SeedWorks.swiftpm/GameSaveTypes.swift \
