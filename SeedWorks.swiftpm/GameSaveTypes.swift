@@ -20,6 +20,8 @@ struct SavedBuilding: Codable {
     var inputCopper: Int?
     var inputCoal: Int?
     var filterKind: ResourceKind?
+    var inputWood: Int?
+    var inputStone: Int?
 }
 
 struct SavedRobot: Codable {
@@ -63,6 +65,10 @@ struct SavedGame: Codable {
     // credited back to inventory on load so nothing is lost.
     var beltCargo: [String]?
     var plantedTrees: [SavedTree]?
+    var totalCooked: Int?
+    var totalPlanted: Int?
+    var hunger: Float?
+    var achievements: [String]?
 }
 
 struct SavedTree: Codable {

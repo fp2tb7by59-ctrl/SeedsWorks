@@ -17,8 +17,8 @@ extension GameModel {
         let parsed: Int = Int(seedText.filter { $0.isNumber }) ?? 12345
         let chosenSeed: Int = parsed == 0 ? 12345 : parsed
         resetWorld(newSeed: chosenSeed)
-        inventory[.wood] = 15
-        inventory[.stone] = 10
+        inventory[.wood] = 0
+        inventory[.stone] = 0
         showMessage("Left joystick moves (push fully to sprint). Harvest trees and stone, build from the hotbar.", seconds: 5)
         phase = .playing
         saveGame()
@@ -73,6 +73,8 @@ extension GameModel {
                 building.inputCopper = item.inputCopper ?? 0
                 building.inputCoal = item.inputCoal ?? 0
                 building.filterKind = item.filterKind
+                building.inputWood = item.inputWood ?? 0
+                building.inputStone = item.inputStone ?? 0
                 buildings.append(building)
             }
             for item in saved.robots {
@@ -89,6 +91,10 @@ extension GameModel {
                     }
                 }
             }
+            totalCooked = saved.totalCooked ?? 0
+            totalPlanted = saved.totalPlanted ?? 0
+            hunger = saved.hunger ?? 100
+            unlockedAchievements = Set(saved.achievements ?? [])
             for item in saved.plantedTrees ?? [] {
                 spawnPlantedTree(id: item.id, position: SCNVector3(x: item.x, y: 0, z: item.z), growth: item.growth)
             }
@@ -220,7 +226,9 @@ extension GameModel {
                 inputIron: building.inputIron,
                 inputCopper: building.inputCopper,
                 inputCoal: building.inputCoal,
-                filterKind: building.filterKind
+                filterKind: building.filterKind,
+                inputWood: building.inputWood,
+                inputStone: building.inputStone
             )
             savedBuildings.append(item)
         }
@@ -263,7 +271,11 @@ extension GameModel {
             helperGuardMode: helperGuardMode,
             fighterGuardMode: fighterGuardMode,
             beltCargo: beltItems.map { $0.kind.rawValue },
-            plantedTrees: savedTrees()
+            plantedTrees: savedTrees(),
+            totalCooked: totalCooked,
+            totalPlanted: totalPlanted,
+            hunger: hunger,
+            achievements: Array(unlockedAchievements)
         )
         do {
             let data: Data = try JSONEncoder().encode(saved)

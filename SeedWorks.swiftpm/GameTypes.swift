@@ -100,6 +100,9 @@ enum ResourceKind: String, CaseIterable, Codable {
     case copperWire
     case treeSeed
     case coal
+    case apple
+    case meal
+    case plank
 
     var title: String {
         switch self {
@@ -112,6 +115,9 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .copperWire: return "Copper Wire"
         case .treeSeed: return "Tree Seed"
         case .coal: return "Coal"
+        case .apple: return "Apple"
+        case .meal: return "Cooked Meal"
+        case .plank: return "Plank"
         }
     }
 
@@ -126,6 +132,9 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .copperWire: return "🧵"
         case .treeSeed: return "🌱"
         case .coal: return "⬛"
+        case .apple: return "🍎"
+        case .meal: return "🍲"
+        case .plank: return "🪵"
         }
     }
 
@@ -140,6 +149,9 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .copperWire: return UIColor(rgb: 0xE09A52)
         case .treeSeed: return UIColor(rgb: 0x5FAE4E)
         case .coal: return UIColor(rgb: 0x2B2B30)
+        case .apple: return UIColor(rgb: 0xE23B3B)
+        case .meal: return UIColor(rgb: 0xE07B39)
+        case .plank: return UIColor(rgb: 0xC9A06B)
         }
     }
 }

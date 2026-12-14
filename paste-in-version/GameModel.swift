@@ -112,6 +112,11 @@ final class GameModel: ObservableObject {
     var totalCrystal: Int = 0
     var totalBuilt: Int = 0
     var enemiesDefeated: Int = 0
+    var totalCooked: Int = 0
+    var totalPlanted: Int = 0
+    var hunger: Float = 100
+    var unlockedAchievements: Set<String> = []
+    var achievementTimer: Float = 0
 
     // Timers
     var elapsed: Float = 0

@@ -157,6 +157,9 @@ struct ContentView: View {
                     }
                     .overlay(Rectangle().stroke(Color.white.opacity(0.5), lineWidth: 1))
                 }
+                Text("🍗 Hunger \(Int(model.hunger))/100 · 🏆 \(model.unlockedAchievements.count)/\(model.allAchievements.count) achievements")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .foregroundColor(model.hunger < 25 ? .red : .white.opacity(0.85))
                 Text(model.playerInsideSphere ? "🫧 Inside protective sphere - safe" : "⚠️ Outside the sphere - enemies can attack you and your machines!")
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
                     .foregroundColor(model.playerInsideSphere ? .white.opacity(0.85) : .orange)
@@ -267,6 +270,12 @@ struct ContentView: View {
                     }
                     if let near = model.nearestBuilding(maxDistance: 6), near.kind.isExtractor {
                         contextButton("⬆️ Upgrade \(near.kind.title) Lv\(near.level)") { model.upgradeNearestExtractor() }
+                    }
+                    if let near = model.nearestBuilding(maxDistance: 6), near.kind == .campfire || near.kind == .stove {
+                        contextButton("🍲 Cook meal (2🍎)") { model.cookMeal() }
+                    }
+                    if model.amount(.meal) > 0 || model.amount(.apple) > 0 {
+                        contextButton("🍗 Eat (🍲\(model.amount(.meal)) 🍎\(model.amount(.apple)))") { model.eatFood() }
                     }
                     if let robot = model.nearestRobot(maxDistance: 6) {
                         contextButton("🤖 Robot settings · 🔋\(Int(robot.battery))%") { model.toggleNearestRobotMode() }

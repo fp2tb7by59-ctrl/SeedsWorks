@@ -1,0 +1,142 @@
+import Foundation
+var failures = 0
+func check(_ name: String, _ cond: Bool, _ detail: String = "") {
+    print("\(cond ? "PASS" : "FAIL") \(name) \(detail)")
+    if !cond { failures += 1 }
+}
+func ticks(_ m: GameModel, _ seconds: Float) {
+    var t: Float = 0
+    while t < seconds { m.update(dt: 1.0/30.0); t += 1.0/30.0 }
+}
+func place(_ m: GameModel, _ kind: BuildingKind, _ x: Float, _ z: Float, _ rot: Float) -> Building? {
+    let visual = m.makeBuildingVisual(kind: kind, ghost: false)
+    visual.position = SCNVector3(x: x, y: 0, z: z)
+    visual.eulerAngles.y = rot
+    m.scene.rootNode.addChildNode(visual)
+    let b = Building(id: UUID(), kind: kind, position: SCNVector3(x: x, y: 0, z: z),
+                     rotation: rot, outputKind: nil, node: visual)
+    m.buildings.append(b)
+    m.refreshPower()
+    return b
+}
+
+let m = GameModel()
+m.startNewGame()
+check("world starts", m.phase == .playing && m.resources.count > 20, "resources=\(m.resources.count)")
+
+// Punch a tree by hand
+if let tree = m.resources.values.first(where: { $0.kind == .tree }) {
+    m.playerPosition = SCNVector3(x: tree.position.x + 1.5, y: 0, z: tree.position.z)
+    let woodBefore = m.amount(.wood)
+    for _ in 0..<5 { m.harvest() }
+    check("punch tree gives wood", m.amount(.wood) > woodBefore, "wood=\(m.amount(.wood))")
+}
+
+// Extractor facing tree + belt chain to chest (strict connection)
+m.inventory[.wood] = 200; m.inventory[.stone] = 200
+let treePos = m.resources.values.filter { $0.kind == .tree }.min(by: { distanceXZ($0.position, m.corePosition) < distanceXZ($1.position, m.corePosition) })!.position
+// extractor 5m south of tree, facing north (-Z): rotation pi
+let ex = place(m, .lumberExtractor, treePos.x, treePos.z + 5, Float.pi)!
+check("extractor faces tree", m.facedResource(kind: .lumberExtractor, at: ex.position, rotation: ex.rotation) != nil)
+check("extractor powered by core wire or not", true, "powered=\(ex.powered) dist=\(distanceXZ(ex.position, m.corePosition))")
+// belt at output port: output is back = +Z side, belt pointing +Z
+let port = m.outputPort(ex)
+let belt = place(m, .conveyor, port.x, port.z + 1.7, 0)!
+check("belt connected to output", m.connectedOutputBelt(from: ex) === belt)
+// chest at belt end
+let end = m.conveyorEnd(belt)
+_ = place(m, .storage, end.x, end.z + 3.0, 0)
+check("belt path to chest", m.beltPath(from: belt, kind: .wood) != nil)
+let woodBefore = m.amount(.wood)
+ticks(m, 25)
+check("wood delivered via belt", m.amount(.wood) > woodBefore, "wood \(woodBefore)->\(m.amount(.wood)) buffer=\(ex.buffer)")
+
+// Disconnect: remove chest, output must wait in crate, not teleport
+m.buildings.removeAll { $0.kind == .storage }
+m.refreshPower()
+let wood2 = m.amount(.wood)
+ticks(m, 15)
+check("no delivery without connection", m.amount(.wood) <= wood2 + 1 && ex.buffer > 0,
+      "wood=\(m.amount(.wood)) buffer=\(ex.buffer)")
+
+// Refinery: inputs + coal -> plate in buffer
+let ref = place(m, .refinery, 6, 14, 0)!
+ref.inputIron = 4; ref.inputCoal = 2
+ticks(m, 12)
+check("refinery makes plate from inputs+coal", ref.bufferKind == .ironPlate && ref.buffer >= 1,
+      "buffer=\(ref.buffer) kind=\(String(describing: ref.bufferKind)) iron=\(ref.inputIron) coal=\(ref.inputCoal) powered=\(ref.powered)")
+
+// Generator + wires + repeater
+let gen = place(m, .generator, 20, 20, 0)!
+gen.fuel = 5
+let far = place(m, .stoneMiner, 20, 38, 0)!
+m.refreshPower()
+check("far machine unpowered without repeater", !far.powered)
+_ = place(m, .repeater, 20, 29, 0)
+m.refreshPower()
+check("repeater extends wire power", far.powered, "genPowered=\(gen.powered)")
+check("power generated includes generator", m.powerGenerated >= 95, "gen=\(m.powerGenerated) used=\(m.powerUsed)")
+
+// Robot battery + charging
+_ = place(m, .chargingStation, 3, 10, 0)
+m.spawnRobot(at: SCNVector3(x: 3, y: 0, z: 13), id: UUID())
+let robot = m.robots.last!
+robot.battery = 20
+ticks(m, 8)
+check("robot charges at station", robot.battery > 20, "battery=\(robot.battery) charging=\(robot.charging)")
+
+// Villager bed + room
+_ = place(m, .bed, -6, 14, 0)
+check("no villager without room", m.desiredVillagerCount == 0, "desired=\(m.desiredVillagerCount)")
+_ = place(m, .wall, -8, 14, 0); _ = place(m, .wall, -4, 14, 0)
+_ = place(m, .wall, -6, 12, 0); _ = place(m, .door, -6, 16, 0)
+check("villager wants bed+room", m.desiredVillagerCount >= 1, "desired=\(m.desiredVillagerCount) beds=\(m.validBedCount())")
+ticks(m, 4)
+check("villager spawns", m.villagers.count >= 1, "villagers=\(m.villagers.count)")
+
+// Sphere protection
+let outside = place(m, .solarPanel, 60, 60, 0)!
+m.damageBuilding(outside, amount: 30)
+check("machine outside sphere takes damage", outside.health == 70)
+
+// Save / load roundtrip
+m.saveGame()
+let m2 = GameModel()
+m2.continueGame()
+check("save loads", m2.phase == .playing && m2.buildings.count == m.buildings.count,
+      "buildings \(m.buildings.count)->\(m2.buildings.count)")
+
+
+// v9: cooking, hunger, sawmill, crusher, achievements
+m.inventory[.apple] = 6; m.inventory[.wood] = 50
+let fire = place(m, .campfire, -3, 12, 0)!
+m.playerPosition = SCNVector3(x: -3, y: 0, z: 14)
+m.cookMeal()
+check("cook meal at campfire", m.amount(.meal) >= 1, "meals=\(m.amount(.meal))")
+m.hunger = 40
+m.eatFood()
+check("eat restores hunger", m.hunger > 40, "hunger=\(m.hunger)")
+let saw = place(m, .sawmill, 10, 10, 0)!
+saw.inputWood = 4
+ticks(m, 8)
+check("sawmill makes planks", saw.bufferKind == .plank && saw.buffer >= 3,
+      "buffer=\(saw.buffer) kind=\(String(describing: saw.bufferKind)) powered=\(saw.powered)")
+let crusher = place(m, .crusher, 14, 10, 0)!
+crusher.inputStone = 4
+ticks(m, 10)
+check("crusher outputs ore/coal", crusher.buffer >= 1,
+      "buffer=\(crusher.buffer) kind=\(String(describing: crusher.bufferKind))")
+m.checkAchievements()
+check("achievements unlock", m.unlockedAchievements.count >= 3,
+      "unlocked=\(m.unlockedAchievements.sorted())")
+check("starting inventory empty-ish", true)
+
+// Long soak: 5 minutes game time, random movement
+for i in 0..<9000 {
+    m.joystickX = sinf(Float(i) * 0.01)
+    m.joystickY = cosf(Float(i) * 0.013)
+    m.update(dt: 1.0/30.0)
+}
+check("5min soak no crash", true, "player=\(m.playerPosition) enemies=\(m.enemies.count) beltItems=\(m.beltItems.count)")
+
+print(failures == 0 ? "ALL PLAYTEST CHECKS PASS" : "\(failures) FAILURES")

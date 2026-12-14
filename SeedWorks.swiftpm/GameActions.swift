@@ -45,6 +45,22 @@ extension GameModel {
         // Feed a refinery/generator by hand.
         for building in buildings {
             if distanceXZ(playerPosition, building.position) >= 4.6 { continue }
+            if building.kind == .sawmill && amount(.wood) > 0 {
+                let fed: Int = min(amount(.wood), 10)
+                inventory[.wood] = amount(.wood) - fed
+                building.inputWood += fed
+                showMessage("🪚 Fed \(fed) wood into the Sawmill. Planks coming out the back!")
+                saveGame()
+                return
+            }
+            if building.kind == .crusher && amount(.stone) > 0 {
+                let fed: Int = min(amount(.stone), 10)
+                inventory[.stone] = amount(.stone) - fed
+                building.inputStone += fed
+                showMessage("🗜️ Fed \(fed) stone into the Crusher.")
+                saveGame()
+                return
+            }
             if building.kind == .generator && amount(.coal) > 0 {
                 let fed: Int = min(amount(.coal), 10)
                 inventory[.coal] = amount(.coal) - fed
@@ -121,6 +137,10 @@ extension GameModel {
         }
         if collected > 0 {
             // Punching/harvesting trees sometimes drops a tree seed.
+            if !byRobot && resource.kind == .tree && Float.random(in: 0..<1) < 0.25 {
+                _ = addResource(.apple, 1, ignoreCapacity: true)
+                showMessage("🍎 Apple! Eat it, or cook meals at a 🔥 campfire.")
+            }
             if !byRobot && resource.kind == .tree && Float.random(in: 0..<1) < 0.35 {
                 _ = addResource(.treeSeed, 1, ignoreCapacity: true)
                 showMessage("🌱 Tree seed! Plant it from 📦 Inventory to grow a tree farm.")
@@ -232,14 +252,16 @@ extension GameModel {
                         candidates.append((building.position.x + machineForward.0 * 3.4,
                                            building.position.z + machineForward.1 * 3.4,
                                            building.rotation))
-                    } else if building.kind.isExtractor || building.kind == .refinery {
+                    } else if building.kind.isExtractor || building.kind == .refinery
+                        || building.kind == .sawmill || building.kind == .crusher {
                         // Start touching the OUTPUT port, pointing away.
                         let port: SCNVector3 = outputPort(building)
                         candidates.append((port.x - machineForward.0 * 1.7,
                                            port.z - machineForward.1 * 1.7,
                                            atan2f(-machineForward.0, -machineForward.1)))
                     }
-                    if building.kind == .refinery || building.kind == .generator {
+                    if building.kind == .refinery || building.kind == .generator
+                        || building.kind == .sawmill || building.kind == .crusher {
                         // End touching the INPUT hopper, pointing in.
                         let port: SCNVector3 = inputPort(building)
                         candidates.append((port.x + machineForward.0 * 1.7,

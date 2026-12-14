@@ -289,6 +289,9 @@ extension GameModel {
             _ = addBox(width: 2.05, height: 0.06, depth: 0.1, color: UIColor(rgb: 0x6E767E), x: 0, y: 0.42, z: 0, parent: root)
             _ = addBox(width: 0.1, height: 0.06, depth: 2.05, color: UIColor(rgb: 0x6E767E), x: 0, y: 0.42, z: 0, parent: root)
 
+        case .campfire, .stove, .sawmill, .crusher, .sprinkler:
+            makeNewMachineVisual(kind: kind, root: root, ghost: ghost)
+
         case .robot, .fighterRobot:
             let robotVisual: SCNNode = makeRobotVisual(accentColor: kind == .fighterRobot ? UIColor(rgb: 0xC0392B) : green, fighter: kind == .fighterRobot)
             robotVisual.position = SCNVector3(x: 0, y: 0.22, z: 0)

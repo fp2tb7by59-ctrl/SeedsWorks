@@ -218,12 +218,41 @@ extension GameModel {
                     building.timer = 0
                     chestOutput(from: building)
                 }
+            case .sawmill:
+                if building.timer >= 3.0 {
+                    if building.inputWood >= 2 {
+                        building.inputWood -= 2
+                        var made: Int = 0
+                        for _ in 0..<3 {
+                            if produceResource(.plank, from: building, ignoreCapacity: true) { made += 1 }
+                        }
+                        if made == 0 { building.inputWood += 2 }
+                        building.timer = 0
+                    } else {
+                        building.timer = 1.5
+                    }
+                }
+            case .crusher:
+                if building.timer >= 4.0 {
+                    if building.inputStone >= 2 {
+                        building.inputStone -= 2
+                        let roll: Float = Float.random(in: 0..<1)
+                        let output: ResourceKind = roll < 0.45 ? .ironOre : (roll < 0.8 ? .copperOre : .coal)
+                        if !produceResource(output, from: building, ignoreCapacity: true) {
+                            building.inputStone += 2
+                        }
+                        building.timer = 0
+                    } else {
+                        building.timer = 2.0
+                    }
+                }
             case .generator:
                 break
             case .solarPanel, .conveyor, .robot, .fighterRobot, .craftingTable,
                  .floor, .wall, .windowWall, .door, .roof, .fence,
                  .chargingStation, .repeater, .bed, .lampPost,
-                 .stairs, .stoneWall, .stoneFloor:
+                 .stairs, .stoneWall, .stoneFloor,
+                 .campfire, .stove, .sprinkler:
                 building.timer = 0
             }
         }

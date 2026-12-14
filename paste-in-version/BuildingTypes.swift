@@ -29,6 +29,11 @@ enum BuildingKind: String, CaseIterable, Codable {
     case stairs
     case stoneWall
     case stoneFloor
+    case campfire
+    case stove
+    case sawmill
+    case crusher
+    case sprinkler
 
     var title: String {
         switch self {
@@ -56,6 +61,11 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .stairs: return "Stairs"
         case .stoneWall: return "Stone Wall"
         case .stoneFloor: return "Stone Floor"
+        case .campfire: return "Campfire"
+        case .stove: return "Kitchen Stove"
+        case .sawmill: return "Sawmill"
+        case .crusher: return "Stone Crusher"
+        case .sprinkler: return "Sprinkler"
         }
     }
 
@@ -85,6 +95,11 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .stairs: return "🪜"
         case .stoneWall: return "🏰"
         case .stoneFloor: return "⬜"
+        case .campfire: return "🔥"
+        case .stove: return "🍳"
+        case .sawmill: return "🪚"
+        case .crusher: return "🗜️"
+        case .sprinkler: return "💦"
         }
     }
 
@@ -114,6 +129,11 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .stairs: return "Stairs for building up to roofs."
         case .stoneWall: return "Strong stone wall."
         case .stoneFloor: return "Stone floor tile."
+        case .campfire: return "Cook apples into meals. Cozy light at night."
+        case .stove: return "Cook 2 meals at once with coal. Needs wire power."
+        case .sawmill: return "2 Wood in, 3 Planks out. Green input, orange output."
+        case .crusher: return "Crush stone, sometimes find iron/copper inside!"
+        case .sprinkler: return "Planted trees near it grow 3x faster."
         }
     }
 
@@ -138,11 +158,16 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .generator: return [(.stone, 25), (.ironOre, 15), (.copperOre, 10)]
         case .chargingStation: return [(.stone, 15), (.ironPlate, 4), (.copperWire, 8)]
         case .repeater: return [(.wood, 8), (.copperWire, 4), (.stone, 5)]
-        case .bed: return [(.wood, 12), (.stone, 2)]
+        case .bed: return [(.plank, 6), (.stone, 2)]
         case .lampPost: return [(.wood, 4), (.stone, 4), (.copperWire, 2)]
         case .stairs: return [(.wood, 8), (.stone, 2)]
         case .stoneWall: return [(.stone, 8)]
         case .stoneFloor: return [(.stone, 5)]
+        case .campfire: return [(.wood, 8), (.stone, 6)]
+        case .stove: return [(.stone, 15), (.ironPlate, 3), (.wood, 6)]
+        case .sawmill: return [(.wood, 20), (.stone, 10), (.ironOre, 6)]
+        case .crusher: return [(.stone, 20), (.ironOre, 10), (.copperOre, 5)]
+        case .sprinkler: return [(.wood, 8), (.copperWire, 6), (.stone, 5)]
         }
     }
 
@@ -166,6 +191,11 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .chargingStation: return 5
         case .repeater: return 1
         case .lampPost: return 1
+        case .stove: return 4
+        case .sawmill: return 6
+        case .crusher: return 8
+        case .sprinkler: return 3
+        case .campfire: return 0
         case .floor, .wall, .windowWall, .door, .roof, .fence, .bed, .stairs, .stoneWall, .stoneFloor: return 0
         }
     }
@@ -190,6 +220,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .craftingTable: return []
         case .floor, .wall, .windowWall, .door, .roof, .fence: return []
         case .generator, .chargingStation, .repeater, .bed, .lampPost, .stairs, .stoneWall, .stoneFloor: return []
+        case .campfire, .stove, .sawmill, .crusher, .sprinkler: return []
         }
     }
 
@@ -221,6 +252,11 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .stairs: return "🪜 Snaps to walls/floors to reach roofs."
         case .stoneWall: return "🏰 Stronger house wall, snaps like wood."
         case .stoneFloor: return "⬜ Stone floor, snaps like wood."
+        case .campfire: return "🔥 2 🍎 + 1 🪵 → 1 🍲 meal. Stand near it, tap Cook. Eat meals to heal + fill hunger."
+        case .stove: return "🍳 2 🍎 + 1 ⬛ coal → 2 🍲 meals. Faster, needs wire power."
+        case .sawmill: return "🪵 Belt/hand wood into 🟢 INPUT → 🪵 planks out 🟠 OUTPUT. Beds need planks!"
+        case .crusher: return "🪨 Stone into 🟢 INPUT → crushed: often ⛏️ iron or 🟠 copper out 🟠 OUTPUT."
+        case .sprinkler: return "💦 Planted trees within 12m grow 3x faster. Needs wire power."
         }
     }
 

@@ -60,6 +60,7 @@ extension GameModel {
         visual.scale = SCNVector3(x: 0.45, y: 0.45, z: 0.45)
         scene.rootNode.addChildNode(visual)
         plantedTrees.append(PlantedTree(id: UUID(), position: spot, growth: 0, node: visual))
+        totalPlanted += 1
         showMessage("🌱 Planted! It grows into a tree in about 3 minutes. Plant in rows for a tree farm.")
         saveGame()
     }
@@ -90,7 +91,14 @@ extension GameModel {
     func updatePlantedTrees(dt: Float) {
         var grown: [PlantedTree] = []
         for tree in plantedTrees {
-            tree.growth += dt / 180
+            var rate: Float = dt / 180
+            for building in buildings where building.kind == .sprinkler && building.powered {
+                if distanceXZ(tree.position, building.position) < 12 {
+                    rate *= 3
+                    break
+                }
+            }
+            tree.growth += rate
             if tree.growth >= 1 {
                 grown.append(tree)
             } else {

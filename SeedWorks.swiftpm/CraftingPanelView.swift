@@ -79,6 +79,20 @@ struct CraftingPanelView: View {
                             .background(Color.blue.opacity(0.25))
                             .overlay(Rectangle().stroke(Color.yellow.opacity(0.7), lineWidth: 2))
 
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("🏆 ACHIEVEMENTS \(model.unlockedAchievements.count)/\(model.allAchievements.count)")
+                                    .font(.system(size: 16, weight: .heavy, design: .monospaced))
+                                    .foregroundColor(.yellow)
+                                ForEach(model.allAchievements, id: \.id) { achievement in
+                                    Text("\(model.unlockedAchievements.contains(achievement.id) ? "✅" : "⬜") \(achievement.icon) \(achievement.title) - \(achievement.detail)")
+                                        .font(.system(size: 13, weight: .bold, design: .monospaced))
+                                        .foregroundColor(model.unlockedAchievements.contains(achievement.id) ? .white : .white.opacity(0.55))
+                                }
+                            }
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.purple.opacity(0.3))
+                            .overlay(Rectangle().stroke(Color.yellow.opacity(0.7), lineWidth: 2))
                             ForEach(BuildingKind.allCases, id: \.self) { kind in
                                 HStack(alignment: .top, spacing: 10) {
                                     Text(kind.icon)

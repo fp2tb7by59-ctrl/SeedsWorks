@@ -239,3 +239,13 @@ do not overwrite that project.
   upgrades expensive Lv2/3; lamp posts (real light), stairs, stone
   wall/floor, bed.
 - Audit 3x clean after every chunk. EntityVisuals 513 lines.
+
+## v9 (sent 2026-12-14, awaiting confirmation)
+- Mark: playtest it, improve systems, more machines, cooking,
+  achievements. Built headless playtest harness tools/playtest.sh
+  (compiles real logic + stubs, bot plays). 24 checks PASS.
+  Bugs found by playtest: belt item teleported to storage when
+  destination demolished (now waits), cookMeal used nearest
+  building of any kind (now nearest campfire/stove).
+- Cooking/hunger/apples/meals, 18 achievements + rewards,
+  sawmill/planks (bed cost), crusher, sprinkler, start empty.

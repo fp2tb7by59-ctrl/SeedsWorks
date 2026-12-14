@@ -83,7 +83,8 @@ extension GameModel {
                     waypoints.append(SCNVector3(x: other.position.x, y: 1.4, z: other.position.z))
                     return BeltPath(waypoints: waypoints, destination: other, destinationIsCore: false)
                 }
-                if (other.kind == .refinery || other.kind == .generator)
+                if (other.kind == .refinery || other.kind == .generator
+                    || other.kind == .sawmill || other.kind == .crusher)
                     && distanceXZ(end, inputPort(other)) < 2.0 {
                     waypoints.append(inputPort(other))
                     return BeltPath(waypoints: waypoints, destination: other, destinationIsCore: false)
@@ -128,8 +129,10 @@ extension GameModel {
         }
         guard let id = item.destinationID,
               let destination = buildings.first(where: { $0.id == id }) else {
-            // Destination was demolished mid-ride: keep the item safe.
-            return addResource(item.kind, 1, ignoreCapacity: true)
+            // Destination demolished mid-ride: item waits at the belt
+            // end. No delivery without a proper connection (playtest
+            // found this teleporting into storage).
+            return false
         }
         switch destination.kind {
         case .refinery:
@@ -139,6 +142,12 @@ extension GameModel {
             return addResource(item.kind, 1)
         case .generator:
             if item.kind == .coal { destination.fuel += 1; return true }
+            return addResource(item.kind, 1)
+        case .sawmill:
+            if item.kind == .wood { destination.inputWood += 1; return true }
+            return addResource(item.kind, 1)
+        case .crusher:
+            if item.kind == .stone { destination.inputStone += 1; return true }
             return addResource(item.kind, 1)
         default:
             if let filter = destination.filterKind, filter != item.kind {

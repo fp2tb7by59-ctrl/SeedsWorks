@@ -85,9 +85,11 @@ extension GameModel {
             var connected: Bool = false
             for building in buildings {
                 if building.kind == .conveyor && distanceXZ(start, conveyorEnd(building)) < 1.9 { connected = true }
-                if (building.kind.isExtractor || building.kind == .refinery)
+                if (building.kind.isExtractor || building.kind == .refinery
+                    || building.kind == .sawmill || building.kind == .crusher)
                     && distanceXZ(start, outputPort(building)) < 1.9 { connected = true }
-                if (building.kind == .refinery || building.kind == .generator)
+                if (building.kind == .refinery || building.kind == .generator
+                    || building.kind == .sawmill || building.kind == .crusher)
                     && distanceXZ(end, inputPort(building)) < 2.0 { connected = true }
                 if building.kind == .storage && distanceXZ(start, building.position) < 4.6 { connected = true }
                 if building.kind == .storage && distanceXZ(end, building.position) < 3.6 { connected = true }
