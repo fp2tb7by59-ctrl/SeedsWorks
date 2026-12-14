@@ -120,88 +120,7 @@ struct ContentView: View {
         let width: CGFloat = size.width
         let height: CGFloat = size.height
         return ZStack {
-            // Crosshair
-            if model.showCrosshair {
-                Text("+")
-                .font(.system(size: 26, weight: .light, design: .monospaced))
-                .foregroundColor(.white.opacity(0.85))
-                .shadow(radius: 2)
-                    .position(x: width / 2, y: height / 2)
-                    .allowsHitTesting(false)
-            }
-
-            // Objective, top-left only
-            Text(model.objectiveText)
-                .font(.system(size: 14, weight: .bold, design: .monospaced))
-                .foregroundColor(.white)
-                .lineLimit(2)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 7)
-                .frame(width: min(370, width * 0.44), alignment: .leading)
-                .hudPanel()
-                .position(x: 14 + min(370, width * 0.44) / 2, y: 36)
-                .allowsHitTesting(false)
-
-            // Power level bar + sphere status, under the objective
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text("⚡ \(model.powerUsed)/\(model.powerGenerated)")
-                        .font(.system(size: 12, weight: .heavy, design: .monospaced))
-                        .foregroundColor(model.hasEnoughPower ? .yellow : .red)
-                    ZStack(alignment: .leading) {
-                        Rectangle().fill(Color.black.opacity(0.6)).frame(width: 150, height: 12)
-                        Rectangle()
-                            .fill(model.hasEnoughPower ? Color.yellow : Color.red)
-                            .frame(width: 150 * CGFloat(min(1.0, Double(model.powerUsed) / Double(max(1, model.powerGenerated)))), height: 12)
-                    }
-                    .overlay(Rectangle().stroke(Color.white.opacity(0.5), lineWidth: 1))
-                }
-                Text("\(model.clockText) · \(model.weatherText) · Solar \(Int(model.daylightFactor * model.weather.solarFactor * 100))% · Coins \(model.coins)")
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .foregroundColor(.white.opacity(0.9))
-                Text("⭐ Core Lv \(model.coreLevel) \(model.currentEraName) · 🍗 \(Int(model.hunger))/100 · 🏆 \(model.unlockedAchievements.count)/\(model.allAchievements.count)")
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .foregroundColor(model.hunger < 25 ? .red : .white.opacity(0.85))
-                Text(model.playerInsideSphere ? "🫧 Inside protective sphere - safe" : "⚠️ Outside the sphere - enemies can attack you and your machines!")
-                    .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .foregroundColor(model.playerInsideSphere ? .white.opacity(0.85) : .orange)
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Color.black.opacity(0.45))
-            .position(x: 14 + min(370, width * 0.44) / 2, y: 92)
-            .allowsHitTesting(false)
-
-            // Top-right buttons: Inventory, Map, Camera, Pause
-            HStack(spacing: 8) {
-                squareButton(title: "backpack.fill", label: "Inventory") {
-                    model.showCrafting.toggle()
-                }
-                squareButton(title: "map.fill", label: "Map") {
-                    model.showMap.toggle()
-                }
-                squareButton(title: "video.fill", label: "Camera") {
-                    model.resetCamera()
-                }
-                squareButton(title: "pause.fill", label: "Pause") {
-                    model.pauseGame()
-                }
-            }
-            .position(x: width - 14 - 128, y: 40)
-
-            // Message
-            if !model.message.isEmpty {
-                Text(model.message)
-                    .font(.system(size: 15, weight: .bold, design: .monospaced))
-                    .foregroundColor(.white)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 9)
-                    .frame(width: min(560, width - 240))
-                    .hudPanel(strong: true)
-                    .position(x: width / 2, y: height - 196)
-                    .allowsHitTesting(false)
-            }
+            HudTopView(model: model, width: width, height: height)
 
             // Build confirm
             if model.selectedBuilding != nil {
@@ -228,62 +147,7 @@ struct ContentView: View {
                 .position(x: width / 2, y: height - 42)
             }
 
-            // Action buttons, bottom-right
-            VStack(spacing: 10) {
-                roundButton(title: "arrow.up", size: 56) { model.jump() }
-                HStack(spacing: 12) {
-                    VStack(spacing: 4) {
-                        roundButton(title: "hammer.fill", size: 72) { model.harvest() }
-                        Text("Harvest")
-                            .font(.system(size: 11, weight: .bold, design: .monospaced))
-                            .foregroundColor(.white)
-                            .shadow(radius: 2)
-                    }
-                    VStack(spacing: 4) {
-                        roundButton(title: "bolt.fill", size: 84) { model.attack() }
-                        Text("Attack")
-                            .font(.system(size: 11, weight: .bold, design: .monospaced))
-                            .foregroundColor(.white)
-                            .shadow(radius: 2)
-                    }
-                }
-                if !model.nearbyText.isEmpty {
-                    Text(model.nearbyText)
-                        .font(.system(size: 12, weight: .bold, design: .monospaced))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 6)
-                        .hudPanel(strong: true)
-                        .allowsHitTesting(false)
-                }
-            }
-            .position(x: width - 112, y: height - 205)
-
-            if model.selectedBuilding == nil {
-                ContextButtonsView(model: model)
-                    .position(x: width - 112, y: height - 448)
-            }
-
-            // Talk button when a villager is near
-            if let villager = model.nearestVillager(maxDistance: 5) {
-                Button(action: { model.talkingVillager = villager.index }) {
-                    Text("💬 Talk to \(villager.name)")
-                        .font(.system(size: 15, weight: .heavy, design: .monospaced))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                        .background(Color.green.opacity(0.92))
-                        .overlay(Rectangle().stroke(Color.white.opacity(0.7), lineWidth: 2))
-                }
-                .position(x: width - 112, y: height - 352)
-            }
-
-            // Joystick last = topmost control, bottom-left
-            JoystickView { moveX, moveY in
-                model.joystickX = moveX
-                model.joystickY = moveY
-            }
-            .position(x: 101, y: height - 173)
+            HudControlsView(model: model, width: width, height: height)
 
             // Panels
             if model.showCrafting {
@@ -362,32 +226,6 @@ struct ContentView: View {
                 RoundedRectangle(cornerRadius: 13)
                     .stroke(selected ? HudStyle.accent : (toolLevel >= 3 ? Color.yellow.opacity(0.8) : Color.white.opacity(0.18)), lineWidth: selected ? 2.5 : 1.5)
             )
-        }
-    }
-
-    private func squareButton(title: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 3) {
-                Image(systemName: title)
-                    .font(.system(size: 20, weight: .semibold))
-                Text(label)
-                    .font(.system(size: 9, weight: .heavy, design: .monospaced))
-            }
-            .foregroundColor(.white)
-            .frame(width: 58, height: 54)
-            .hudPanel()
-        }
-    }
-
-    private func roundButton(title: String, size: CGFloat, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: title)
-                .font(.system(size: size * 0.38, weight: .bold))
-                .foregroundColor(title == "bolt.fill" ? HudStyle.onAccent : .white)
-                .frame(width: size, height: size)
-                .background(Circle().fill(title == "bolt.fill" ? HudStyle.accent : HudStyle.panelStrong))
-                .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1.5))
-                .shadow(color: .black.opacity(0.3), radius: 5, y: 2)
         }
     }
 

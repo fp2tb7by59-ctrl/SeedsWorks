@@ -342,3 +342,7 @@ do not overwrite that project.
 ## v18.1 (sent 2026-12-14) - type-check timeout fix
 - Split MenuViews (333->182) into CreateWorldView + PauseView;
   extracted ContextButtonsView from ContentView (500->453).
+
+## v18.2 (sent 2026-12-14) - more type-check splits
+- HUD top/controls extracted (ContentView 453->291); Guide tab
+  extracted (CraftingPanel 350->208). All UI files <300 lines.
