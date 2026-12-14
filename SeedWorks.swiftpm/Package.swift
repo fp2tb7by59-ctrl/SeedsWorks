@@ -13,8 +13,8 @@ let package = Package(
             name: "SeedWorks",
             targets: ["AppModule"],
             bundleIdentifier: "com.mark.seedworks",
-            displayVersion: "12.0",
-            bundleVersion: "17",
+            displayVersion: "13.0",
+            bundleVersion: "18",
             appIcon: .placeholder(icon: .gamepad),
             accentColor: .presetColor(.green),
             supportedDeviceFamilies: [

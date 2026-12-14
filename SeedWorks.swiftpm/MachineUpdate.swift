@@ -259,7 +259,20 @@ extension GameModel {
                  .chargingStation, .repeater, .bed, .lampPost,
                  .stairs, .stoneWall, .stoneFloor,
                  .campfire, .stove, .sprinkler:
-                building.timer = 0
+                break
+            case .beehive:
+                if building.timer >= 14 {
+                    building.timer = 0
+                    var nearTrees: Int = 0
+                    for resource in resources.values where resource.kind == .tree {
+                        if distanceXZ(building.position, resource.position) < 14 { nearTrees += 1 }
+                    }
+                    let gain: Int = nearTrees >= 3 ? 2 : 1
+                    if building.buffer < 8 {
+                        building.buffer = min(8, building.buffer + gain)
+                        building.bufferKind = .honey
+                    }
+                }
             }
         }
     }

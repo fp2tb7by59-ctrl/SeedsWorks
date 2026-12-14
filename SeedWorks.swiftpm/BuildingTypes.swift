@@ -34,6 +34,7 @@ enum BuildingKind: String, CaseIterable, Codable {
     case sawmill
     case crusher
     case sprinkler
+    case beehive
 
     var title: String {
         switch self {
@@ -66,6 +67,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .sawmill: return "Sawmill"
         case .crusher: return "Stone Crusher"
         case .sprinkler: return "Sprinkler"
+        case .beehive: return "Beehive"
         }
     }
 
@@ -100,6 +102,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .sawmill: return "🪚"
         case .crusher: return "🗜️"
         case .sprinkler: return "💦"
+        case .beehive: return "🐝"
         }
     }
 
@@ -134,6 +137,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .sawmill: return "2 Wood in, 3 Planks out. Green input, orange output."
         case .crusher: return "Crush stone, sometimes find iron/copper inside!"
         case .sprinkler: return "Planted trees near it grow 3x faster."
+        case .beehive: return "Bees make honey. Faster near trees. Do not rush them!"
         }
     }
 
@@ -168,6 +172,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .sawmill: return [(.wood, 20), (.stone, 10), (.ironOre, 6)]
         case .crusher: return [(.stone, 20), (.ironOre, 10), (.copperOre, 5)]
         case .sprinkler: return [(.wood, 8), (.copperWire, 6), (.stone, 5)]
+        case .beehive: return [(.plank, 6), (.wood, 8)]
         }
     }
 
@@ -196,6 +201,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .crusher: return 8
         case .sprinkler: return 3
         case .campfire: return 0
+        case .beehive: return 0
         case .floor, .wall, .windowWall, .door, .roof, .fence, .bed, .stairs, .stoneWall, .stoneFloor: return 0
         }
     }
@@ -220,7 +226,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .craftingTable: return []
         case .floor, .wall, .windowWall, .door, .roof, .fence: return []
         case .generator, .chargingStation, .repeater, .bed, .lampPost, .stairs, .stoneWall, .stoneFloor: return []
-        case .campfire, .stove, .sawmill, .crusher, .sprinkler: return []
+        case .campfire, .stove, .sawmill, .crusher, .sprinkler, .beehive: return []
         }
     }
 
@@ -257,6 +263,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .sawmill: return "🪵 Belt/hand wood into 🟢 INPUT → 🪵 planks out 🟠 OUTPUT. Beds need planks!"
         case .crusher: return "🪨 Stone into 🟢 INPUT → crushed: often ⛏️ iron or 🟠 copper out 🟠 OUTPUT."
         case .sprinkler: return "💦 Planted trees within 12m grow 3x faster. Needs wire power."
+        case .beehive: return "🐝 Honey builds up over time, faster near trees. Collect by hand, sell to villagers. Rushing bees = stings!"
         }
     }
 

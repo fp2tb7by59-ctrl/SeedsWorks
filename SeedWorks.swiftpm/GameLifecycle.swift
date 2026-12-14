@@ -97,6 +97,8 @@ extension GameModel {
             unlockedAchievements = Set(saved.achievements ?? [])
             dayTime = saved.dayTime ?? 0.34
             dayCount = saved.dayCount ?? 1
+            coins = saved.coins ?? 0
+            weather = WeatherKind(rawValue: saved.weather ?? "clear") ?? .clear
             for item in saved.plantedTrees ?? [] {
                 spawnPlantedTree(id: item.id, position: SCNVector3(x: item.x, y: 0, z: item.z), growth: item.growth)
             }
@@ -126,6 +128,8 @@ extension GameModel {
         hunger = 100
         dayTime = 0.34
         dayCount = 1
+        coins = 0
+        weather = .clear
         totalCooked = 0
         totalPlanted = 0
         unlockedAchievements = []
@@ -286,7 +290,9 @@ extension GameModel {
             hunger: hunger,
             achievements: Array(unlockedAchievements),
             dayTime: dayTime,
-            dayCount: dayCount
+            dayCount: dayCount,
+            coins: coins,
+            weather: weather.rawValue
         )
         do {
             let data: Data = try JSONEncoder().encode(saved)

@@ -132,8 +132,21 @@ struct TalkPanelView: View {
                                 .overlay(Rectangle().stroke(Color.white.opacity(0.7), lineWidth: 3))
                         }
                     }
+                    Text("Market today · your coins: \(model.coins)")
+                        .font(.system(size: 15, weight: .heavy, design: .monospaced))
+                        .foregroundColor(.yellow)
+                    HStack(spacing: 6) {
+                        marketButton("Sell wood \(model.marketPrice(.wood))c") { model.sellToMarket(.wood) }
+                        marketButton("Sell fish \(model.marketPrice(.fish))c") { model.sellToMarket(.fish) }
+                        marketButton("Sell honey \(model.marketPrice(.honey))c") { model.sellToMarket(.honey) }
+                    }
+                    HStack(spacing: 6) {
+                        marketButton("Sell meals \(model.marketPrice(.meal))c") { model.sellToMarket(.meal) }
+                        marketButton("Buy seeds \(model.marketPrice(.treeSeed) * 2)c") { model.buyFromMarket(.treeSeed) }
+                        marketButton("Buy plate \(model.marketPrice(.ironPlate) * 2)c") { model.buyFromMarket(.ironPlate) }
+                    }
                     Button(action: { model.talkingVillager = nil }) {
-                        Text("👋 Bye")
+                        Text("Bye")
                             .font(.system(size: 16, weight: .bold, design: .monospaced))
                             .foregroundColor(.white)
                             .frame(width: 300)
@@ -148,8 +161,20 @@ struct TalkPanelView: View {
                 .padding(22)
                 .frame(width: min(size.width - 70, 540))
                 .background(Color(red: 0.2, green: 0.16, blue: 0.12).opacity(0.97))
-                .overlay(Rectangle().stroke(Color.white.opacity(0.7), lineWidth: 3))
+                .hudPanel(strong: true)
             }
+        }
+    }
+
+    private func marketButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 12, weight: .heavy, design: .monospaced))
+                .foregroundColor(.white)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 9)
+                .background(Capsule().fill(HudStyle.accent.opacity(0.35)))
+                .overlay(Capsule().stroke(HudStyle.accent.opacity(0.7), lineWidth: 1))
         }
     }
 }

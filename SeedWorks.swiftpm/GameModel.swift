@@ -123,6 +123,13 @@ final class GameModel: ObservableObject {
     var ambientNode: SCNNode?
     var moonNode: SCNNode?
     var starsNode: SCNNode?
+    var weather: WeatherKind = .clear
+    var weatherTimer: Float = 90
+    var rainNode: SCNNode?
+    var pondCenters: [SCNVector3] = []
+    var coins: Int = 0
+    var totalFishCaught: Int = 0
+    var lastHoneyHarvest: Float = -999
 
     // Timers
     var elapsed: Float = 0
@@ -176,7 +183,7 @@ final class GameModel: ObservableObject {
             if building.kind == .generator {
                 if building.fuel > 0 { total += 80 }
             } else if building.kind == .solarPanel {
-                total += Int(Float(building.kind.powerGenerated) * daylightFactor)
+                total += Int(Float(building.kind.powerGenerated) * daylightFactor * weather.solarFactor)
             } else {
                 total += building.kind.powerGenerated
             }

@@ -65,6 +65,7 @@ extension GameModel {
         makePlayer()
         makeBackdrop()
         makeSkyBodies()
+        makeRain()
         applySky()
         applySettings()
         // Force SwiftUI to refresh the SCNView so it picks up the new

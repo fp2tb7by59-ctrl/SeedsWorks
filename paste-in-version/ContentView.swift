@@ -156,7 +156,7 @@ struct ContentView: View {
                     }
                     .overlay(Rectangle().stroke(Color.white.opacity(0.5), lineWidth: 1))
                 }
-                Text("\(model.clockText) · ☀️ Solar \(Int(model.daylightFactor * 100))%")
+                Text("\(model.clockText) · \(model.weatherText) · Solar \(Int(model.daylightFactor * model.weather.solarFactor * 100))% · Coins \(model.coins)")
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
                     .foregroundColor(.white.opacity(0.9))
                 Text("🍗 Hunger \(Int(model.hunger))/100 · 🏆 \(model.unlockedAchievements.count)/\(model.allAchievements.count) achievements")
@@ -270,6 +270,12 @@ struct ContentView: View {
                     }
                     if let near = model.nearestBuilding(maxDistance: 6), near.kind.isExtractor {
                         contextButton("Upgrade \(near.kind.title) Lv\(near.level)") { model.upgradeNearestExtractor() }
+                    }
+                    if model.nearPond() {
+                        contextButton("Fish at pond") { model.goFishing() }
+                    }
+                    if let near = model.nearestBuilding(maxDistance: 6), near.kind == .beehive {
+                        contextButton("Collect honey (\(near.buffer))") { model.harvestHoney() }
                     }
                     if let near = model.nearestBuilding(maxDistance: 5), near.kind == .bed {
                         contextButton("Sleep until morning") { model.sleepInBed() }

@@ -103,6 +103,8 @@ enum ResourceKind: String, CaseIterable, Codable {
     case apple
     case meal
     case plank
+    case fish
+    case honey
 
     var title: String {
         switch self {
@@ -118,6 +120,8 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .apple: return "Apple"
         case .meal: return "Cooked Meal"
         case .plank: return "Plank"
+        case .fish: return "Fish"
+        case .honey: return "Honey"
         }
     }
 
@@ -135,6 +139,8 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .apple: return "🍎"
         case .meal: return "🍲"
         case .plank: return "🪵"
+        case .fish: return "🐟"
+        case .honey: return "🍯"
         }
     }
 
@@ -152,6 +158,8 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .apple: return UIColor(rgb: 0xE23B3B)
         case .meal: return UIColor(rgb: 0xE07B39)
         case .plank: return UIColor(rgb: 0xC9A06B)
+        case .fish: return UIColor(rgb: 0x7FB6D9)
+        case .honey: return UIColor(rgb: 0xF2B134)
         }
     }
 }

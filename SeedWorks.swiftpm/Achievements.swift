@@ -97,8 +97,9 @@ extension GameModel {
             showMessage("🍳 The stove needs wire power!")
             return
         }
-        if amount(.apple) < 2 {
-            showMessage("🍎 Need 2 apples. Punch trees to find apples!")
+        let useFish: Bool = amount(.apple) < 2 && amount(.fish) >= 2
+        if amount(.apple) < 2 && !useFish {
+            showMessage("Need 2 apples or 2 fish. Punch trees or fish at a pond!")
             return
         }
         if near.kind == .campfire {
@@ -107,7 +108,7 @@ extension GameModel {
                 return
             }
             inventory[.wood] = amount(.wood) - 1
-            inventory[.apple] = amount(.apple) - 2
+            if useFish { inventory[.fish] = amount(.fish) - 2 } else { inventory[.apple] = amount(.apple) - 2 }
             _ = addResource(.meal, 1, ignoreCapacity: true)
             totalCooked += 1
             showMessage("🍲 Cooked a meal on the campfire! Tap Eat when hungry.")
@@ -117,7 +118,7 @@ extension GameModel {
                 return
             }
             inventory[.coal] = amount(.coal) - 1
-            inventory[.apple] = amount(.apple) - 2
+            if useFish { inventory[.fish] = amount(.fish) - 2 } else { inventory[.apple] = amount(.apple) - 2 }
             _ = addResource(.meal, 2, ignoreCapacity: true)
             totalCooked += 2
             showMessage("🍲🍲 Stove cooked 2 meals!")
@@ -132,6 +133,11 @@ extension GameModel {
             hunger = min(100, hunger + 70)
             playerHealth = min(100, playerHealth + 30)
             showMessage("🍲 Yum! Hunger and health restored.")
+        } else if amount(.honey) > 0 {
+            inventory[.honey] = amount(.honey) - 1
+            hunger = min(100, hunger + 35)
+            playerHealth = min(100, playerHealth + 15)
+            showMessage("Sweet honey! Hunger and health restored.")
         } else if amount(.apple) > 0 {
             inventory[.apple] = amount(.apple) - 1
             hunger = min(100, hunger + 25)

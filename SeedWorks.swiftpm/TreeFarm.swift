@@ -98,6 +98,8 @@ extension GameModel {
                     break
                 }
             }
+            if weather == .rain || weather == .storm { rate *= 1.8 }
+            if isWinter { rate *= 0.45 }
             tree.growth += rate
             if tree.growth >= 1 {
                 grown.append(tree)

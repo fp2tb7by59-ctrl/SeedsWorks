@@ -80,6 +80,21 @@ extension GameModel {
                 _ = addSphere(radius: 0.11, color: UIColor(rgb: 0x9FD8F2),
                               x: sinf(angle) * 1.15, y: 1.45, z: cosf(angle) * 1.15, parent: root, emissive: true)
             }
+        case .beehive:
+            _ = addBox(width: 0.25, height: 1.1, depth: 0.25, color: UIColor(rgb: 0x65401F), x: -0.55, y: 0.55, z: -0.55, parent: root)
+            _ = addBox(width: 0.25, height: 1.1, depth: 0.25, color: UIColor(rgb: 0x65401F), x: 0.55, y: 0.55, z: 0.55, parent: root)
+            _ = addBox(width: 1.7, height: 0.55, depth: 1.7, color: UIColor(rgb: 0xF2B134), x: 0, y: 1.35, z: 0, parent: root)
+            _ = addBox(width: 1.5, height: 0.5, depth: 1.5, color: UIColor(rgb: 0xE09A1F), x: 0, y: 1.85, z: 0, parent: root)
+            _ = addBox(width: 1.3, height: 0.45, depth: 1.3, color: UIColor(rgb: 0xF2B134), x: 0, y: 2.3, z: 0, parent: root)
+            _ = addCone(topRadius: 0.15, bottomRadius: 1.15, height: 0.7, color: UIColor(rgb: 0x8A5A33), x: 0, y: 2.85, z: 0, parent: root)
+            _ = addBox(width: 0.55, height: 0.3, depth: 0.12, color: UIColor(rgb: 0x333C45), x: 0, y: 1.35, z: 0.87, parent: root)
+            for beeIndex in 0..<3 {
+                let angle: Float = Float(beeIndex) * 2.1
+                let bee: SCNNode = addSphere(radius: 0.13, color: UIColor(rgb: 0xFFE08A),
+                                             x: sinf(angle) * 1.25, y: 2.0 + Float(beeIndex) * 0.22,
+                                             z: cosf(angle) * 1.25, parent: root, emissive: true)
+                bee.name = "moving"
+            }
         default:
             break
         }

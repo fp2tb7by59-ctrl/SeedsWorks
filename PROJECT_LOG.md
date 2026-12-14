@@ -265,3 +265,6 @@ do not overwrite that project.
 - Controls redesign: custom Material-inspired HudStyle, SF Symbol
   icons instead of emojis on controls, circular joystick, pill
   context chips, FAB attack button. Frames/positions unchanged.
+
+## v13 (2026-12-14)
+- Weather/seasons, fishing, beekeeping, villager market.

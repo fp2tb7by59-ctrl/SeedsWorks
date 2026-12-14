@@ -152,6 +152,27 @@ m.sleepInBed()
 check("sleep skips to morning + heals", m.dayTime < 0.35 && m.playerHealth == 100,
       "dayTime=\(m.dayTime) hp=\(m.playerHealth) day=\(m.dayCount)")
 
+// v13 weather/fishing/bees/market
+m.dayTime = 0.5; m.weather = .clear
+let clearPower = m.powerGenerated
+m.weather = .storm
+check("storm cuts solar", m.powerGenerated < clearPower, "clear=\(clearPower) storm=\(m.powerGenerated)")
+m.weather = .clear
+m.pondCenters = [m.playerPosition]
+let fishBefore = m.amount(.fish) + m.amount(.crystal)
+for _ in 0..<10 { m.goFishing() }
+check("fishing catches something", m.amount(.fish) + m.amount(.crystal) > fishBefore)
+let hive = place(m, .beehive, m.playerPosition.x + 2, m.playerPosition.z, 0)!
+ticks(m, 16)
+check("beehive makes honey", hive.buffer > 0, "honey=\(hive.buffer)")
+m.lastHoneyHarvest = -999
+m.harvestHoney()
+check("collect honey", m.amount(.honey) > 0)
+let coinsBefore = m.coins
+m.inventory[.honey] = 10
+m.sellToMarket(.honey)
+check("market sells for coins", m.coins > coinsBefore, "coins=\(m.coins)")
+
 // Long soak: 5 minutes game time, random movement
 for i in 0..<9000 {
     m.joystickX = sinf(Float(i) * 0.01)
