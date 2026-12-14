@@ -1,4 +1,4 @@
-# SeedWorks — iPad Swift Playground game (v14)
+# SeedWorks — iPad Swift Playground game (v15)
 
 A 3D resource / machines / robots game. Explore an endless seeded world,
 harvest trees, stone, iron, copper and crystal, build extractors,
@@ -6,7 +6,7 @@ refineries and storage, and let helper robots gather for you.
 
 ## Open it on your iPad
 
-1. Save `SeedWorks-iPad-v14.zip` to Files and unzip it.
+1. Save `SeedWorks-iPad-v15.zip` to Files and unzip it.
 2. Open the `SeedWorks.swiftpm` folder in Swift Playground.
 3. Tap Run. Landscape works best.
 
@@ -45,6 +45,19 @@ Playground, then add/replace these files with the ones in that folder:
 - Follow the 🎯 objective at the top left for rewards.
 - Your world **saves automatically** every 20 seconds and when you
   pause. Use **Continue Saved World** on the menu to come back.
+
+## v15 notes
+
+- Gear Crafter: green INPUT takes 2 materials (1 Iron Plate +
+  2 Copper Wire), orange OUTPUT makes Gears. Belt or hand feed.
+- Updated costs: robots and charging station need gears, beds
+  need wool, iron/crystal armor need gears.
+- Gold ore in rocky/desert biomes and caves; refinery makes
+  Gold Bars (2 gold ore + coal).
+- Sheep wander the world: shear for wool (regrows), beds and
+  Wool Armor need it.
+- Armor types: Wool (22%), Iron (42%), Gold (58%), Crystal (72%)
+  damage reduction, crafted in order.
 
 ## v14 notes (ideas 2,3,5,7 of 8 - all 8 done)
 

@@ -201,6 +201,24 @@ ticks(m, 30)
 check("train hauls cargo", m.amount(.wood) > woodTrain || m.trainCarts[0].cargoAmount > 0,
       "wood \(woodTrain)->\(m.amount(.wood)) cargo=\(m.trainCarts[0].cargoAmount)")
 
+// v15 gear crafter, sheep, armor, gold
+let gearMachine = place(m, .gearCrafter, 4, 12, 0)!
+gearMachine.inputIron = 2; gearMachine.inputCopper = 4
+ticks(m, 9)
+check("gear crafter makes gears", gearMachine.bufferKind == .gear && gearMachine.buffer >= 1,
+      "gears=\(gearMachine.buffer)")
+m.spawnSheepNearPlayerIfNeeded()
+for _ in 0..<20 { if m.sheep.isEmpty { m.spawnSheepNearPlayerIfNeeded() } }
+if let animal = m.sheep.first {
+    m.playerPosition = animal.position
+    m.shearSheep()
+}
+check("shear sheep for wool", m.amount(.wool) > 0, "wool=\(m.amount(.wool)) sheep=\(m.sheep.count)")
+m.armorLevel = 4
+check("crystal armor reduces damage", m.armorDamageFactor < 0.3)
+check("bed needs wool", BuildingKind.bed.cost.contains { $0.0 == .wool })
+check("robot needs gears", BuildingKind.robot.cost.contains { $0.0 == .gear })
+
 // Long soak: 5 minutes game time, random movement
 for i in 0..<9000 {
     m.joystickX = sinf(Float(i) * 0.01)

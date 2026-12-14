@@ -274,6 +274,9 @@ struct ContentView: View {
                     if let near = model.nearestBuilding(maxDistance: 6), near.kind == .cavePortal {
                         contextButton(model.inCave ? "Exit cave" : "Enter cave") { model.enterCave() }
                     }
+                    if model.nearestSheep(maxDistance: 4.5) != nil {
+                        contextButton("Shear sheep for wool") { model.shearSheep() }
+                    }
                     if model.nearPond() {
                         contextButton("Fish at pond") { model.goFishing() }
                     }

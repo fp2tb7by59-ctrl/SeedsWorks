@@ -136,6 +136,19 @@ extension GameModel {
                     wheel.eulerAngles.z = Float.pi / 2
                 }
             }
+        case .gearCrafter:
+            _ = addBox(width: 2.4, height: 1.7, depth: 2.0, color: UIColor(rgb: 0x4A5560), x: 0, y: 1.05, z: 0, parent: root)
+            let bigGear: SCNNode = addCylinder(radius: 0.85, height: 0.28, color: UIColor(rgb: 0xC9A227), x: -0.55, y: 2.25, z: 0, parent: root, emissive: true)
+            bigGear.name = "moving"
+            let smallGear: SCNNode = addCylinder(radius: 0.55, height: 0.28, color: UIColor(rgb: 0x9AA7B4), x: 0.75, y: 2.05, z: 0.2, parent: root, emissive: true)
+            smallGear.name = "moving"
+            for toothIndex in 0..<8 {
+                let angle: Float = Float(toothIndex) / 8 * Float.pi * 2
+                _ = addBox(width: 0.24, height: 0.3, depth: 0.24, color: UIColor(rgb: 0xC9A227),
+                           x: -0.55 + sinf(angle) * 0.92, y: 2.25, z: cosf(angle) * 0.92, parent: root)
+            }
+            _ = addBox(width: 1.4, height: 0.8, depth: 0.65, color: UIColor(rgb: 0x2E9E6B), x: 0, y: 0.7, z: 1.5, parent: root, emissive: true)
+            _ = addBox(width: 1.4, height: 0.8, depth: 0.65, color: UIColor(rgb: 0xE07B39), x: 0, y: 0.7, z: -1.5, parent: root, emissive: true)
         default:
             break
         }

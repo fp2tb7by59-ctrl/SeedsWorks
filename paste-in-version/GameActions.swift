@@ -45,6 +45,17 @@ extension GameModel {
         // Feed a refinery/generator by hand.
         for building in buildings {
             if distanceXZ(playerPosition, building.position) >= 4.6 { continue }
+            if building.kind == .gearCrafter && (amount(.ironPlate) > 0 || amount(.copperWire) > 0) {
+                let plates: Int = min(amount(.ironPlate), 6)
+                let wire: Int = min(amount(.copperWire), 12)
+                inventory[.ironPlate] = amount(.ironPlate) - plates
+                inventory[.copperWire] = amount(.copperWire) - wire
+                building.inputIron += plates
+                building.inputCopper += wire
+                showMessage("Gear Crafter input: plates \(building.inputIron), wire \(building.inputCopper). 1 plate + 2 wire = 1 gear.")
+                saveGame()
+                return
+            }
             if building.kind == .sawmill && amount(.wood) > 0 {
                 let fed: Int = min(amount(.wood), 10)
                 inventory[.wood] = amount(.wood) - fed

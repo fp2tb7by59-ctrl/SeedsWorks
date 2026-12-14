@@ -271,3 +271,6 @@ do not overwrite that project.
 
 ## v14 (sent 2026-12-14, awaiting confirmation)
 - Tech tree, blueprint stamp, caves, trains. All 8 ideas done.
+
+## v15 (sent 2026-12-14, awaiting confirmation)
+- Gear Crafter, gear/wool/gold costs, gold ore+bars, sheep/wool, 4 armor types.

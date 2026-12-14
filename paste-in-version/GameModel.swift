@@ -136,6 +136,28 @@ final class GameModel: ObservableObject {
     var caveBuilt: Bool = false
     var caveReturnPosition: SCNVector3 = SCNVector3(x: 0, y: 0, z: 7)
     var trainCarts: [TrainCart] = []
+    var sheep: [Sheep] = []
+    var sheepTimer: Float = 0
+    var totalWoolSheared: Int = 0
+    @Published var armorLevel: Int = 0
+    var armorDamageFactor: Float {
+        switch armorLevel {
+        case 1: return 0.78
+        case 2: return 0.58
+        case 3: return 0.42
+        case 4: return 0.28
+        default: return hasArmor ? 0.55 : 1
+        }
+    }
+    var armorName: String {
+        switch armorLevel {
+        case 1: return "Wool Armor"
+        case 2: return "Iron Armor"
+        case 3: return "Gold Armor"
+        case 4: return "Crystal Armor"
+        default: return hasArmor ? "Scrap Armor" : "No armor"
+        }
+    }
 
     // Timers
     var elapsed: Float = 0

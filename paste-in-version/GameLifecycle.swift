@@ -100,6 +100,7 @@ extension GameModel {
             coins = saved.coins ?? 0
             weather = WeatherKind(rawValue: saved.weather ?? "clear") ?? .clear
             unlockedTech = Set(saved.tech ?? [])
+            armorLevel = saved.armorLevel ?? (hasArmor ? 2 : 0)
             for item in saved.plantedTrees ?? [] {
                 spawnPlantedTree(id: item.id, position: SCNVector3(x: item.x, y: 0, z: item.z), growth: item.growth)
             }
@@ -298,7 +299,8 @@ extension GameModel {
             dayCount: dayCount,
             coins: coins,
             weather: weather.rawValue,
-            tech: Array(unlockedTech)
+            tech: Array(unlockedTech),
+            armorLevel: armorLevel
         )
         do {
             let data: Data = try JSONEncoder().encode(saved)

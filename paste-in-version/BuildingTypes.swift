@@ -40,6 +40,7 @@ enum BuildingKind: String, CaseIterable, Codable {
     case rail
     case trainStation
     case trainCart
+    case gearCrafter
 
     var title: String {
         switch self {
@@ -78,6 +79,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .rail: return "Rail"
         case .trainStation: return "Train Station"
         case .trainCart: return "Train Cart"
+        case .gearCrafter: return "Gear Crafter"
         }
     }
 
@@ -118,6 +120,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .rail: return "🛤️"
         case .trainStation: return "🚉"
         case .trainCart: return "🚃"
+        case .gearCrafter: return "⚙️"
         }
     }
 
@@ -158,6 +161,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .rail: return "Lay rails between two Train Stations."
         case .trainStation: return "Belt items into its buffer, train hauls them."
         case .trainCart: return "Hauls cargo between stations."
+        case .gearCrafter: return "Iron Plate + Copper Wire in, Gears out. Robots need gears!"
         }
     }
 
@@ -170,8 +174,8 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .storage: return [(.wood, 25), (.stone, 10)]
         case .solarPanel: return [(.stone, 10), (.copperOre, 5), (.wood, 10)]
         case .conveyor: return [(.wood, 6), (.stone, 4)]
-        case .robot: return [(.wood, 30), (.stone, 20), (.ironPlate, 6), (.copperWire, 10), (.crystal, 1)]
-        case .fighterRobot: return [(.wood, 20), (.stone, 25), (.ironPlate, 10), (.copperWire, 12), (.crystal, 2)]
+        case .robot: return [(.wood, 30), (.stone, 20), (.gear, 4), (.copperWire, 10), (.crystal, 1)]
+        case .fighterRobot: return [(.wood, 20), (.stone, 25), (.gear, 6), (.ironPlate, 6), (.crystal, 2)]
         case .craftingTable: return [(.wood, 8)]
         case .floor: return [(.wood, 4)]
         case .wall: return [(.wood, 6)]
@@ -180,9 +184,9 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .roof: return [(.wood, 6), (.stone, 2)]
         case .fence: return [(.wood, 3)]
         case .generator: return [(.stone, 25), (.ironOre, 15), (.copperOre, 10)]
-        case .chargingStation: return [(.stone, 15), (.ironPlate, 4), (.copperWire, 8)]
+        case .chargingStation: return [(.stone, 15), (.gear, 2), (.copperWire, 8)]
         case .repeater: return [(.wood, 8), (.copperWire, 4), (.stone, 5)]
-        case .bed: return [(.plank, 6), (.stone, 2)]
+        case .bed: return [(.plank, 6), (.wool, 4)]
         case .lampPost: return [(.wood, 4), (.stone, 4), (.copperWire, 2)]
         case .stairs: return [(.plank, 4), (.stone, 2)]
         case .stoneWall: return [(.stone, 8)]
@@ -198,6 +202,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .rail: return [(.ironOre, 2), (.wood, 2)]
         case .trainStation: return [(.wood, 25), (.stone, 15), (.ironPlate, 6)]
         case .trainCart: return [(.wood, 1)]
+        case .gearCrafter: return [(.stone, 12), (.ironPlate, 3), (.copperWire, 6)]
         }
     }
 
@@ -232,6 +237,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .rail: return 0
         case .trainStation: return 4
         case .trainCart: return 0
+        case .gearCrafter: return 7
         case .floor, .wall, .windowWall, .door, .roof, .fence, .bed, .stairs, .stoneWall, .stoneFloor: return 0
         }
     }
@@ -246,7 +252,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         switch self {
         case .lumberExtractor: return [.tree]
         case .stoneMiner: return [.stone]
-        case .mineralDrill: return [.iron, .copper, .crystal, .richCrystal, .coal]
+        case .mineralDrill: return [.iron, .copper, .crystal, .richCrystal, .coal, .gold]
         case .refinery: return []
         case .storage: return []
         case .solarPanel: return []
@@ -257,7 +263,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .floor, .wall, .windowWall, .door, .roof, .fence: return []
         case .generator, .chargingStation, .repeater, .bed, .lampPost, .stairs, .stoneWall, .stoneFloor: return []
         case .campfire, .stove, .sawmill, .crusher, .sprinkler, .beehive: return []
-        case .researchTable, .cavePortal, .rail, .trainStation, .trainCart: return []
+        case .researchTable, .cavePortal, .rail, .trainStation, .trainCart, .gearCrafter: return []
         }
     }
 
@@ -300,6 +306,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .rail: return "🛤️ Lay a line of rails between 2 stations (about 1 rail per 5m)."
         case .trainStation: return "🚉 Belt items to the station, they wait in its buffer. Cart hauls up to 30 to the other station."
         case .trainCart: return "🚃 Automatic cargo cart."
+        case .gearCrafter: return "⚙️ Two materials in green INPUT: 1 Iron Plate + 2 Copper Wire -> 1 Gear out orange OUTPUT."
         }
     }
 

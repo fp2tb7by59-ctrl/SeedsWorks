@@ -49,6 +49,7 @@ final class Building {
     var inputCoal: Int = 0
     var inputWood: Int = 0
     var inputStone: Int = 0
+    var inputGold: Int = 0
     var filterKind: ResourceKind?
     var powered: Bool = false
 

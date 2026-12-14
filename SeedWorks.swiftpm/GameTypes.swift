@@ -105,6 +105,10 @@ enum ResourceKind: String, CaseIterable, Codable {
     case plank
     case fish
     case honey
+    case gear
+    case wool
+    case goldOre
+    case goldBar
 
     var title: String {
         switch self {
@@ -122,6 +126,10 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .plank: return "Plank"
         case .fish: return "Fish"
         case .honey: return "Honey"
+        case .gear: return "Gear"
+        case .wool: return "Wool"
+        case .goldOre: return "Gold Ore"
+        case .goldBar: return "Gold Bar"
         }
     }
 
@@ -141,6 +149,10 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .plank: return "🪵"
         case .fish: return "🐟"
         case .honey: return "🍯"
+        case .gear: return "⚙️"
+        case .wool: return "🧶"
+        case .goldOre: return "🟡"
+        case .goldBar: return "🏆"
         }
     }
 
@@ -160,6 +172,10 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .plank: return UIColor(rgb: 0xC9A06B)
         case .fish: return UIColor(rgb: 0x7FB6D9)
         case .honey: return UIColor(rgb: 0xF2B134)
+        case .gear: return UIColor(rgb: 0x9AA7B4)
+        case .wool: return UIColor(rgb: 0xF5F2EA)
+        case .goldOre: return UIColor(rgb: 0xE8C547)
+        case .goldBar: return UIColor(rgb: 0xFFD700)
         }
     }
 }
@@ -172,6 +188,7 @@ enum NodeKind: String, CaseIterable {
     case crystal
     case richCrystal
     case coal
+    case gold
 
     var title: String {
         switch self {
@@ -182,6 +199,7 @@ enum NodeKind: String, CaseIterable {
         case .crystal: return "Crystal"
         case .richCrystal: return "Rich Crystal Rock"
         case .coal: return "Coal Ore"
+        case .gold: return "Gold Deposit"
         }
     }
 
@@ -194,6 +212,7 @@ enum NodeKind: String, CaseIterable {
         case .crystal: return .crystal
         case .richCrystal: return .crystal
         case .coal: return .coal
+        case .gold: return .goldOre
         }
     }
 
@@ -206,6 +225,7 @@ enum NodeKind: String, CaseIterable {
         case .crystal: return 8
         case .richCrystal: return 30
         case .coal: return 16
+        case .gold: return 12
         }
     }
 
@@ -218,6 +238,7 @@ enum NodeKind: String, CaseIterable {
         case .crystal: return 0.9
         case .richCrystal: return 1.35
         case .coal: return 1.1
+        case .gold: return 1.1
         }
     }
 }

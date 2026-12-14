@@ -107,7 +107,7 @@ extension GameModel {
 
     func damagePlayer(damage: Float) {
         if phase != .playing { return }
-        playerHealth -= hasArmor ? damage * 0.55 : damage
+        playerHealth -= damage * armorDamageFactor
         hurtTimer = 0
         if playerHealth <= 0 {
             playerHealth = 100

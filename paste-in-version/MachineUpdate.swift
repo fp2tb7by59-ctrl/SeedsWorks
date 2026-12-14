@@ -183,6 +183,15 @@ extension GameModel {
                             building.inputIron += 2
                             building.inputCoal += 1
                         }
+                    } else if building.inputCoal >= 1 && building.inputGold >= 2 {
+                        building.inputGold -= 2
+                        building.inputCoal -= 1
+                        if produceResource(.goldBar, from: building, ignoreCapacity: true) {
+                            refined = true
+                        } else {
+                            building.inputGold += 2
+                            building.inputCoal += 1
+                        }
                     } else if building.inputCoal >= 1 && building.inputCopper >= 1 {
                         building.inputCopper -= 1
                         building.inputCoal -= 1
@@ -211,6 +220,22 @@ extension GameModel {
                         checkObjectives()
                     } else {
                         building.timer = 2.0
+                    }
+                }
+            case .gearCrafter:
+                // Two materials: 1 iron plate + 2 copper wire -> 1 gear.
+                // inputIron counts plates, inputCopper counts wire here.
+                if building.timer >= 3.5 {
+                    if building.inputIron >= 1 && building.inputCopper >= 2 {
+                        building.inputIron -= 1
+                        building.inputCopper -= 2
+                        if !produceResource(.gear, from: building, ignoreCapacity: true) {
+                            building.inputIron += 1
+                            building.inputCopper += 2
+                        }
+                        building.timer = 0
+                    } else {
+                        building.timer = 1.8
                     }
                 }
             case .storage:

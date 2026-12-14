@@ -85,7 +85,7 @@ extension GameModel {
                 }
                 if (other.kind == .refinery || other.kind == .generator
                     || other.kind == .sawmill || other.kind == .crusher
-                    || other.kind == .trainStation)
+                    || other.kind == .trainStation || other.kind == .gearCrafter)
                     && distanceXZ(end, inputPort(other)) < 2.0 {
                     waypoints.append(inputPort(other))
                     return BeltPath(waypoints: waypoints, destination: other, destinationIsCore: false)
@@ -140,6 +140,7 @@ extension GameModel {
             if item.kind == .ironOre { destination.inputIron += 1; return true }
             if item.kind == .copperOre { destination.inputCopper += 1; return true }
             if item.kind == .coal { destination.inputCoal += 1; return true }
+            if item.kind == .goldOre { destination.inputGold += 1; return true }
             return addResource(item.kind, 1)
         case .generator:
             if item.kind == .coal { destination.fuel += 1; return true }
@@ -149,6 +150,10 @@ extension GameModel {
             return addResource(item.kind, 1)
         case .crusher:
             if item.kind == .stone { destination.inputStone += 1; return true }
+            return addResource(item.kind, 1)
+        case .gearCrafter:
+            if item.kind == .ironPlate { destination.inputIron += 1; return true }
+            if item.kind == .copperWire { destination.inputCopper += 1; return true }
             return addResource(item.kind, 1)
         case .trainStation:
             if destination.bufferKind == nil || destination.bufferKind == item.kind {

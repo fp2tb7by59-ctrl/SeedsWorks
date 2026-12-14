@@ -51,6 +51,7 @@ extension GameModel {
         updateHunger(dt: dt)
         updateWeather(dt: dt)
         updateTrains(dt: dt)
+        updateSheep(dt: dt)
         if attackCooldown > 0 {
             attackCooldown -= dt
         }

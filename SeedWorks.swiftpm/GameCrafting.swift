@@ -47,7 +47,10 @@ extension GameModel {
         all.append(Recipe(id: "sword3", title: "Iron Sword", icon: "⚔️", detail: "Big attack damage. Lair guards beware.", category: .tools, cost: [(.ironPlate, 4), (.copperWire, 2)], buildingKind: nil, needsTable: true))
 
         // Upgrades.
-        all.append(Recipe(id: "armor", title: "Scrap Armor", icon: "🦺", detail: "Take 45% less damage from enemies.", category: .upgrades, cost: [(.ironPlate, 5), (.copperWire, 4)], buildingKind: nil, needsTable: true))
+        all.append(Recipe(id: "armor1", title: "Wool Armor", icon: "🧶", detail: "Take 22% less damage. Shear sheep for wool.", category: .upgrades, cost: [(.wool, 8), (.wood, 4)], buildingKind: nil, needsTable: true))
+        all.append(Recipe(id: "armor2", title: "Iron Armor", icon: "🦺", detail: "Take 42% less damage from enemies.", category: .upgrades, cost: [(.ironPlate, 6), (.gear, 2)], buildingKind: nil, needsTable: true))
+        all.append(Recipe(id: "armor3", title: "Gold Armor", icon: "🏆", detail: "Take 58% less damage. Shiny and strong.", category: .upgrades, cost: [(.goldBar, 5), (.gear, 2)], buildingKind: nil, needsTable: true))
+        all.append(Recipe(id: "armor4", title: "Crystal Armor", icon: "💎", detail: "Take 72% less damage. Best armor in SeedWorks.", category: .upgrades, cost: [(.crystal, 6), (.goldBar, 3), (.gear, 3)], buildingKind: nil, needsTable: true))
         all.append(Recipe(id: "boots", title: "Swift Boots", icon: "🥾", detail: "Move and sprint faster.", category: .upgrades, cost: [(.copperWire, 5), (.crystal, 2)], buildingKind: nil, needsTable: true))
         all.append(Recipe(id: "backpack", title: "Big Backpack", icon: "🎒", detail: "Base storage 180 → 300.", category: .upgrades, cost: [(.wood, 15), (.copperWire, 3)], buildingKind: nil, needsTable: true))
         all.append(Recipe(id: "heal", title: "Repair Kit", icon: "🩹", detail: "Heal yourself to full health.", category: .upgrades, cost: [(.wood, 4), (.copperOre, 2)], buildingKind: nil, needsTable: true))
@@ -72,7 +75,10 @@ extension GameModel {
         case "sword1": return swordLevel >= 1
         case "sword2": return swordLevel >= 2
         case "sword3": return swordLevel >= 3
-        case "armor": return hasArmor
+        case "armor1": return armorLevel >= 1
+        case "armor2": return armorLevel >= 2
+        case "armor3": return armorLevel >= 3
+        case "armor4": return armorLevel >= 4
         case "boots": return hasBoots
         case "backpack": return hasBackpack
         default: return false
@@ -88,6 +94,9 @@ extension GameModel {
         case "pick3": if pickLevel < 2 { return "Craft Stone Pickaxe first" }
         case "sword2": if swordLevel < 1 { return "Craft Wooden Sword first" }
         case "sword3": if swordLevel < 2 { return "Craft Stone Sword first" }
+        case "armor2": if armorLevel < 1 { return "Craft Wool Armor first" }
+        case "armor3": if armorLevel < 2 { return "Craft Iron Armor first" }
+        case "armor4": if armorLevel < 3 { return "Craft Gold Armor first" }
         case "build-robot", "build-fighterRobot":
             if countBuildings(.chargingStation) == 0 {
                 return "Build a Charging Station 🔋 first"
@@ -140,7 +149,10 @@ extension GameModel {
         case "sword1": swordLevel = 1
         case "sword2": swordLevel = 2
         case "sword3": swordLevel = 3
-        case "armor": hasArmor = true
+        case "armor1": armorLevel = max(armorLevel, 1)
+        case "armor2": armorLevel = max(armorLevel, 2)
+        case "armor3": armorLevel = max(armorLevel, 3)
+        case "armor4": armorLevel = max(armorLevel, 4)
         case "boots": hasBoots = true
         case "backpack": hasBackpack = true
         case "heal": playerHealth = 100

@@ -173,6 +173,9 @@ extension GameModel {
         case .ironPlate: base = 18
         case .copperWire: base = 8
         case .crystal: base = 60
+        case .gear: base = 22
+        case .wool: base = 7
+        case .goldBar: base = 34
         default: base = 3
         }
         let swing: Float = 0.7 + rng.nextFloat() * 0.8
