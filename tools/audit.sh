@@ -11,10 +11,10 @@ STUBS="$(mktemp -d)"
 for m in UIKit SceneKit Combine SwiftUI; do
   "$SWIFT" -emit-module -module-name "$m" -I "$STUBS" "tools/stubs/$m.swift" -o "$STUBS/$m.swiftmodule"
 done
-echo "AUDIT 0: overflow guard (Mark rule: no file over 520 lines)"
+echo "AUDIT 0: overflow guard (Mark rule: no file over 400 lines)"
 for f in SeedWorks.swiftpm/*.swift; do
   lines=$(wc -l < "$f")
-  if [ "$lines" -gt 520 ]; then echo "OVERFLOW: $f has $lines lines"; exit 1; fi
+  if [ "$lines" -gt 400 ]; then echo "OVERFLOW: $f has $lines lines"; exit 1; fi
 done
 echo "AUDIT 1/3: parse"
 for f in SeedWorks.swiftpm/*.swift; do
@@ -28,7 +28,7 @@ echo "AUDIT 2/3: typecheck game logic"
   SeedWorks.swiftpm/EntityTypes.swift SeedWorks.swiftpm/GameSaveTypes.swift \
   SeedWorks.swiftpm/GameModel.swift SeedWorks.swiftpm/GameLifecycle.swift \
   SeedWorks.swiftpm/GameWorld.swift SeedWorks.swiftpm/ChunkGen.swift \
-  SeedWorks.swiftpm/ResourceVisuals.swift SeedWorks.swiftpm/EntityVisuals.swift \
+  SeedWorks.swiftpm/ResourceVisuals.swift SeedWorks.swiftpm/EntityVisuals.swift SeedWorks.swiftpm/CharacterVisuals.swift \
   SeedWorks.swiftpm/GameActions.swift SeedWorks.swiftpm/Placement.swift \
   SeedWorks.swiftpm/MachineUpdate.swift SeedWorks.swiftpm/GameCombat.swift \
   SeedWorks.swiftpm/Combat.swift SeedWorks.swiftpm/GameRobots.swift \

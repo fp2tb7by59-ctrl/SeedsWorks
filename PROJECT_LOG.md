@@ -360,3 +360,11 @@ do not overwrite that project.
 - Creative: all eras unlocked + free. Wires sag, thinner, capped.
 - Inventory resource grid 9x2 fits panel, SF Symbol custom icons.
 - Graphics: stronger sun/weaker ambient, fog depth, checker ground.
+
+## v19.1 (sent 2026-12-14) - symbolName fix + compile speed
+- Root cause: symbolName/symbolColor were nested inside title var
+  (brace), so ResourceKind had no such members on iPad. Fixed;
+  playtest now probes resource icons so audit catches this class.
+- Swarm compile audit: EntityVisuals 519->323 (CharacterVisuals
+  split), GuideView body 145->21 (5 section structs). Overflow
+  guard tightened 520->400 lines; biggest file now 381.

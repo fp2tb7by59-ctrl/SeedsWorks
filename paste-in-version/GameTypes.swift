@@ -141,6 +141,7 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .goldOre: return "Gold Ore"
         case .goldBar: return "Gold Bar"
         }
+    }
 
     /// Custom-drawn look via SF Symbols (no emoji in UI, v19).
     var symbolName: String {
@@ -187,7 +188,6 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .goldOre: return UIColor(rgb: 0xFFD166)
         case .goldBar: return UIColor(rgb: 0xFFC93C)
         }
-    }
     }
 
     var icon: String {
