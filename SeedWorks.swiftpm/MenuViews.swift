@@ -6,12 +6,6 @@ import SwiftUI
 struct MenuOverlayView: View {
     @ObservedObject var model: GameModel
     @State private var showCreate: Bool = false
-    @State private var worldName: String = ""
-    @State private var difficulty: Int = 1
-    @State private var dayMinutes: Int = 8
-    @State private var weatherOn: Bool = true
-    @State private var creative: Bool = false
-    @State private var starterKit: Bool = false
     @State private var deleteCandidate: String?
 
     var body: some View {
@@ -36,7 +30,7 @@ struct MenuOverlayView: View {
                     .padding(.top, 18)
 
                     if showCreate {
-                        createPanel
+                        CreateWorldView(model: model, onDone: { showCreate = false })
                     } else {
                         worldList
                     }
@@ -168,105 +162,6 @@ struct MenuOverlayView: View {
         .clipShape(RoundedRectangle(cornerRadius: 18))
     }
 
-    var createPanel: some View {
-        VStack(spacing: 14) {
-            HStack {
-                Text("New world")
-                    .font(.system(size: 20, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
-                Spacer()
-                Button(action: { showCreate = false }) {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 24))
-                        .foregroundColor(.white.opacity(0.8))
-                }
-            }
-            TextField("World name", text: $worldName)
-                .font(.system(size: 17, weight: .bold, design: .rounded))
-                .padding(12)
-                .background(Color.white.opacity(0.92))
-                .clipShape(RoundedRectangle(cornerRadius: 14))
-            HStack(spacing: 10) {
-                Label("Seed", systemImage: "leaf.fill")
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
-                TextField("12345", text: $model.seedText)
-                    .keyboardType(.numberPad)
-                    .font(.system(size: 17, weight: .bold, design: .rounded))
-                    .multilineTextAlignment(.center)
-                    .padding(.vertical, 10)
-                    .background(Color.white.opacity(0.92))
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                Button(action: { model.randomSeed() }) {
-                    Label("Random", systemImage: "dice.fill")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 12).padding(.vertical, 11)
-                        .background(Color.purple.opacity(0.9))
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                }
-            }
-            settingRow(title: "Difficulty", icon: "shield.fill") {
-                Picker("Difficulty", selection: $difficulty) {
-                    Text("Peaceful").tag(0)
-                    Text("Normal").tag(1)
-                    Text("Hard").tag(2)
-                }
-                .pickerStyle(.segmented)
-            }
-            settingRow(title: "Day length: \(dayMinutes) min", icon: "sun.max.fill") {
-                Stepper("", value: $dayMinutes, in: 2...30, step: 2)
-                    .labelsHidden()
-            }
-            toggleRow(title: "Weather & seasons", icon: "cloud.rain.fill", value: $weatherOn)
-            toggleRow(title: "Starter kit (wood, stone, coal, apples)", icon: "backpack.fill", value: $starterKit)
-            toggleRow(title: "Creative (free building, all eras)", icon: "wand.and.stars", value: $creative)
-            Button(action: {
-                let parsed: Int = Int(model.seedText.filter { $0.isNumber }) ?? 12345
-                model.createWorld(name: worldName, seed: parsed,
-                                  difficulty: difficulty, dayMinutes: dayMinutes,
-                                  weatherOn: weatherOn, creative: creative,
-                                  starterKit: starterKit)
-                showCreate = false
-                worldName = ""
-            }) {
-                Label("Create & play", systemImage: "play.fill")
-                    .font(.system(size: 19, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 15)
-                    .background(HudStyle.accent)
-                    .clipShape(RoundedRectangle(cornerRadius: 18))
-            }
-        }
-        .padding(18)
-        .hudPanel()
-        .frame(maxWidth: 560)
-    }
-
-    func settingRow<Content: View>(title: String, icon: String,
-                                   @ViewBuilder content: () -> Content) -> some View {
-        HStack(spacing: 10) {
-            Label(title, systemImage: icon)
-                .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
-            Spacer()
-            content()
-        }
-    }
-
-    func toggleRow(title: String, icon: String, value: Binding<Bool>) -> some View {
-        HStack(spacing: 10) {
-            Label(title, systemImage: icon)
-                .font(.system(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(.white)
-            Spacer()
-            Toggle("", isOn: value)
-                .labelsHidden()
-                .tint(HudStyle.accent)
-        }
-    }
-
     var howToPlay: some View {
         VStack(alignment: .leading, spacing: 7) {
             Text("How to play")
@@ -285,49 +180,3 @@ struct MenuOverlayView: View {
     }
 }
 
-struct PauseOverlayView: View {
-    @ObservedObject var model: GameModel
-
-    var body: some View {
-        ZStack {
-            Color.black.opacity(0.62).ignoresSafeArea()
-            VStack(spacing: 14) {
-                Label("Paused", systemImage: "pause.circle.fill")
-                    .font(.system(size: 34, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
-                Text("Seed \(model.seed) · \(model.buildings.count) machines · \(model.robots.count) robots · \(model.villagers.count) villagers")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.9))
-                    .multilineTextAlignment(.center)
-                pauseButton("Keep playing", icon: "play.fill", color: .green) { model.resumeGame() }
-                pauseButton("Save now", icon: "square.and.arrow.down.fill", color: .blue) {
-                    model.saveGame()
-                    model.showMessage("Saved.")
-                    model.resumeGame()
-                }
-                pauseButton("Settings", icon: "gearshape.fill", color: .purple) { model.showSettings = true }
-                pauseButton("Save & main menu", icon: "house.fill", color: .gray) { model.saveAndGoToMenu() }
-                Text("Your world also saves by itself every 20 seconds.")
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.85))
-            }
-            .padding(24)
-            .hudPanel()
-            .frame(maxWidth: 420)
-            .padding(.horizontal, 20)
-        }
-    }
-
-    func pauseButton(_ title: String, icon: String, color: Color,
-                     action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: icon)
-                .font(.system(size: 17, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 13)
-                .background(color.opacity(0.92))
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-        }
-    }
-}

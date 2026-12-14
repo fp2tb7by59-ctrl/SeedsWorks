@@ -338,3 +338,7 @@ do not overwrite that project.
   all eras, no hunger).
 - Multiple worlds each own save slot; old single save migrates
   to "My World" automatically. Pause menu restyled, no emojis.
+
+## v18.1 (sent 2026-12-14) - type-check timeout fix
+- Split MenuViews (333->182) into CreateWorldView + PauseView;
+  extracted ContextButtonsView from ContentView (500->453).
