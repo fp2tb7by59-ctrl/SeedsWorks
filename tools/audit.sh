@@ -28,7 +28,7 @@ echo "AUDIT 2/3: typecheck game logic"
   SeedWorks.swiftpm/MachineUpdate.swift SeedWorks.swiftpm/GameCombat.swift \
   SeedWorks.swiftpm/Combat.swift SeedWorks.swiftpm/GameRobots.swift \
   SeedWorks.swiftpm/GameCrafting.swift SeedWorks.swiftpm/GameVillagers.swift \
-  SeedWorks.swiftpm/GameUpdate.swift SeedWorks.swiftpm/TreeFarm.swift SeedWorks.swiftpm/Connections.swift SeedWorks.swiftpm/PowerSystem.swift SeedWorks.swiftpm/NewMachineVisuals.swift SeedWorks.swiftpm/Achievements.swift SeedWorks.swiftpm/DayNight.swift SeedWorks.swiftpm/Weather.swift SeedWorks.swiftpm/TechBlueprintCaveTrain.swift SeedWorks.swiftpm/Animals.swift SeedWorks.swiftpm/Progression.swift SeedWorks.swiftpm/Contracts.swift "$STUBS/SettingsExt.swift"
+  SeedWorks.swiftpm/GameUpdate.swift SeedWorks.swiftpm/TreeFarm.swift SeedWorks.swiftpm/Connections.swift SeedWorks.swiftpm/PowerSystem.swift SeedWorks.swiftpm/NewMachineVisuals.swift SeedWorks.swiftpm/Achievements.swift SeedWorks.swiftpm/DayNight.swift SeedWorks.swiftpm/Weather.swift SeedWorks.swiftpm/TechBlueprintCaveTrain.swift SeedWorks.swiftpm/Animals.swift SeedWorks.swiftpm/Worlds.swift SeedWorks.swiftpm/Progression.swift SeedWorks.swiftpm/Contracts.swift "$STUBS/SettingsExt.swift"
 echo "AUDIT 3/3: duplicate declarations"
 python3 - <<'PY'
 import pathlib, re, collections, sys

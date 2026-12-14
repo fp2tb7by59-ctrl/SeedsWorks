@@ -328,3 +328,13 @@ do not overwrite that project.
   hand-feed gold; Deep Drill 3%; Fast Belts boosts belt-fed
   machines; Miner job buffed; market sells coal/wool/gear;
   small-shape shadows off; audit slice by marker.
+
+## v18 (sent 2026-12-14, awaiting confirmation) - main menu + worlds
+- New Material main menu: world list cards (name/seed/day/Core/
+  difficulty), Play, delete with confirm step, create panel.
+- World settings: name, seed random/typed, difficulty
+  Peaceful/Normal/Hard (damage x0/x1/x1.6), day length 2-30min,
+  weather/seasons on-off, starter kit, Creative (free building,
+  all eras, no hunger).
+- Multiple worlds each own save slot; old single save migrates
+  to "My World" automatically. Pause menu restyled, no emojis.

@@ -361,13 +361,13 @@ check("v16 save roundtrip", m6.coreLevel >= 3 && m6.contractsCompleted == 1
       "core=\(m6.coreLevel) contracts=\(m6.contractsCompleted) charge=\(loadedBattery?.charge ?? -1)")
 // Old-save compatibility: strip every v16 key, must still load and
 // grandfather the Core level from buildings owned.
-if let data = UserDefaults.standard.data(forKey: m5.saveKey),
+if let data = UserDefaults.standard.data(forKey: m5.activeSaveKey),
    var object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
     for key in ["coreLevel", "contracts", "contractsCompleted", "villagerJobs", "discoveredLandmarks"] {
         object.removeValue(forKey: key)
     }
     if let stripped = try? JSONSerialization.data(withJSONObject: object) {
-        UserDefaults.standard.set(stripped, forKey: m5.saveKey)
+        UserDefaults.standard.set(stripped, forKey: m5.activeSaveKey)
         let m7 = GameModel()
         m7.continueGame()
         check("v15 save loads + grandfathers", m7.phase == .playing && m7.coreLevel >= 3
@@ -383,6 +383,35 @@ ticks(m, 11)
 check("generator burns 1 coal per 12s", gen17.fuel == 3, "fuel=\(gen17.fuel)")
 ticks(m, 2)
 check("generator burned after 12s", gen17.fuel == 2, "fuel=\(gen17.fuel)")
+
+// v18 worlds: create, settings, delete, migration
+let worldsBefore = m.worlds.count
+m.createWorld(name: "Test World", seed: 777, difficulty: 0, dayMinutes: 4,
+              weatherOn: false, creative: false, starterKit: true)
+check("create world", m.worlds.count == worldsBefore + 1 && m.seed == 777)
+check("starter kit", m.amount(.wood) >= 40)
+check("weather off setting", m.worldWeatherOn == false)
+m.updateWeather(dt: 1)
+check("weather stays clear", m.weather == .clear)
+check("day length setting", m.dayLengthSeconds == 240)
+let hpBefore = m.playerHealth
+m.hurtTimer = 99
+m.damagePlayer(damage: 50)
+check("peaceful no damage", m.playerHealth == hpBefore)
+if let testWorld = m.worlds.first(where: { $0.name == "Test World" }) {
+    m.deleteWorld(testWorld)
+}
+check("delete world", m.worlds.count == worldsBefore)
+m.createWorld(name: "Creative Test", seed: 888, difficulty: 1, dayMinutes: 8,
+              weatherOn: true, creative: true, starterKit: false)
+check("creative core 5 + free", m.coreLevel == 5 && m.canAfford(cost: [(.crystal, 999)]))
+if let creativeWorld = m.worlds.first(where: { $0.name == "Creative Test" }) {
+    m.deleteWorld(creativeWorld)
+}
+m.worldCreative = false
+m.worldDifficulty = 1
+m.worldWeatherOn = true
+m.worldDayMinutes = 8
 
 // Long soak: 5 minutes game time, random movement
 for i in 0..<9000 {

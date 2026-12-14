@@ -122,7 +122,7 @@ extension GameModel {
             return
         }
         for item in cost {
-            inventory[item.0] = amount(item.0) - item.1
+            if !worldCreative { inventory[item.0] = amount(item.0) - item.1 }
         }
         coreLevel += 1
         applyCoreVisual()

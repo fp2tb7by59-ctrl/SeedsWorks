@@ -10,7 +10,7 @@ extension GameModel {
 
     /// 0 = midnight, 0.25 = sunrise, 0.5 = noon, 0.75 = sunset.
     /// One full day lasts 8 minutes.
-    var dayLengthSeconds: Float { return 480 }
+    var dayLengthSeconds: Float { return Float(max(2, worldDayMinutes)) * 60 }
 
     /// 0 at night, 1 at noon, smooth at sunrise/sunset.
     var daylightFactor: Float {

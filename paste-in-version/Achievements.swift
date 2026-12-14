@@ -159,7 +159,7 @@ extension GameModel {
     }
 
     func updateHunger(dt: Float) {
-        hunger = max(0, hunger - dt * 0.09)
+        hunger = worldCreative ? 100 : max(0, hunger - dt * 0.09)
         if hunger <= 0 {
             playerHealth = max(1, playerHealth - dt * 0.8)
         }

@@ -144,7 +144,7 @@ extension GameModel {
             return
         }
         for item in recipe.cost {
-            inventory[item.0] = amount(item.0) - item.1
+            if !worldCreative { inventory[item.0] = amount(item.0) - item.1 }
         }
         switch recipe.id {
         case "axe1": axeLevel = 1
@@ -254,7 +254,7 @@ extension GameModel {
             return
         }
         for item in cost {
-            inventory[item.0] = amount(item.0) - item.1
+            if !worldCreative { inventory[item.0] = amount(item.0) - item.1 }
         }
         machine.level += 1
         machine.node.scale = SCNVector3(x: 1 + Float(machine.level - 1) * 0.12,

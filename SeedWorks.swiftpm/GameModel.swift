@@ -176,13 +176,18 @@ final class GameModel: ObservableObject {
     var nearbyTimer: Float = 0
     var powerWarningTimer: Float = 0
 
-    let saveKey: String = "SeedWorksSaveV1"
+    @Published var worlds: [WorldMeta] = []
+    var currentWorldID: String?
+    var worldDifficulty: Int = 1
+    var worldDayMinutes: Int = 8
+    var worldWeatherOn: Bool = true
+    var worldCreative: Bool = false
 
     init() {
         for kind in ResourceKind.allCases {
             inventory[kind] = 0
         }
-        hasSave = UserDefaults.standard.data(forKey: saveKey) != nil
+        loadWorldsIndex()
         loadSettings()
         setupScene()
         loadInitialChunks()
@@ -275,6 +280,7 @@ final class GameModel: ObservableObject {
     }
 
     func canAfford(cost: [(ResourceKind, Int)]) -> Bool {
+        if worldCreative { return true }
         for item in cost {
             if amount(item.0) < item.1 {
                 return false
@@ -300,7 +306,7 @@ final class GameModel: ObservableObject {
 
     func spendCost(_ kind: BuildingKind) {
         for item in kind.cost {
-            inventory[item.0] = amount(item.0) - item.1
+            if !worldCreative { inventory[item.0] = amount(item.0) - item.1 }
         }
     }
 

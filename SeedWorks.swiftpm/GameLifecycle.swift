@@ -25,7 +25,11 @@ extension GameModel {
     }
 
     func continueGame() {
-        guard let data = UserDefaults.standard.data(forKey: saveKey) else {
+        if currentWorldID == nil, let first = worlds.first {
+            currentWorldID = first.id
+            applyWorldSettings(first)
+        }
+        guard let data = UserDefaults.standard.data(forKey: activeSaveKey) else {
             showMessage("No saved world found.")
             return
         }
@@ -141,7 +145,7 @@ extension GameModel {
         } catch {
             showMessage("That save could not be loaded. Start a new world.")
             hasSave = false
-            UserDefaults.standard.removeObject(forKey: saveKey)
+            UserDefaults.standard.removeObject(forKey: activeSaveKey)
         }
     }
 
@@ -262,6 +266,7 @@ extension GameModel {
         if phase == .menu && buildings.isEmpty && totalHarvested == 0 {
             return
         }
+        ensureCurrentWorld()
         var savedInventory: [String: Int] = [:]
         for kind in ResourceKind.allCases {
             savedInventory[kind.rawValue] = amount(kind)
@@ -352,8 +357,9 @@ extension GameModel {
         )
         do {
             let data: Data = try JSONEncoder().encode(saved)
-            UserDefaults.standard.set(data, forKey: saveKey)
+            UserDefaults.standard.set(data, forKey: activeSaveKey)
             hasSave = true
+            touchCurrentWorld()
         } catch {
             // Saving is best-effort; gameplay continues either way.
         }

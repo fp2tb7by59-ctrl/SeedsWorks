@@ -91,7 +91,7 @@ extension GameModel {
             return
         }
         for item in tech.cost {
-            inventory[item.0] = amount(item.0) - item.1
+            if !worldCreative { inventory[item.0] = amount(item.0) - item.1 }
         }
         unlockedTech.insert(tech.id)
         refreshPower()

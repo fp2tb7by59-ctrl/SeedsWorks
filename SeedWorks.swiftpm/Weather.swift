@@ -43,6 +43,10 @@ extension GameModel {
     }
 
     func updateWeather(dt: Float) {
+        if !worldWeatherOn {
+            weather = .clear
+            return
+        }
         weatherTimer -= dt
         if weatherTimer <= 0 {
             weatherTimer = Float.random(in: 110...220)

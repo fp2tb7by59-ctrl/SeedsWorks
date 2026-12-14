@@ -185,7 +185,7 @@ extension GameModel {
     }
 
     func deleteSave() {
-        UserDefaults.standard.removeObject(forKey: saveKey)
+        UserDefaults.standard.removeObject(forKey: activeSaveKey)
         hasSave = false
         // Stop autosave/pause-save from resurrecting the deleted world
         // until a new world is explicitly started.
