@@ -192,6 +192,7 @@ m.enterCave()
 check("enter cave", m.inCave && m.playerPosition.x > 1900)
 m.enterCave()
 check("exit cave", !m.inCave)
+m.enemies.removeAll()
 let stationA = place(m, .trainStation, 0, 30, 0)!
 let stationB = place(m, .trainStation, 0, 55, 0)!
 for i in 0..<6 { _ = place(m, .rail, 0, 34 + Float(i) * 4, 0) }

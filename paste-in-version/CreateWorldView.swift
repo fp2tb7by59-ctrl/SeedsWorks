@@ -46,6 +46,7 @@ struct CreateWorldView: View {
 
     var nameField: some View {
         TextField("World name", text: $worldName)
+            .foregroundColor(.black)
             .font(.system(size: 17, weight: .bold, design: .rounded))
             .padding(12)
             .background(Color.white.opacity(0.92))
@@ -58,6 +59,7 @@ struct CreateWorldView: View {
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(.white)
             TextField("12345", text: $model.seedText)
+                .foregroundColor(.black)
                 .keyboardType(.numberPad)
                 .font(.system(size: 17, weight: .bold, design: .rounded))
                 .multilineTextAlignment(.center)

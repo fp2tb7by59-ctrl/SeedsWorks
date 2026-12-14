@@ -250,16 +250,6 @@ struct ContentView: View {
                     .padding(.vertical, 8)
                     .hudPanel(strong: true)
             }
-            HStack(spacing: 6) {
-                Text("Micro-adjust")
-                    .font(.system(size: 11, weight: .heavy, design: .monospaced))
-                    .foregroundColor(.white.opacity(0.8))
-                nudgeButton("◀") { model.nudgePreview(dx: -0.5, dz: 0) }
-                nudgeButton("▶") { model.nudgePreview(dx: 0.5, dz: 0) }
-                nudgeButton("▲") { model.nudgePreview(dx: 0, dz: -0.5) }
-                nudgeButton("▼") { model.nudgePreview(dx: 0, dz: 0.5) }
-                nudgeButton("⟲") { model.resetNudge() }
-            }
             HStack(spacing: 10) {
                 Button(action: { model.cancelBuild() }) {
                     Text("Cancel")

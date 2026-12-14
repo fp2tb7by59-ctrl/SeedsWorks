@@ -8,6 +8,7 @@ enum BuildingKind: String, CaseIterable, Codable {
     case lumberExtractor
     case stoneMiner
     case mineralDrill
+    case coalExtractor
     case refinery
     case storage
     case solarPanel
@@ -48,6 +49,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .lumberExtractor: return "Lumber Extractor"
         case .stoneMiner: return "Stone Miner"
         case .mineralDrill: return "Mineral Drill"
+        case .coalExtractor: return "Coal Extractor"
         case .refinery: return "Refinery"
         case .storage: return "Big Chest"
         case .solarPanel: return "Solar Panel"
@@ -90,6 +92,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .lumberExtractor: return "🪚"
         case .stoneMiner: return "⛏️"
         case .mineralDrill: return "🛠️"
+        case .coalExtractor: return "⬛"
         case .refinery: return "🏭"
         case .storage: return "📦"
         case .solarPanel: return "☀️"
@@ -132,6 +135,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .lumberExtractor: return "Must FACE a tree. Makes wood."
         case .stoneMiner: return "Must FACE stone. Makes stone."
         case .mineralDrill: return "Must FACE iron, copper or crystal."
+        case .coalExtractor: return "Must FACE a coal seam. Feeds your generators."
         case .refinery: return "Ore → plates and wire."
         case .storage: return "+300 storage. Belts and robots drop off here; a belt pointing away takes items out."
         case .solarPanel: return "+1 power at noon. Really weak — hundreds needed. Coal is main power."
@@ -174,6 +178,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .lumberExtractor: return [(.wood, 10), (.stone, 5)]
         case .stoneMiner: return [(.wood, 15), (.stone, 5)]
         case .mineralDrill: return [(.wood, 20), (.stone, 15), (.ironOre, 5)]
+        case .coalExtractor: return [(.wood, 15), (.stone, 20)]
         case .refinery: return [(.stone, 20), (.ironOre, 10), (.wood, 10)]
         case .storage: return [(.wood, 25), (.stone, 10)]
         case .solarPanel: return [(.wood, 4), (.stone, 2), (.copperOre, 1)]
@@ -220,6 +225,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .lumberExtractor: return 50
         case .stoneMiner: return 50
         case .mineralDrill: return 100
+        case .coalExtractor: return 60
         case .refinery: return 100
         case .storage: return 0
         case .solarPanel: return 0
@@ -259,6 +265,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .lumberExtractor: return [.tree]
         case .stoneMiner: return [.stone]
         case .mineralDrill: return [.iron, .copper, .crystal, .richCrystal, .coal, .gold]
+        case .coalExtractor: return [.coal]
         case .refinery: return []
         case .storage: return []
         case .solarPanel: return []
@@ -280,6 +287,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .lumberExtractor: return "🌳 Tree in front → 🪚 cuts → 🪵 Wood waits in its crate. Belt to a 📦 Big Chest, or collect by hand (Harvest)."
         case .stoneMiner: return "🪨 Stone in front → ⛏️ mines → 🪨 Stone in its crate. Belt to a chest, or collect by hand."
         case .mineralDrill: return "⛏️ Ore in front → 🛠️ drills → ore in its crate. Belt to a chest, or collect by hand."
+        case .coalExtractor: return "⬛ Coal seam in front → extractor → coal crate. Belt it straight into a Coal Generator!"
         case .refinery: return "2 Iron Ore → 1 Iron Plate, 1 Copper Ore → 2 Copper Wire. Output waits in its crate for a belt or your hands."
         case .storage: return "📦 Belts and robots drop items IN. A belt pointing away takes items OUT. +300 storage."
         case .solarPanel: return "☀️ +1 power at noon, 0 at night. REALLY weak: a normal base needs hundreds. Build Coal Generators for real power; solar only trickles into Batteries."
@@ -318,7 +326,7 @@ enum BuildingKind: String, CaseIterable, Codable {
     }
 
     var isExtractor: Bool {
-        return self == .lumberExtractor || self == .stoneMiner || self == .mineralDrill
+        return self == .lumberExtractor || self == .stoneMiner || self == .mineralDrill || self == .coalExtractor
     }
 
     var isBuildingPiece: Bool {

@@ -172,6 +172,18 @@ extension GameModel {
         ground.castsShadow = false
         root.addChildNode(ground)
 
+        // Subtle 4m checker aligned with the build grid (v19).
+        for tileX in 0..<11 {
+            for tileZ in 0..<11 {
+                if (tileX + tileZ) % 2 == 0 { continue }
+                let tx: Float = -chunkSize / 2 + 2 + Float(tileX) * 4
+                let tz: Float = -chunkSize / 2 + 2 + Float(tileZ) * 4
+                let tile: SCNNode = addBox(width: 4, height: 0.03, depth: 4,
+                                           color: groundColor.offsetLightness(by: 0.045),
+                                           x: tx, y: 0.005, z: tz, parent: root)
+                tile.castsShadow = false
+            }
+        }
         // Soft colour patches so the ground does not look flat.
         for _ in 0..<6 {
             let patchX: Float = rng.rangeFloat(-chunkSize / 2 + 4, chunkSize / 2 - 4)
@@ -216,14 +228,14 @@ extension GameModel {
 
         if key.x == 0 && key.z == 0 {
             // Guaranteed starter resources around the core.
-            placements.append((.tree, -9, -6))
+            placements.append((.tree, -10, -6))
             placements.append((.tree, -12, 3))
-            placements.append((.tree, 10, -9))
-            placements.append((.tree, 13, 5))
+            placements.append((.tree, 10, -10))
+            placements.append((.tree, 14, 6))
             placements.append((.stone, 8, 10))
-            placements.append((.stone, -8, 11))
-            placements.append((.stone, 14, -3))
-            placements.append((.iron, -15, -11))
+            placements.append((.stone, -8, 12))
+            placements.append((.stone, 14, -4))
+            placements.append((.iron, -16, -12))
             placements.append((.copper, 16, 12))
             placements.append((.coal, -16, 8))
         }
@@ -233,8 +245,9 @@ extension GameModel {
         var placedExtra: Int = 0
         while placedExtra < extraCount && attempts < 60 {
             attempts += 1
-            let localX: Float = rng.rangeFloat(-chunkSize / 2 + 3, chunkSize / 2 - 3)
-            let localZ: Float = rng.rangeFloat(-chunkSize / 2 + 3, chunkSize / 2 - 3)
+            // Resources live on the same 2m grid as buildings (v19).
+            let localX: Float = (rng.rangeFloat(-chunkSize / 2 + 3, chunkSize / 2 - 3) / 2).rounded() * 2
+            let localZ: Float = (rng.rangeFloat(-chunkSize / 2 + 3, chunkSize / 2 - 3) / 2).rounded() * 2
             let worldX: Float = centerX + localX
             let worldZ: Float = centerZ + localZ
             if sqrtf(worldX * worldX + worldZ * worldZ) < 8 {

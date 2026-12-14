@@ -29,8 +29,8 @@ extension GameModel {
         var targetX: Float = playerPosition.x + forward.0 * 3
         var targetZ: Float = playerPosition.z + forward.1 * 3
         // Snap to a 3m farm grid: planted trees line up in neat rows.
-        targetX = (targetX / 3).rounded() * 3
-        targetZ = (targetZ / 3).rounded() * 3
+        targetX = (targetX / 2).rounded() * 2
+        targetZ = (targetZ / 2).rounded() * 2
         let spot: SCNVector3 = SCNVector3(x: targetX, y: 0, z: targetZ)
         if distanceXZ(spot, playerPosition) < 1.2 {
             showMessage("🌱 Too close to you - step back a little.")

@@ -32,7 +32,24 @@ extension GameModel {
                 if gap < 0.6 {
                     return (false, "Blocked by \(building.kind.title)")
                 }
-            } else if gap < ((kind == .conveyor && building.kind == .conveyor) ? 3.0 : 3.4) {
+            } else if kind == .conveyor && building.kind == .conveyor {
+                // Corner belts sit 2.83m apart centre-to-centre but
+                // their ends touch: that is a proper connection.
+                let f1: (Float, Float) = forwardXZ(rotation: rotation)
+                let f2: (Float, Float) = forwardXZ(rotation: building.rotation)
+                let myStart: SCNVector3 = SCNVector3(x: position.x - f1.0 * 2, y: 0, z: position.z - f1.1 * 2)
+                let myEnd: SCNVector3 = SCNVector3(x: position.x + f1.0 * 2, y: 0, z: position.z + f1.1 * 2)
+                let otherStart: SCNVector3 = SCNVector3(x: building.position.x - f2.0 * 2, y: 0, z: building.position.z - f2.1 * 2)
+                let otherEnd: SCNVector3 = SCNVector3(x: building.position.x + f2.0 * 2, y: 0, z: building.position.z + f2.1 * 2)
+                let touching: Bool = distanceXZ(myStart, otherEnd) < 0.6
+                    || distanceXZ(myEnd, otherStart) < 0.6
+                if gap < 1.9 {
+                    return (false, "That tile already has a belt")
+                }
+                if gap < 3.0 && !touching {
+                    return (false, "Line belts up on the grid")
+                }
+            } else if gap < 3.4 {
                 return (false, "Too close to another machine")
             }
         }
@@ -80,8 +97,8 @@ extension GameModel {
         if kind == .conveyor {
             // Tell the player if this belt actually connects.
             let forward: (Float, Float) = forwardXZ(rotation: rotation)
-            let start: SCNVector3 = SCNVector3(x: position.x - forward.0 * 1.7, y: 0, z: position.z - forward.1 * 1.7)
-            let end: SCNVector3 = SCNVector3(x: position.x + forward.0 * 1.7, y: 0, z: position.z + forward.1 * 1.7)
+            let start: SCNVector3 = SCNVector3(x: position.x - forward.0 * 2.0, y: 0, z: position.z - forward.1 * 2.0)
+            let end: SCNVector3 = SCNVector3(x: position.x + forward.0 * 2.0, y: 0, z: position.z + forward.1 * 2.0)
             var connected: Bool = false
             for building in buildings {
                 if building.kind == .conveyor && distanceXZ(start, conveyorEnd(building)) < 1.9 { connected = true }

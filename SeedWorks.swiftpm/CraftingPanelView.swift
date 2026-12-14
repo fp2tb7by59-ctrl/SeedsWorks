@@ -40,21 +40,8 @@ struct CraftingPanelView: View {
                             .overlay(Rectangle().stroke(Color.white.opacity(0.6), lineWidth: 2))
                     }
                 }
-                // Resource counts live here now, not on the main screen.
-                HStack(spacing: 5) {
-                    ForEach(ResourceKind.allCases, id: \.self) { kind in
-                        VStack(spacing: 0) {
-                            Text(kind.icon)
-                                .font(.system(size: 16))
-                            Text("\(model.amount(kind))")
-                                .font(.system(size: 12, weight: .heavy, design: .monospaced))
-                        }
-                        .foregroundColor(.white)
-                        .frame(width: 52, height: 46)
-                        .background(Color.white.opacity(0.1))
-                        .overlay(Rectangle().stroke(Color.white.opacity(0.4), lineWidth: 2))
-                    }
-                }
+                // Resource grid: 9 per row, fits the panel (v19).
+                ResourceStripView(model: model)
                 if showGuide {
                     GuideView(model: model, size: size)
                 } else if !model.nearCraftingTable {

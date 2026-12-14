@@ -24,6 +24,15 @@ extension GameModel {
         attackCooldown = 0.42
         swingTimer = 0.32
         guard let enemy = nearestEnemy(to: playerPosition, maxDistance: 4.0) else {
+            if let animal = nearestSheep(maxDistance: 3.6) {
+                animal.node.removeFromParentNode()
+                sheep.removeAll { $0.id == animal.id }
+                _ = addResource(.wool, 2, ignoreCapacity: true)
+                _ = addResource(.meal, 1, ignoreCapacity: true)
+                showMessage("Sheep hunted: +2 wool, +1 meal.")
+                saveGame()
+                return
+            }
             showMessage("⚔️ No enemy in reach. Lair guards protect Rich Crystal Rocks far from spawn.")
             return
         }
@@ -157,6 +166,35 @@ extension GameModel {
     // MARK: Enemies
 
     func updateEnemies(dt: Float) {
+        // Wanderers roam outside the protective sphere (v19).
+        wanderTimer += dt
+        if wanderTimer > 14 {
+            wanderTimer = 0
+            let wanderers: Int = enemies.filter { $0.lairID == "wander" }.count
+            if wanderers < 6 && worldDifficulty > 0 {
+                let angle: Float = Float.random(in: 0..<(Float.pi * 2))
+                let dist: Float = sphereRadius + Float.random(in: 14...40)
+                let pos: SCNVector3 = SCNVector3(x: corePosition.x + sinf(angle) * dist, y: 0,
+                                                 z: corePosition.z + cosf(angle) * dist)
+                if distanceXZ(pos, playerPosition) > 18 {
+                    let brute: Bool = Float.random(in: 0..<1) < 0.15
+                    let visual: (SCNNode, SCNNode) = makeEnemyVisual(brute: brute)
+                    visual.0.position = pos
+                    scene.rootNode.addChildNode(visual.0)
+                    enemies.append(Enemy(id: "wander-\(UUID().uuidString)", lairID: "wander",
+                                         position: pos, home: pos,
+                                         health: brute ? 320 : 130,
+                                         node: visual.0, healthBar: visual.1))
+                }
+            }
+        }
+        enemies.removeAll { enemy in
+            if enemy.lairID == "wander" && distanceXZ(enemy.position, playerPosition) > 110 {
+                enemy.node.removeFromParentNode()
+                return true
+            }
+            return false
+        }
         for enemy in enemies {
             enemy.patrolPhase += dt
             if enemy.attackTimer > 0 {

@@ -346,3 +346,17 @@ do not overwrite that project.
 ## v18.2 (sent 2026-12-14) - more type-check splits
 - HUD top/controls extracted (ContentView 453->291); Guide tab
   extracted (CraftingPanel 350->208). All UI files <300 lines.
+
+## v19 (sent 2026-12-14) - grid, belts, graphics (Mark 11 points)
+- Overflow guard in audit.sh (no file >520 lines).
+- Black text in world name/seed fields. Micro-adjust deleted,
+  rotation 90-degree steps. Wanderers roam outside sphere.
+- Sheep body stays when sheared; sheep can be hunted.
+- Belt arrow ghost-only; corner belts snap+validate; belt half
+  2.0/port 2.0 so chains/corners/ports share 2m grid.
+- Invisible grid: buildings/pieces/belts/resources/planted trees
+  all on 2m lattice; ground checker aligned to grid.
+- Animation stops unpowered. Coal Extractor (era 1, face coal).
+- Creative: all eras unlocked + free. Wires sag, thinner, capped.
+- Inventory resource grid 9x2 fits panel, SF Symbol custom icons.
+- Graphics: stronger sun/weaker ambient, fog depth, checker ground.

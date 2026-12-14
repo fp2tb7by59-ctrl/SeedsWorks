@@ -27,6 +27,16 @@ extension UIColor {
         let blue: CGFloat = CGFloat(rgb & 0xFF) / 255.0
         self.init(red: red, green: green, blue: blue, alpha: 1.0)
     }
+
+    func offsetLightness(by amount: CGFloat) -> UIColor {
+        var h: CGFloat = 0
+        var sat: CGFloat = 0
+        var b: CGFloat = 0
+        var a: CGFloat = 0
+        getHue(&h, saturation: &sat, brightness: &b, alpha: &a)
+        return UIColor(hue: h, saturation: sat,
+                       brightness: min(1, max(0, b + amount)), alpha: a)
+    }
 }
 
 // MARK: - Deterministic random numbers (world seeds)
@@ -131,6 +141,53 @@ enum ResourceKind: String, CaseIterable, Codable {
         case .goldOre: return "Gold Ore"
         case .goldBar: return "Gold Bar"
         }
+
+    /// Custom-drawn look via SF Symbols (no emoji in UI, v19).
+    var symbolName: String {
+        switch self {
+        case .wood: return "tree.fill"
+        case .stone: return "hexagon.fill"
+        case .ironOre: return "mountain.2.fill"
+        case .copperOre: return "circle.fill"
+        case .crystal: return "diamond.fill"
+        case .ironPlate: return "rectangle.fill"
+        case .copperWire: return "cable.connector"
+        case .treeSeed: return "leaf.fill"
+        case .coal: return "flame.fill"
+        case .apple: return "apple.logo"
+        case .meal: return "fork.knife"
+        case .plank: return "rectangle.split.3x1.fill"
+        case .fish: return "fish.fill"
+        case .honey: return "drop.fill"
+        case .gear: return "gearshape.fill"
+        case .wool: return "cloud.fill"
+        case .goldOre: return "sparkles"
+        case .goldBar: return "crown.fill"
+        }
+    }
+
+    var symbolColor: UIColor {
+        switch self {
+        case .wood: return UIColor(rgb: 0x8A5A33)
+        case .stone: return UIColor(rgb: 0x9AA3AD)
+        case .ironOre: return UIColor(rgb: 0xC8CDD4)
+        case .copperOre: return UIColor(rgb: 0xE07B39)
+        case .crystal: return UIColor(rgb: 0x5FD4F0)
+        case .ironPlate: return UIColor(rgb: 0xB9C2CC)
+        case .copperWire: return UIColor(rgb: 0xE8934A)
+        case .treeSeed: return UIColor(rgb: 0x4CC96F)
+        case .coal: return UIColor(rgb: 0x3A3A40)
+        case .apple: return UIColor(rgb: 0xE84A4A)
+        case .meal: return UIColor(rgb: 0xF0C060)
+        case .plank: return UIColor(rgb: 0xC89A5E)
+        case .fish: return UIColor(rgb: 0x5FA8D8)
+        case .honey: return UIColor(rgb: 0xF2B705)
+        case .gear: return UIColor(rgb: 0xAEB8C2)
+        case .wool: return UIColor(rgb: 0xF5F2EA)
+        case .goldOre: return UIColor(rgb: 0xFFD166)
+        case .goldBar: return UIColor(rgb: 0xFFC93C)
+        }
+    }
     }
 
     var icon: String {

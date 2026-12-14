@@ -46,7 +46,7 @@ extension GameModel {
             _ = addSphere(radius: 0.36, color: UIColor(rgb: 0xA7AFB6), x: 0.15, y: 0.34, z: 1.3, parent: root)
             _ = addSphere(radius: 0.16, color: UIColor(rgb: 0xFFE08A), x: 0.75, y: 1.45, z: 0.38, parent: root, emissive: true)
 
-        case .mineralDrill:
+        case .mineralDrill, .coalExtractor:
             _ = addBox(width: 2.0, height: 1.25, depth: 1.8, color: UIColor(rgb: 0x7A4E8F), x: 0, y: 0.85, z: -0.35, parent: root)
             _ = addCylinder(radius: 0.22, height: 3.4, color: steel, x: -1.0, y: 1.9, z: 0.8, parent: root)
             _ = addCylinder(radius: 0.22, height: 3.4, color: steel, x: 1.0, y: 1.9, z: 0.8, parent: root)
@@ -116,9 +116,9 @@ extension GameModel {
             _ = addSphere(radius: 0.15, color: UIColor(rgb: 0xFFE08A), x: 0, y: 0.95, z: 1.12, parent: root, emissive: true)
 
         case .conveyor:
-            _ = addBox(width: 1.25, height: 0.22, depth: 3.2, color: UIColor(rgb: 0x2B3138), x: 0, y: 0.72, z: 0, parent: root)
-            _ = addBox(width: 0.16, height: 0.42, depth: 3.2, color: accent, x: -0.72, y: 0.82, z: 0, parent: root)
-            _ = addBox(width: 0.16, height: 0.42, depth: 3.2, color: accent, x: 0.72, y: 0.82, z: 0, parent: root)
+            _ = addBox(width: 1.25, height: 0.22, depth: 3.9, color: UIColor(rgb: 0x2B3138), x: 0, y: 0.72, z: 0, parent: root)
+            _ = addBox(width: 0.16, height: 0.42, depth: 3.9, color: accent, x: -0.72, y: 0.82, z: 0, parent: root)
+            _ = addBox(width: 0.16, height: 0.42, depth: 3.9, color: accent, x: 0.72, y: 0.82, z: 0, parent: root)
             for i in 0..<4 {
                 let rollerZ: Float = -1.2 + Float(i) * 0.8
                 let roller: SCNNode = addCylinder(radius: 0.17, height: 1.2, color: UIColor(rgb: 0xB9C2CC), x: 0, y: 0.62, z: rollerZ, parent: root)
@@ -137,11 +137,12 @@ extension GameModel {
             }
             // Big glowing arrow: items travel this way. Visible in
             // building planning so direction is never a guess.
-            let beltArrow: SCNNode = addCone(topRadius: 0.03, bottomRadius: 0.55, height: 1.15, color: UIColor(rgb: 0x35C759), x: 0, y: 1.02, z: 0.95, parent: root, emissive: true)
-            beltArrow.eulerAngles.x = Float.pi / 2
-            _ = addBox(width: 0.34, height: 0.1, depth: 0.85, color: UIColor(rgb: 0x35C759), x: 0, y: 1.02, z: 0.15, parent: root, emissive: true)
-            _ = addBox(width: 0.62, height: 0.5, depth: 0.62, color: UIColor(rgb: 0x9A6735), x: 0, y: 1.08, z: -0.55, parent: root)
-            _ = addBox(width: 0.5, height: 0.42, depth: 0.5, color: UIColor(rgb: 0x8B9299), x: 0, y: 1.04, z: 0.75, parent: root)
+            if ghost {
+                // Arrow only while planning; built belts are clean.
+                let beltArrow: SCNNode = addCone(topRadius: 0.03, bottomRadius: 0.55, height: 1.15, color: UIColor(rgb: 0x35C759), x: 0, y: 1.02, z: 0.95, parent: root, emissive: true)
+                beltArrow.eulerAngles.x = Float.pi / 2
+                _ = addBox(width: 0.34, height: 0.1, depth: 0.85, color: UIColor(rgb: 0x35C759), x: 0, y: 1.02, z: 0.15, parent: root, emissive: true)
+            }
 
         case .craftingTable:
             _ = addBox(width: 2.5, height: 0.28, depth: 1.7, color: UIColor(rgb: 0x9A6735), x: 0, y: 1.02, z: 0, parent: root)

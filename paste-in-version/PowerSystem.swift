@@ -224,16 +224,29 @@ extension GameModel {
             let dx: Float = to.x - from.x
             let dz: Float = to.z - from.z
             let length: Float = sqrtf(dx * dx + dz * dz)
-            if length < 0.5 { continue }
-            let wire: SCNNode = addCylinder(radius: 0.045, height: length,
-                                            color: UIColor(rgb: 0x2B2B30),
-                                            x: (from.x + to.x) / 2, y: 2.6,
-                                            z: (from.z + to.z) / 2, parent: root)
-            wire.eulerAngles.z = Float.pi / 2
-            wire.eulerAngles.y = -atan2f(dz, dx)
-            let glow: SCNNode = addSphere(radius: 0.11, color: UIColor(rgb: 0xFFE08A),
-                                          x: to.x, y: 2.6, z: to.z, parent: root, emissive: true)
-            _ = glow
+            if length < 3 { continue }
+            // Sagging wire: 5 segments dipping in the middle (v19).
+            let segments: Int = 5
+            var previous: SCNVector3 = SCNVector3(x: from.x, y: 2.9, z: from.z)
+            for step in 1...segments {
+                let t: Float = Float(step) / Float(segments)
+                let sag: Float = sinf(t * Float.pi) * min(1.1, length * 0.09)
+                let point: SCNVector3 = SCNVector3(x: from.x + dx * t, y: 2.9 - sag, z: from.z + dz * t)
+                let segDx: Float = point.x - previous.x
+                let segDy: Float = point.y - previous.y
+                let segDz: Float = point.z - previous.z
+                let segLength: Float = sqrtf(segDx * segDx + segDy * segDy + segDz * segDz)
+                let wire: SCNNode = addCylinder(radius: 0.028, height: segLength,
+                                                color: UIColor(rgb: 0x55504A),
+                                                x: (previous.x + point.x) / 2,
+                                                y: (previous.y + point.y) / 2,
+                                                z: (previous.z + point.z) / 2, parent: root)
+                wire.eulerAngles.z = Float.pi / 2
+                wire.eulerAngles.y = -atan2f(segDz, segDx)
+                previous = point
+            }
+            _ = addSphere(radius: 0.09, color: UIColor(rgb: 0xFFE08A),
+                          x: to.x, y: 2.9, z: to.z, parent: root, emissive: true)
             drawn += 1
         }
         scene.rootNode.addChildNode(root)

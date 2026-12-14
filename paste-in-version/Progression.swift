@@ -11,7 +11,7 @@ extension BuildingKind {
     /// Era (1-5) in which this building unlocks. Core level = era.
     var era: Int {
         switch self {
-        case .craftingTable, .lumberExtractor, .stoneMiner, .generator,
+        case .craftingTable, .lumberExtractor, .stoneMiner, .generator, .coalExtractor,
              .conveyor, .storage, .campfire, .floor, .wall, .windowWall,
              .door, .roof, .fence:
             return 1 // Survival
@@ -59,6 +59,7 @@ extension GameModel {
     }
 
     func eraLockedReason(for kind: BuildingKind) -> String? {
+        if worldCreative { return nil }
         if kind.era > currentEra {
             return "🔒 \(eraName(kind.era)) era — upgrade the Core to Lv \(kind.era)"
         }

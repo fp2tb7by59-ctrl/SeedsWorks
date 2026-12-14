@@ -100,12 +100,13 @@ extension GameModel {
                 crate.scale = SCNVector3(x: fill, y: fill, z: fill)
                 crate.isHidden = building.buffer == 0
             }
-            // Animate the moving part.
-            if let moving = building.movingNode {
+            // Animate only while powered (v19).
+            if let moving = building.movingNode,
+               building.kind.powerUse == 0 || building.powered {
                 switch building.kind {
                 case .lumberExtractor:
                     moving.eulerAngles.x += dt * 9
-                case .stoneMiner, .mineralDrill:
+                case .stoneMiner, .mineralDrill, .coalExtractor:
                     moving.eulerAngles.y += dt * 7
                 case .refinery:
                     let pulse: Float = 1.0 + sinf(elapsed * 5) * 0.06
@@ -161,6 +162,16 @@ extension GameModel {
                         building.timer = 0
                     } else {
                         building.timer = 4.0
+                    }
+                }
+            case .coalExtractor:
+                if facedResource(kind: building.kind, at: building.position, rotation: building.rotation) == nil {
+                    building.timer = 0
+                } else if building.timer >= 3.2 {
+                    if produceResource(.coal, from: building) {
+                        building.timer = 0
+                    } else {
+                        building.timer = 3.2
                     }
                 }
             case .mineralDrill:

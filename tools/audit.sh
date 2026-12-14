@@ -11,6 +11,11 @@ STUBS="$(mktemp -d)"
 for m in UIKit SceneKit Combine SwiftUI; do
   "$SWIFT" -emit-module -module-name "$m" -I "$STUBS" "tools/stubs/$m.swift" -o "$STUBS/$m.swiftmodule"
 done
+echo "AUDIT 0: overflow guard (Mark rule: no file over 520 lines)"
+for f in SeedWorks.swiftpm/*.swift; do
+  lines=$(wc -l < "$f")
+  if [ "$lines" -gt 520 ]; then echo "OVERFLOW: $f has $lines lines"; exit 1; fi
+done
 echo "AUDIT 1/3: parse"
 for f in SeedWorks.swiftpm/*.swift; do
   [ "$(basename "$f")" = Package.swift ] && continue

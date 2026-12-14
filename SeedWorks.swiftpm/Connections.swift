@@ -17,16 +17,16 @@ extension GameModel {
     /// and refinery, any side for a chest.
     func outputPort(_ building: Building) -> SCNVector3 {
         let forward: (Float, Float) = forwardXZ(rotation: building.rotation)
-        return SCNVector3(x: building.position.x - forward.0 * 2.7, y: 1.05,
-                          z: building.position.z - forward.1 * 2.7)
+        return SCNVector3(x: building.position.x - forward.0 * 2.0, y: 1.05,
+                          z: building.position.z - forward.1 * 2.0)
     }
 
     /// Where items enter: front (+forward) hopper for refinery and
     /// generator, centre for chest/Core.
     func inputPort(_ building: Building) -> SCNVector3 {
         let forward: (Float, Float) = forwardXZ(rotation: building.rotation)
-        return SCNVector3(x: building.position.x + forward.0 * 2.7, y: 1.05,
-                          z: building.position.z + forward.1 * 2.7)
+        return SCNVector3(x: building.position.x + forward.0 * 2.0, y: 1.05,
+                          z: building.position.z + forward.1 * 2.0)
     }
 
     /// The belt properly connected to a machine's output, if any.

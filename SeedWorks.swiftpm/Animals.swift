@@ -29,6 +29,8 @@ extension GameModel {
         let root: SCNNode = SCNNode()
         let wool: SCNNode = SCNNode()
         root.addChildNode(wool)
+        // Body stays when sheared; only the fluffy puffs hide.
+        _ = addBox(width: 0.95, height: 0.7, depth: 1.35, color: UIColor(rgb: 0xD8CFC2), x: 0, y: 0.9, z: 0, parent: root)
         _ = addBox(width: 1.15, height: 0.85, depth: 1.55, color: UIColor(rgb: 0xF5F2EA), x: 0, y: 0.95, z: 0, parent: wool)
         for puffIndex in 0..<5 {
             let angle: Float = Float(puffIndex) * 1.26

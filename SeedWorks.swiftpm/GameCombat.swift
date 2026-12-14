@@ -12,12 +12,12 @@ extension GameModel {
 
     func conveyorStart(_ building: Building) -> SCNVector3 {
         let forward: (Float, Float) = conveyorForward(building)
-        return SCNVector3(x: building.position.x - forward.0 * 1.7, y: 1.05, z: building.position.z - forward.1 * 1.7)
+        return SCNVector3(x: building.position.x - forward.0 * 2.0, y: 1.05, z: building.position.z - forward.1 * 2.0)
     }
 
     func conveyorEnd(_ building: Building) -> SCNVector3 {
         let forward: (Float, Float) = conveyorForward(building)
-        return SCNVector3(x: building.position.x + forward.0 * 1.7, y: 1.05, z: building.position.z + forward.1 * 1.7)
+        return SCNVector3(x: building.position.x + forward.0 * 2.0, y: 1.05, z: building.position.z + forward.1 * 2.0)
     }
 
     func nearestStoragePosition(from position: SCNVector3, excluding excluded: Building? = nil) -> SCNVector3 {

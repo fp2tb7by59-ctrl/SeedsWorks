@@ -215,7 +215,7 @@ extension GameModel {
         // Start facing the way the camera looks, so extractors and
         // belts usually point the right way immediately.
         let forward: (Float, Float) = cameraForwardXZ()
-        previewRotation = atan2f(forward.0, forward.1)
+        previewRotation = (atan2f(forward.0, forward.1) / (Float.pi / 2)).rounded() * (Float.pi / 2)
         if let old = previewNode {
             old.removeFromParentNode()
         }
@@ -231,9 +231,8 @@ extension GameModel {
 
     // Micro-adjuster: nudge the ghost in small 0.5m steps.
     func nudgePreview(dx: Float, dz: Float) {
-        previewOffsetX = max(-3, min(3, previewOffsetX + dx))
-        previewOffsetZ = max(-3, min(3, previewOffsetZ + dz))
-        updatePreview()
+        // Micro-adjust removed in v19: everything lives on the grid.
+        _ = dx; _ = dz
     }
 
     func resetNudge() {
@@ -256,7 +255,7 @@ extension GameModel {
     }
 
     func rotatePreview() {
-        previewRotation += Float.pi / 4
+        previewRotation += Float.pi / 2
         updatePreview()
     }
 
@@ -282,30 +281,38 @@ extension GameModel {
                     let machineForward: (Float, Float) = forwardXZ(rotation: building.rotation)
                     if building.kind == .conveyor {
                         // Chain: start touching the other belt's end.
-                        candidates.append((building.position.x + machineForward.0 * 3.4,
-                                           building.position.z + machineForward.1 * 3.4,
+                        candidates.append((building.position.x + machineForward.0 * 4,
+                                           building.position.z + machineForward.1 * 4,
                                            building.rotation))
+                        // Corner belts: turn left or right at the end.
+                        let endX: Float = building.position.x + machineForward.0 * 2
+                        let endZ: Float = building.position.z + machineForward.1 * 2
+                        for perp in [(machineForward.1, -machineForward.0),
+                                     (-machineForward.1, machineForward.0)] as [(Float, Float)] {
+                            candidates.append((endX + perp.0 * 2, endZ + perp.1 * 2,
+                                               atan2f(perp.0, perp.1)))
+                        }
                     } else if building.kind.isExtractor || building.kind == .refinery
                         || building.kind == .sawmill || building.kind == .crusher {
                         // Start touching the OUTPUT port, pointing away.
                         let port: SCNVector3 = outputPort(building)
-                        candidates.append((port.x - machineForward.0 * 1.7,
-                                           port.z - machineForward.1 * 1.7,
+                        candidates.append((port.x - machineForward.0 * 2.0,
+                                           port.z - machineForward.1 * 2.0,
                                            atan2f(-machineForward.0, -machineForward.1)))
                     }
                     if building.kind == .refinery || building.kind == .generator
                         || building.kind == .sawmill || building.kind == .crusher {
                         // End touching the INPUT hopper, pointing in.
                         let port: SCNVector3 = inputPort(building)
-                        candidates.append((port.x + machineForward.0 * 1.7,
-                                           port.z + machineForward.1 * 1.7,
+                        candidates.append((port.x + machineForward.0 * 2.0,
+                                           port.z + machineForward.1 * 2.0,
                                            atan2f(-machineForward.0, -machineForward.1)))
                     }
                     if building.kind == .storage {
                         // Out of any chest side, pointing away.
                         for side in [(1, 0), (-1, 0), (0, 1), (0, -1)] as [(Float, Float)] {
-                            candidates.append((building.position.x + side.0 * 4.6,
-                                               building.position.z + side.1 * 4.6,
+                            candidates.append((building.position.x + side.0 * 4,
+                                               building.position.z + side.1 * 4,
                                                atan2f(side.0, side.1)))
                         }
                     }

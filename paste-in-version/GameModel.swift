@@ -138,6 +138,7 @@ final class GameModel: ObservableObject {
     var trainCarts: [TrainCart] = []
     var sheep: [Sheep] = []
     var sheepTimer: Float = 0
+    var wanderTimer: Float = 0
     var totalWoolSheared: Int = 0
     @Published var armorLevel: Int = 0
     @Published var coreLevel: Int = 1

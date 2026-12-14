@@ -12,8 +12,8 @@ extension GameModel {
         }
         scene.background.contents = UIColor(rgb: 0x87BFE0)
         scene.fogColor = UIColor(rgb: 0xA8CCE4)
-        scene.fogStartDistance = 75
-        scene.fogEndDistance = 240
+        scene.fogStartDistance = 55
+        scene.fogEndDistance = 175
         scene.fogDensityExponent = 1
 
         // NEVER replace the camera node. The SCNView's pointOfView keeps
@@ -35,10 +35,10 @@ extension GameModel {
         sunNode = SCNNode()
         let sun: SCNLight = SCNLight()
         sun.type = .directional
-        sun.intensity = 1000
+        sun.intensity = 1250
         sun.color = UIColor(rgb: 0xFFF2D8)
         sun.castsShadow = true
-        sun.shadowRadius = 4
+        sun.shadowRadius = 2.5
         sunNode.light = sun
         sunNode.position = SCNVector3(x: 35, y: 55, z: 20)
         sunNode.look(at: SCNVector3(x: 0, y: 0, z: 0), up: SCNVector3(x: 0, y: 1, z: 0), localFront: SCNVector3(x: 0, y: 0, z: -1))
@@ -48,7 +48,7 @@ extension GameModel {
         self.ambientNode = ambientNode
         let ambient: SCNLight = SCNLight()
         ambient.type = .ambient
-        ambient.intensity = 430
+        ambient.intensity = 265
         ambient.color = UIColor(rgb: 0xDCEFFF)
         ambientNode.light = ambient
         scene.rootNode.addChildNode(ambientNode)
