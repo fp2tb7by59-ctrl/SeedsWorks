@@ -260,3 +260,8 @@ do not overwrite that project.
 ## v11 (sent 2026-12-14, awaiting confirmation)
 - Day/night cycle DayNight.swift, solar daylight scaling, sleep
   in beds. Playtest: solar noon 95 vs night 45, sleep heals/skips.
+
+## v12 (sent 2026-12-14, awaiting confirmation)
+- Controls redesign: custom Material-inspired HudStyle, SF Symbol
+  icons instead of emojis on controls, circular joystick, pill
+  context chips, FAB attack button. Frames/positions unchanged.

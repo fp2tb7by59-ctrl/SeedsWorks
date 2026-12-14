@@ -88,8 +88,7 @@ struct MenuOverlayView: View {
                         }
                     }
                     .padding(18)
-                    .background(Color.black.opacity(0.5))
-                    .overlay(Rectangle().stroke(Color.white.opacity(0.5), lineWidth: 3))
+                    .hudPanel()
                     .frame(maxWidth: 540)
 
                     VStack(alignment: .leading, spacing: 7) {
@@ -106,8 +105,7 @@ struct MenuOverlayView: View {
                     .font(.system(size: 14, weight: .medium, design: .monospaced))
                     .foregroundColor(.white)
                     .padding(16)
-                    .background(Color.black.opacity(0.45))
-                    .overlay(Rectangle().stroke(Color.white.opacity(0.45), lineWidth: 3))
+                    .hudPanel()
                     .frame(maxWidth: 540, alignment: .leading)
                 }
                 .padding(.vertical, 28)

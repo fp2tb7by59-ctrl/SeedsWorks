@@ -138,8 +138,7 @@ struct ContentView: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 7)
                 .frame(width: min(370, width * 0.44), alignment: .leading)
-                .background(Color.black.opacity(0.5))
-                .overlay(Rectangle().stroke(Color.white.opacity(0.4), lineWidth: 2))
+                .hudPanel()
                 .position(x: 14 + min(370, width * 0.44) / 2, y: 36)
                 .allowsHitTesting(false)
 
@@ -175,16 +174,16 @@ struct ContentView: View {
 
             // Top-right buttons: Inventory, Map, Camera, Pause
             HStack(spacing: 8) {
-                squareButton(title: "📦", label: "Inventory") {
+                squareButton(title: "backpack.fill", label: "Inventory") {
                     model.showCrafting.toggle()
                 }
-                squareButton(title: "🗺️", label: "Map") {
+                squareButton(title: "map.fill", label: "Map") {
                     model.showMap.toggle()
                 }
-                squareButton(title: "🎥", label: "Camera") {
+                squareButton(title: "video.fill", label: "Camera") {
                     model.resetCamera()
                 }
-                squareButton(title: "⏸️", label: "Pause") {
+                squareButton(title: "pause.fill", label: "Pause") {
                     model.pauseGame()
                 }
             }
@@ -199,8 +198,7 @@ struct ContentView: View {
                     .padding(.horizontal, 14)
                     .padding(.vertical, 9)
                     .frame(width: min(560, width - 240))
-                    .background(Color.black.opacity(0.65))
-                    .overlay(Rectangle().stroke(Color.white.opacity(0.4), lineWidth: 2))
+                    .hudPanel(strong: true)
                     .position(x: width / 2, y: height - 196)
                     .allowsHitTesting(false)
             }
@@ -232,17 +230,17 @@ struct ContentView: View {
 
             // Action buttons, bottom-right
             VStack(spacing: 10) {
-                roundButton(title: "⬆️", size: 56) { model.jump() }
+                roundButton(title: "arrow.up", size: 56) { model.jump() }
                 HStack(spacing: 12) {
                     VStack(spacing: 4) {
-                        roundButton(title: "⛏️", size: 72) { model.harvest() }
+                        roundButton(title: "hammer.fill", size: 72) { model.harvest() }
                         Text("Harvest")
                             .font(.system(size: 11, weight: .bold, design: .monospaced))
                             .foregroundColor(.white)
                             .shadow(radius: 2)
                     }
                     VStack(spacing: 4) {
-                        roundButton(title: "⚔️", size: 84) { model.attack() }
+                        roundButton(title: "bolt.fill", size: 84) { model.attack() }
                         Text("Attack")
                             .font(.system(size: 11, weight: .bold, design: .monospaced))
                             .foregroundColor(.white)
@@ -255,8 +253,7 @@ struct ContentView: View {
                         .foregroundColor(.white)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 6)
-                        .background(Color.black.opacity(0.6))
-                        .overlay(Rectangle().stroke(Color.white.opacity(0.4), lineWidth: 2))
+                        .hudPanel(strong: true)
                         .allowsHitTesting(false)
                 }
             }
@@ -266,25 +263,25 @@ struct ContentView: View {
             if model.selectedBuilding == nil {
                 VStack(spacing: 8) {
                     if model.nearestBuilding(maxDistance: 7) != nil {
-                        contextButton("🧹 Erase (half back)") { model.demolishNearest() }
+                        contextButton("Erase · half back") { model.demolishNearest() }
                     }
                     if let near = model.nearestBuilding(maxDistance: 6), near.kind == .storage {
-                        contextButton("📦 Chest filter: \(near.filterKind?.title ?? "All")") { model.cycleChestFilter() }
+                        contextButton("Chest filter: \(near.filterKind?.title ?? "All")") { model.cycleChestFilter() }
                     }
                     if let near = model.nearestBuilding(maxDistance: 6), near.kind.isExtractor {
-                        contextButton("⬆️ Upgrade \(near.kind.title) Lv\(near.level)") { model.upgradeNearestExtractor() }
+                        contextButton("Upgrade \(near.kind.title) Lv\(near.level)") { model.upgradeNearestExtractor() }
                     }
                     if let near = model.nearestBuilding(maxDistance: 5), near.kind == .bed {
-                        contextButton("🛏️ Sleep until morning") { model.sleepInBed() }
+                        contextButton("Sleep until morning") { model.sleepInBed() }
                     }
                     if let near = model.nearestBuilding(maxDistance: 6), near.kind == .campfire || near.kind == .stove {
-                        contextButton("🍲 Cook meal (2🍎)") { model.cookMeal() }
+                        contextButton("Cook meal · 2 apples") { model.cookMeal() }
                     }
                     if model.amount(.meal) > 0 || model.amount(.apple) > 0 {
-                        contextButton("🍗 Eat (🍲\(model.amount(.meal)) 🍎\(model.amount(.apple)))") { model.eatFood() }
+                        contextButton("Eat · meals \(model.amount(.meal)) · apples \(model.amount(.apple))") { model.eatFood() }
                     }
                     if let robot = model.nearestRobot(maxDistance: 6) {
-                        contextButton("🤖 Robot settings · 🔋\(Int(robot.battery))%") { model.toggleNearestRobotMode() }
+                        contextButton("Robot settings · battery \(Int(robot.battery))%") { model.toggleNearestRobotMode() }
                     }
                 }
                 .position(x: width - 112, y: height - 448)
@@ -329,10 +326,10 @@ struct ContentView: View {
             Text(title)
                 .font(.system(size: 13, weight: .heavy, design: .monospaced))
                 .foregroundColor(.white)
-                .padding(.horizontal, 14)
+                .padding(.horizontal, 16)
                 .padding(.vertical, 10)
-                .background(Color.black.opacity(0.72))
-                .overlay(Rectangle().stroke(Color.white.opacity(0.6), lineWidth: 2))
+                .background(Capsule().fill(Color.black.opacity(0.62)))
+                .overlay(Capsule().stroke(Color.white.opacity(0.3), lineWidth: 1.5))
         }
     }
 
@@ -348,15 +345,14 @@ struct ContentView: View {
     }
 
     private var hotbar: some View {
-        HStack(spacing: 0) {
-            hotbarSlot(index: 0, icon: "✋", label: "Hand", toolLevel: -1)
-            hotbarSlot(index: 1, icon: "🪓", label: "Axe", toolLevel: model.axeLevel)
-            hotbarSlot(index: 2, icon: "⛏️", label: "Pick", toolLevel: model.pickLevel)
-            hotbarSlot(index: 3, icon: "🗡️", label: "Sword", toolLevel: model.swordLevel)
+        HStack(spacing: 5) {
+            hotbarSlot(index: 0, icon: "hand.raised.fill", label: "Hand", toolLevel: -1)
+            hotbarSlot(index: 1, icon: "tree.fill", label: "Axe", toolLevel: model.axeLevel)
+            hotbarSlot(index: 2, icon: "hammer.fill", label: "Pick", toolLevel: model.pickLevel)
+            hotbarSlot(index: 3, icon: "shield.fill", label: "Sword", toolLevel: model.swordLevel)
         }
-        .padding(4)
-        .background(Color.black.opacity(0.55))
-        .overlay(Rectangle().stroke(Color.white.opacity(0.65), lineWidth: 3))
+        .padding(5)
+        .hudPanel(strong: true)
     }
 
     // Tools are not in the hotbar until crafted, like Minecraft:
@@ -385,8 +381,8 @@ struct ContentView: View {
                         .font(.system(size: 10, weight: .heavy, design: .monospaced))
                         .foregroundColor(.white.opacity(0.35))
                 } else {
-                    Text(icon)
-                        .font(.system(size: 25))
+                    Image(systemName: icon)
+                        .font(.system(size: 22, weight: .semibold))
                     Text(toolLevel > 0 ? label + " " + String(repeating: "★", count: toolLevel) : label)
                         .font(.system(size: 10, weight: .heavy, design: .monospaced))
                         .foregroundColor(toolLevel >= 3 ? .yellow : .white)
@@ -395,38 +391,38 @@ struct ContentView: View {
             }
             .foregroundColor(.white)
             .frame(width: 60, height: 58)
-            .background(toolLevel == 0 ? Color.black.opacity(0.55) : (selected ? Color.white.opacity(0.32) : Color(red: 0.35, green: 0.24, blue: 0.14).opacity(0.85)))
+            .background(RoundedRectangle(cornerRadius: 13)
+                .fill(toolLevel == 0 ? Color.black.opacity(0.35) : (selected ? HudStyle.accent.opacity(0.4) : Color.white.opacity(0.1))))
             .overlay(
-                Rectangle()
-                    .stroke(selected ? Color.white : (toolLevel >= 3 ? Color.yellow : (toolLevel > 0 ? Color(red: 0.75, green: 0.55, blue: 0.3) : Color.black.opacity(0.65))), lineWidth: selected ? 4 : 2)
+                RoundedRectangle(cornerRadius: 13)
+                    .stroke(selected ? HudStyle.accent : (toolLevel >= 3 ? Color.yellow.opacity(0.8) : Color.white.opacity(0.18)), lineWidth: selected ? 2.5 : 1.5)
             )
         }
     }
 
     private func squareButton(title: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 1) {
-                Text(title)
-                    .font(.system(size: 21))
+            VStack(spacing: 3) {
+                Image(systemName: title)
+                    .font(.system(size: 20, weight: .semibold))
                 Text(label)
                     .font(.system(size: 9, weight: .heavy, design: .monospaced))
             }
             .foregroundColor(.white)
             .frame(width: 58, height: 54)
-            .background(Color.black.opacity(0.55))
-            .overlay(Rectangle().stroke(Color.white.opacity(0.55), lineWidth: 2))
+            .hudPanel()
         }
     }
 
     private func roundButton(title: String, size: CGFloat, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(.system(size: size * 0.42, weight: .heavy))
-                .foregroundColor(.white)
+            Image(systemName: title)
+                .font(.system(size: size * 0.38, weight: .bold))
+                .foregroundColor(title == "bolt.fill" ? HudStyle.onAccent : .white)
                 .frame(width: size, height: size)
-                .background(Color.black.opacity(0.45))
-                .clipShape(Circle())
-                .overlay(Circle().stroke(Color.white.opacity(0.6), lineWidth: 2.5))
+                .background(Circle().fill(title == "bolt.fill" ? HudStyle.accent : HudStyle.panelStrong))
+                .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1.5))
+                .shadow(color: .black.opacity(0.3), radius: 5, y: 2)
         }
     }
 
@@ -436,8 +432,7 @@ struct ContentView: View {
                 .font(.system(size: 16, weight: .heavy, design: .monospaced))
                 .foregroundColor(.white)
                 .frame(width: 44, height: 36)
-                .background(Color.black.opacity(0.65))
-                .overlay(Rectangle().stroke(Color.white.opacity(0.55), lineWidth: 2))
+                .hudPanel(strong: true)
         }
     }
 
@@ -450,8 +445,7 @@ struct ContentView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
-                    .background(Color.black.opacity(0.65))
-                    .overlay(Rectangle().stroke(Color.white.opacity(0.45), lineWidth: 2))
+                    .hudPanel(strong: true)
             }
             HStack(spacing: 6) {
                 Text("Micro-adjust")
@@ -465,31 +459,28 @@ struct ContentView: View {
             }
             HStack(spacing: 10) {
                 Button(action: { model.cancelBuild() }) {
-                    Text("✕ Cancel")
+                    Text("Cancel")
                         .font(.system(size: 16, weight: .bold, design: .monospaced))
                         .foregroundColor(.white)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 12)
-                        .background(Color.red.opacity(0.88))
-                        .overlay(Rectangle().stroke(Color.white.opacity(0.6), lineWidth: 2))
+                        .background(RoundedRectangle(cornerRadius: 14).fill(Color.red.opacity(0.88)))
                 }
                 Button(action: { model.rotatePreview() }) {
-                    Text("⟳ Rotate")
+                    Text("Rotate")
                         .font(.system(size: 16, weight: .bold, design: .monospaced))
                         .foregroundColor(.white)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 12)
-                        .background(Color.gray.opacity(0.88))
-                        .overlay(Rectangle().stroke(Color.white.opacity(0.6), lineWidth: 2))
+                        .background(RoundedRectangle(cornerRadius: 14).fill(Color.gray.opacity(0.88)))
                 }
                 Button(action: { model.confirmBuild() }) {
-                    Text("✅ CONFIRM")
+                    Text("CONFIRM")
                         .font(.system(size: 17, weight: .heavy, design: .monospaced))
                         .foregroundColor(.white)
                         .padding(.horizontal, 24)
                         .padding(.vertical, 12)
-                        .background(model.buildValid ? Color.green.opacity(0.95) : Color.gray.opacity(0.7))
-                        .overlay(Rectangle().stroke(Color.white.opacity(0.7), lineWidth: 2))
+                        .background(RoundedRectangle(cornerRadius: 14).fill(model.buildValid ? HudStyle.accent : Color.gray.opacity(0.7)))
                 }
             }
         }

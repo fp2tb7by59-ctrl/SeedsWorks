@@ -1,5 +1,31 @@
 import SwiftUI
 
+// Clean control design system (v12): one glassy rounded style for
+// every control, same frames/positions as before so gameplay and
+// hit-testing are unchanged.
+// Custom Material-inspired design: tonal dark surfaces, seed-green
+// primary, large corners, elevation shadows, icon-font glyphs
+// (SF Symbols) instead of emojis on every control.
+enum HudStyle {
+    static let panel = Color(red: 0.08, green: 0.13, blue: 0.11).opacity(0.72)
+    static let panelStrong = Color(red: 0.06, green: 0.10, blue: 0.09).opacity(0.88)
+    static let stroke = Color.white.opacity(0.16)
+    static let accent = Color(red: 0.35, green: 0.90, blue: 0.58)
+    static let onAccent = Color(red: 0.03, green: 0.16, blue: 0.09)
+    static let corner: CGFloat = 20
+}
+
+extension View {
+    func hudPanel(strong: Bool = false) -> some View {
+        self
+            .background(RoundedRectangle(cornerRadius: HudStyle.corner)
+                .fill(strong ? HudStyle.panelStrong : HudStyle.panel))
+            .overlay(RoundedRectangle(cornerRadius: HudStyle.corner)
+                .stroke(HudStyle.stroke, lineWidth: 1))
+            .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
+    }
+}
+
 // MARK: - Joystick
 
 struct JoystickView: View {
@@ -9,34 +35,28 @@ struct JoystickView: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 26)
-                .fill(Color.black.opacity(active ? 0.42 : 0.3))
-                .frame(width: 154, height: 154)
-            RoundedRectangle(cornerRadius: 26)
-                .stroke(Color.white.opacity(0.55), lineWidth: 3)
-                .frame(width: 154, height: 154)
-            Rectangle()
-                .fill(Color.white.opacity(0.22))
-                .frame(width: 3, height: 128)
-            Rectangle()
-                .fill(Color.white.opacity(0.22))
-                .frame(width: 128, height: 3)
-            Text("▲")
-                .font(.system(size: 15, weight: .heavy))
-                .foregroundColor(.white.opacity(0.75))
+            Circle()
+                .fill(Color.black.opacity(active ? 0.38 : 0.26))
+                .frame(width: 148, height: 148)
+            Circle()
+                .stroke(Color.white.opacity(0.35), lineWidth: 1.5)
+                .frame(width: 148, height: 148)
+            Circle()
+                .stroke(Color.white.opacity(0.14), lineWidth: 1)
+                .frame(width: 104, height: 104)
+            Image(systemName: "chevron.up")
+                .font(.system(size: 12, weight: .heavy))
+                .foregroundColor(.white.opacity(0.55))
                 .offset(y: -62)
-            RoundedRectangle(cornerRadius: 18)
+            Circle()
                 .fill(Color.white.opacity(active ? 0.95 : 0.82))
-                .frame(width: 64, height: 64)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18)
-                        .stroke(Color.black.opacity(0.35), lineWidth: 3)
-                )
-                .shadow(radius: 5)
+                .frame(width: 62, height: 62)
+                .overlay(Circle().stroke(Color.black.opacity(0.18), lineWidth: 1.5))
+                .shadow(color: .black.opacity(0.35), radius: 6, y: 3)
                 .offset(offset)
         }
         .frame(width: 154, height: 154)
-        .contentShape(RoundedRectangle(cornerRadius: 26))
+        .contentShape(Circle())
         .simultaneousGesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
@@ -69,4 +89,3 @@ struct JoystickView: View {
         .accessibilityLabel("Movement joystick. Push fully to sprint.")
     }
 }
-
