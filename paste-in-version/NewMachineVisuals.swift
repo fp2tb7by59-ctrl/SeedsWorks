@@ -95,6 +95,47 @@ extension GameModel {
                                              z: cosf(angle) * 1.25, parent: root, emissive: true)
                 bee.name = "moving"
             }
+        case .researchTable:
+            _ = addBox(width: 2.2, height: 0.25, depth: 1.4, color: UIColor(rgb: 0x39434D), x: 0, y: 1.15, z: 0, parent: root)
+            _ = addBox(width: 0.22, height: 1.15, depth: 0.22, color: steel, x: -0.9, y: 0.57, z: -0.5, parent: root)
+            _ = addBox(width: 0.22, height: 1.15, depth: 0.22, color: steel, x: 0.9, y: 0.57, z: 0.5, parent: root)
+            let screen: SCNNode = addBox(width: 1.5, height: 0.95, depth: 0.1, color: UIColor(rgb: 0x63E6BE), x: 0, y: 1.95, z: -0.45, parent: root, emissive: true)
+            screen.name = "moving"
+            _ = addSphere(radius: 0.28, color: UIColor(rgb: 0xB388FF), x: 0.65, y: 1.55, z: 0.3, parent: root, emissive: true)
+            _ = addBox(width: 0.7, height: 0.18, depth: 0.5, color: UIColor(rgb: 0xE07B39), x: -0.55, y: 1.38, z: 0.3, parent: root)
+        case .cavePortal:
+            _ = addBox(width: 0.7, height: 3.6, depth: 0.7, color: UIColor(rgb: 0x3A3542), x: -1.25, y: 1.8, z: 0, parent: root)
+            _ = addBox(width: 0.7, height: 3.6, depth: 0.7, color: UIColor(rgb: 0x3A3542), x: 1.25, y: 1.8, z: 0, parent: root)
+            _ = addBox(width: 3.2, height: 0.7, depth: 0.8, color: UIColor(rgb: 0x3A3542), x: 0, y: 3.85, z: 0, parent: root)
+            let portal: SCNNode = addBox(width: 1.9, height: 3.1, depth: 0.16, color: UIColor(rgb: 0x7C4DFF), x: 0, y: 1.75, z: 0, parent: root, emissive: true)
+            portal.name = "moving"
+            portal.opacity = 0.75
+            _ = addSphere(radius: 0.24, color: UIColor(rgb: 0xB388FF), x: -1.25, y: 3.9, z: 0.45, parent: root, emissive: true)
+            _ = addSphere(radius: 0.24, color: UIColor(rgb: 0xB388FF), x: 1.25, y: 3.9, z: 0.45, parent: root, emissive: true)
+        case .rail:
+            _ = addBox(width: 0.14, height: 0.14, depth: 3.4, color: UIColor(rgb: 0xB9C2CC), x: -0.55, y: 0.28, z: 0, parent: root)
+            _ = addBox(width: 0.14, height: 0.14, depth: 3.4, color: UIColor(rgb: 0xB9C2CC), x: 0.55, y: 0.28, z: 0, parent: root)
+            for tieIndex in 0..<5 {
+                _ = addBox(width: 1.6, height: 0.12, depth: 0.34, color: UIColor(rgb: 0x65401F),
+                           x: 0, y: 0.16, z: -1.4 + Float(tieIndex) * 0.7, parent: root)
+            }
+        case .trainStation:
+            _ = addBox(width: 3.0, height: 0.35, depth: 2.4, color: UIColor(rgb: 0x5B6670), x: 0, y: 0.35, z: 0, parent: root)
+            _ = addBox(width: 2.4, height: 1.7, depth: 1.8, color: UIColor(rgb: 0x8A5A33), x: 0, y: 1.35, z: -0.2, parent: root)
+            _ = addCone(topRadius: 0.2, bottomRadius: 1.9, height: 0.9, color: UIColor(rgb: 0xB03A2E), x: 0, y: 2.65, z: -0.2, parent: root)
+            _ = addBox(width: 1.4, height: 0.8, depth: 0.65, color: UIColor(rgb: 0x2E9E6B), x: 0, y: 0.75, z: 1.45, parent: root, emissive: true)
+            _ = addCylinder(radius: 0.09, height: 2.2, color: steel, x: 1.25, y: 1.6, z: 0.9, parent: root)
+            _ = addSphere(radius: 0.2, color: UIColor(rgb: 0xFFE08A), x: 1.25, y: 2.8, z: 0.9, parent: root, emissive: true)
+        case .trainCart:
+            _ = addBox(width: 1.7, height: 0.9, depth: 2.6, color: UIColor(rgb: 0xB03A2E), x: 0, y: 0.85, z: 0, parent: root)
+            _ = addBox(width: 1.5, height: 0.7, depth: 1.1, color: UIColor(rgb: 0x39434D), x: 0, y: 1.65, z: -0.55, parent: root)
+            _ = addCylinder(radius: 0.22, height: 0.8, color: darkSteel, x: 0, y: 1.7, z: 0.85, parent: root)
+            for wheelX: Float in [-0.75, 0.75] {
+                for wheelZ: Float in [-0.9, 0.9] {
+                    let wheel: SCNNode = addCylinder(radius: 0.34, height: 0.16, color: darkSteel, x: wheelX, y: 0.34, z: wheelZ, parent: root)
+                    wheel.eulerAngles.z = Float.pi / 2
+                }
+            }
         default:
             break
         }

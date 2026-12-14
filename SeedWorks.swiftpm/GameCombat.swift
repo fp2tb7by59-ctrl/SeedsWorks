@@ -116,7 +116,7 @@ extension GameModel {
                 }
                 continue
             }
-            let speed: Float = 5.2
+            let speed: Float = unlockedTech.contains("fastBelts") ? 8.3 : 5.2
             let step: Float = min(distance, speed * dt)
             item.node.position = SCNVector3(
                 x: item.node.position.x + dx / distance * step,

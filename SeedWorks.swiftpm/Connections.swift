@@ -84,7 +84,8 @@ extension GameModel {
                     return BeltPath(waypoints: waypoints, destination: other, destinationIsCore: false)
                 }
                 if (other.kind == .refinery || other.kind == .generator
-                    || other.kind == .sawmill || other.kind == .crusher)
+                    || other.kind == .sawmill || other.kind == .crusher
+                    || other.kind == .trainStation)
                     && distanceXZ(end, inputPort(other)) < 2.0 {
                     waypoints.append(inputPort(other))
                     return BeltPath(waypoints: waypoints, destination: other, destinationIsCore: false)
@@ -149,6 +150,13 @@ extension GameModel {
         case .crusher:
             if item.kind == .stone { destination.inputStone += 1; return true }
             return addResource(item.kind, 1)
+        case .trainStation:
+            if destination.bufferKind == nil || destination.bufferKind == item.kind {
+                destination.bufferKind = item.kind
+                destination.buffer += 1
+                return true
+            }
+            return false
         default:
             if let filter = destination.filterKind, filter != item.kind {
                 return addResource(item.kind, 1, ignoreCapacity: true)

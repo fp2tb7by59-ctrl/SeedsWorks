@@ -73,6 +73,7 @@ struct SavedGame: Codable {
     var dayCount: Int?
     var coins: Int?
     var weather: String?
+    var tech: [String]?
 }
 
 struct SavedTree: Codable {

@@ -268,3 +268,6 @@ do not overwrite that project.
 
 ## v13 (2026-12-14)
 - Weather/seasons, fishing, beekeeping, villager market.
+
+## v14 (sent 2026-12-14, awaiting confirmation)
+- Tech tree, blueprint stamp, caves, trains. All 8 ideas done.

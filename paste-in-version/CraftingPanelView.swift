@@ -93,6 +93,38 @@ struct CraftingPanelView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(Color.purple.opacity(0.3))
                             .overlay(Rectangle().stroke(Color.yellow.opacity(0.7), lineWidth: 2))
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text("Tech tree (stand near a Research Table)")
+                                    .font(.system(size: 16, weight: .heavy, design: .monospaced))
+                                    .foregroundColor(.yellow)
+                                ForEach(model.allTech, id: \.id) { tech in
+                                    Button(action: { model.research(tech) }) {
+                                        Text("\(model.unlockedTech.contains(tech.id) ? "Researched" : "Research") · \(tech.title) - \(tech.detail)")
+                                            .font(.system(size: 13, weight: .bold, design: .monospaced))
+                                            .foregroundColor(model.unlockedTech.contains(tech.id) ? .green : .white)
+                                            .padding(10)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .background(Capsule().fill(Color.white.opacity(0.1)))
+                                    }
+                                }
+                                HStack(spacing: 8) {
+                                    Button(action: { model.copyBlueprint() }) {
+                                        Text("Copy blueprint (nearby setup)")
+                                            .font(.system(size: 13, weight: .heavy, design: .monospaced))
+                                            .foregroundColor(.white).padding(10)
+                                            .background(Capsule().fill(HudStyle.accent.opacity(0.4)))
+                                    }
+                                    Button(action: { model.pasteBlueprint() }) {
+                                        Text("Paste blueprint (\(model.copiedLayout.count) pieces)")
+                                            .font(.system(size: 13, weight: .heavy, design: .monospaced))
+                                            .foregroundColor(.white).padding(10)
+                                            .background(Capsule().fill(HudStyle.accent.opacity(0.4)))
+                                    }
+                                }
+                            }
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .hudPanel(strong: true)
                             ForEach(BuildingKind.allCases, id: \.self) { kind in
                                 HStack(alignment: .top, spacing: 10) {
                                     Text(kind.icon)

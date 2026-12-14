@@ -154,7 +154,7 @@ extension GameModel {
                 robot.node.eulerAngles.y = robot.heading
                 continue
             }
-            robot.battery -= dt * 0.42
+            robot.battery -= dt * (unlockedTech.contains("robotMk2") ? 0.24 : 0.42)
             if robot.battery <= 25 {
                 if nearestChargingStation(to: robot.position) != nil {
                     robot.charging = true
@@ -212,7 +212,7 @@ extension GameModel {
                         robot.carryKind = resource.kind.resource
                         robot.carryAmount += got
                     }
-                    if robot.carryAmount >= 10 || resources[targetID] == nil {
+                    if robot.carryAmount >= (unlockedTech.contains("robotMk2") ? 18 : 10) || resources[targetID] == nil {
                         robot.state = .returnHome
                         robot.targetID = nil
                     }

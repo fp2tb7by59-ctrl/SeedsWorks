@@ -173,6 +173,34 @@ m.inventory[.honey] = 10
 m.sellToMarket(.honey)
 check("market sells for coins", m.coins > coinsBefore, "coins=\(m.coins)")
 
+// v14 tech/blueprint/cave/train
+_ = place(m, .researchTable, m.playerPosition.x + 2, m.playerPosition.z, 0)
+m.inventory[.copperWire] = 30; m.inventory[.ironPlate] = 30
+m.research(m.allTech[0])
+check("research fast belts", m.unlockedTech.contains("fastBelts"))
+for kind in ResourceKind.allCases { m.inventory[kind] = 999 }
+m.copyBlueprint()
+let buildingsBefore = m.buildings.count
+m.playerPosition = SCNVector3(x: m.playerPosition.x + 40, y: 0, z: m.playerPosition.z + 40)
+m.pasteBlueprint()
+check("blueprint paste builds", m.buildings.count > buildingsBefore,
+      "buildings \(buildingsBefore)->\(m.buildings.count)")
+_ = place(m, .cavePortal, m.playerPosition.x + 2, m.playerPosition.z, 0)
+m.enterCave()
+check("enter cave", m.inCave && m.playerPosition.x > 1900)
+m.enterCave()
+check("exit cave", !m.inCave)
+let stationA = place(m, .trainStation, 0, 30, 0)!
+let stationB = place(m, .trainStation, 0, 55, 0)!
+for i in 0..<6 { _ = place(m, .rail, 0, 34 + Float(i) * 4, 0) }
+stationA.buffer = 10; stationA.bufferKind = .wood
+m.spawnTrainCartIfNeeded()
+check("train cart spawns", m.trainCarts.count == 1)
+let woodTrain = m.amount(.wood)
+ticks(m, 30)
+check("train hauls cargo", m.amount(.wood) > woodTrain || m.trainCarts[0].cargoAmount > 0,
+      "wood \(woodTrain)->\(m.amount(.wood)) cargo=\(m.trainCarts[0].cargoAmount)")
+
 // Long soak: 5 minutes game time, random movement
 for i in 0..<9000 {
     m.joystickX = sinf(Float(i) * 0.01)

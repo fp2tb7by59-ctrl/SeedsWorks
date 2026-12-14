@@ -35,6 +35,11 @@ enum BuildingKind: String, CaseIterable, Codable {
     case crusher
     case sprinkler
     case beehive
+    case researchTable
+    case cavePortal
+    case rail
+    case trainStation
+    case trainCart
 
     var title: String {
         switch self {
@@ -68,6 +73,11 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .crusher: return "Stone Crusher"
         case .sprinkler: return "Sprinkler"
         case .beehive: return "Beehive"
+        case .researchTable: return "Research Table"
+        case .cavePortal: return "Cave Portal"
+        case .rail: return "Rail"
+        case .trainStation: return "Train Station"
+        case .trainCart: return "Train Cart"
         }
     }
 
@@ -103,6 +113,11 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .crusher: return "🗜️"
         case .sprinkler: return "💦"
         case .beehive: return "🐝"
+        case .researchTable: return "🔬"
+        case .cavePortal: return "🕳️"
+        case .rail: return "🛤️"
+        case .trainStation: return "🚉"
+        case .trainCart: return "🚃"
         }
     }
 
@@ -138,6 +153,11 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .crusher: return "Crush stone, sometimes find iron/copper inside!"
         case .sprinkler: return "Planted trees near it grow 3x faster."
         case .beehive: return "Bees make honey. Faster near trees. Do not rush them!"
+        case .researchTable: return "Research tech upgrades here (Guide tab)."
+        case .cavePortal: return "Enter deep caves full of rare ores. Dangerous!"
+        case .rail: return "Lay rails between two Train Stations."
+        case .trainStation: return "Belt items into its buffer, train hauls them."
+        case .trainCart: return "Hauls cargo between stations."
         }
     }
 
@@ -173,6 +193,11 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .crusher: return [(.stone, 20), (.ironOre, 10), (.copperOre, 5)]
         case .sprinkler: return [(.wood, 8), (.copperWire, 6), (.stone, 5)]
         case .beehive: return [(.plank, 6), (.wood, 8)]
+        case .researchTable: return [(.plank, 8), (.ironPlate, 2), (.crystal, 1)]
+        case .cavePortal: return [(.stone, 30), (.crystal, 3), (.ironPlate, 4)]
+        case .rail: return [(.ironOre, 2), (.wood, 2)]
+        case .trainStation: return [(.wood, 25), (.stone, 15), (.ironPlate, 6)]
+        case .trainCart: return [(.wood, 1)]
         }
     }
 
@@ -202,6 +227,11 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .sprinkler: return 3
         case .campfire: return 0
         case .beehive: return 0
+        case .researchTable: return 3
+        case .cavePortal: return 5
+        case .rail: return 0
+        case .trainStation: return 4
+        case .trainCart: return 0
         case .floor, .wall, .windowWall, .door, .roof, .fence, .bed, .stairs, .stoneWall, .stoneFloor: return 0
         }
     }
@@ -227,6 +257,7 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .floor, .wall, .windowWall, .door, .roof, .fence: return []
         case .generator, .chargingStation, .repeater, .bed, .lampPost, .stairs, .stoneWall, .stoneFloor: return []
         case .campfire, .stove, .sawmill, .crusher, .sprinkler, .beehive: return []
+        case .researchTable, .cavePortal, .rail, .trainStation, .trainCart: return []
         }
     }
 
@@ -264,6 +295,11 @@ enum BuildingKind: String, CaseIterable, Codable {
         case .crusher: return "🪨 Stone into 🟢 INPUT → crushed: often ⛏️ iron or 🟠 copper out 🟠 OUTPUT."
         case .sprinkler: return "💦 Planted trees within 12m grow 3x faster. Needs wire power."
         case .beehive: return "🐝 Honey builds up over time, faster near trees. Collect by hand, sell to villagers. Rushing bees = stings!"
+        case .researchTable: return "🔬 Stand near it, open Guide, research Fast Belts / Mk2 machines / Deep Drill."
+        case .cavePortal: return "🕳️ Step in for rich crystal/iron/copper/coal caves with guardians. Same portal exits."
+        case .rail: return "🛤️ Lay a line of rails between 2 stations (about 1 rail per 5m)."
+        case .trainStation: return "🚉 Belt items to the station, they wait in its buffer. Cart hauls up to 30 to the other station."
+        case .trainCart: return "🚃 Automatic cargo cart."
         }
     }
 

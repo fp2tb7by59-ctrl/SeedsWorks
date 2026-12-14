@@ -130,6 +130,12 @@ final class GameModel: ObservableObject {
     var coins: Int = 0
     var totalFishCaught: Int = 0
     var lastHoneyHarvest: Float = -999
+    var unlockedTech: Set<String> = []
+    var copiedLayout: [CopiedPiece] = []
+    var inCave: Bool = false
+    var caveBuilt: Bool = false
+    var caveReturnPosition: SCNVector3 = SCNVector3(x: 0, y: 0, z: 7)
+    var trainCarts: [TrainCart] = []
 
     // Timers
     var elapsed: Float = 0
@@ -183,7 +189,7 @@ final class GameModel: ObservableObject {
             if building.kind == .generator {
                 if building.fuel > 0 { total += 80 }
             } else if building.kind == .solarPanel {
-                total += Int(Float(building.kind.powerGenerated) * daylightFactor * weather.solarFactor)
+                total += Int(Float(building.kind.powerGenerated) * daylightFactor * weather.solarFactor * (unlockedTech.contains("solarMk2") ? 1.6 : 1))
             } else {
                 total += building.kind.powerGenerated
             }

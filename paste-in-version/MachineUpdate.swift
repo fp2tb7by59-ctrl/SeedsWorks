@@ -47,6 +47,7 @@ extension GameModel {
         }
 
         refreshPower()
+        spawnTrainCartIfNeeded()
         checkObjectives()
         saveGame()
 
@@ -121,6 +122,7 @@ extension GameModel {
                 factor = 0
             }
             factor *= 1 + Float(building.level - 1) * 0.6
+            if building.kind.isExtractor && unlockedTech.contains("extractorMk2") { factor *= 1.5 }
             if building.kind != .conveyor {
                 for conveyorPosition in conveyorPositions {
                     if distanceSquaredXZ(building.position, conveyorPosition) <= 64 {
@@ -258,7 +260,8 @@ extension GameModel {
                  .floor, .wall, .windowWall, .door, .roof, .fence,
                  .chargingStation, .repeater, .bed, .lampPost,
                  .stairs, .stoneWall, .stoneFloor,
-                 .campfire, .stove, .sprinkler:
+                 .campfire, .stove, .sprinkler, .researchTable,
+                 .cavePortal, .rail, .trainStation, .trainCart:
                 break
             case .beehive:
                 if building.timer >= 14 {

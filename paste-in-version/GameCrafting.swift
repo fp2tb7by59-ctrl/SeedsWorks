@@ -22,7 +22,7 @@ extension GameModel {
 
         // Machines and robots are crafted at the table, then placed.
         for kind in BuildingKind.allCases {
-            if kind == .craftingTable { continue }
+            if kind == .craftingTable || kind == .trainCart { continue }
             all.append(Recipe(
                 id: "build-\(kind.rawValue)",
                 title: kind.title,
