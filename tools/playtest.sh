@@ -9,7 +9,7 @@ OUT="$(mktemp -d)"
 python3 - "$OUT" <<'PY'
 import pathlib, re, sys
 out = pathlib.Path(sys.argv[1])
-logic = "GameTypes BuildingTypes EntityTypes GameSaveTypes GameModel GameLifecycle GameWorld ChunkGen ResourceVisuals EntityVisuals NewMachineVisuals GameActions Placement MachineUpdate GameCombat Combat GameRobots GameCrafting GameVillagers GameUpdate TreeFarm Connections PowerSystem Achievements".split()
+logic = "GameTypes BuildingTypes EntityTypes GameSaveTypes GameModel GameLifecycle GameWorld ChunkGen ResourceVisuals EntityVisuals NewMachineVisuals GameActions Placement MachineUpdate GameCombat Combat GameRobots GameCrafting GameVillagers GameUpdate TreeFarm Connections PowerSystem Achievements DayNight".split()
 for name in logic:
     s = pathlib.Path(f"SeedWorks.swiftpm/{name}.swift").read_text()
     s = re.sub(r'import (UIKit|SceneKit|Combine|SwiftUI)\n', '', s)

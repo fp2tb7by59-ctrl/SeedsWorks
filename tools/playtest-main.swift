@@ -138,6 +138,20 @@ check("starvation hurts (no regen)", m.playerHealth < 50, "hp=\(m.playerHealth)"
 m.hunger = 100; m.playerHealth = 100
 check("core power at least 45", m.powerGenerated >= 45, "gen=\(m.powerGenerated)")
 
+// Day/night + solar + sleep
+_ = place(m, .solarPanel, 8, 18, 0)
+m.dayTime = 0.5
+let noonPower = m.powerGenerated
+m.dayTime = 0.0
+let nightPower = m.powerGenerated
+check("solar stops at night", noonPower > nightPower, "noon=\(noonPower) night=\(nightPower)")
+m.dayTime = 0.85
+m.playerHealth = 40
+m.playerPosition = SCNVector3(x: -6, y: 0, z: 14)
+m.sleepInBed()
+check("sleep skips to morning + heals", m.dayTime < 0.35 && m.playerHealth == 100,
+      "dayTime=\(m.dayTime) hp=\(m.playerHealth) day=\(m.dayCount)")
+
 // Long soak: 5 minutes game time, random movement
 for i in 0..<9000 {
     m.joystickX = sinf(Float(i) * 0.01)

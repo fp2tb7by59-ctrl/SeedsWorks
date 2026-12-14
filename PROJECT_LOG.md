@@ -256,3 +256,7 @@ do not overwrite that project.
   file-size warning), balance sim, save compat (v6-v8 decode OK),
   performance. All actionable findings fixed (see README v10).
   Playtest harness now 26 checks ALL PASS incl. swarm regressions.
+
+## v11 (sent 2026-12-14, awaiting confirmation)
+- Day/night cycle DayNight.swift, solar daylight scaling, sleep
+  in beds. Playtest: solar noon 95 vs night 45, sleep heals/skips.

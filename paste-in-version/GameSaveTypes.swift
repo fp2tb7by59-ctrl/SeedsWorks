@@ -69,6 +69,8 @@ struct SavedGame: Codable {
     var totalPlanted: Int?
     var hunger: Float?
     var achievements: [String]?
+    var dayTime: Float?
+    var dayCount: Int?
 }
 
 struct SavedTree: Codable {

@@ -11,7 +11,7 @@ extension GameModel {
     var wireRange: Float { return 14 }
 
     func isPowerSource(_ building: Building) -> Bool {
-        if building.kind == .solarPanel { return true }
+        if building.kind == .solarPanel { return daylightFactor > 0.08 }
         if building.kind == .generator { return building.fuel > 0 }
         return false
     }
@@ -62,7 +62,7 @@ extension GameModel {
         for building in buildings where building.powered {
             signature += "\(building.id.uuidString);"
         }
-        signature += "|\(livePoints.count)"
+        signature += "|\(livePoints.count)|\(Int(daylightFactor * 10))"
         if signature != wireSignature {
             wireSignature = signature
             rebuildWires(livePoints: livePoints)

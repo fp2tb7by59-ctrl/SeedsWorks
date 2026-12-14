@@ -118,6 +118,11 @@ final class GameModel: ObservableObject {
     var unlockedAchievements: Set<String> = []
     var achievementTimer: Float = 0
     var wireSignature: String = ""
+    var dayTime: Float = 0.34
+    var dayCount: Int = 1
+    var ambientNode: SCNNode?
+    var moonNode: SCNNode?
+    var starsNode: SCNNode?
 
     // Timers
     var elapsed: Float = 0
@@ -170,6 +175,8 @@ final class GameModel: ObservableObject {
         for building in buildings {
             if building.kind == .generator {
                 if building.fuel > 0 { total += 80 }
+            } else if building.kind == .solarPanel {
+                total += Int(Float(building.kind.powerGenerated) * daylightFactor)
             } else {
                 total += building.kind.powerGenerated
             }

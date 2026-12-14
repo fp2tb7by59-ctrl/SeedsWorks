@@ -45,6 +45,7 @@ extension GameModel {
         scene.rootNode.addChildNode(sunNode)
 
         let ambientNode: SCNNode = SCNNode()
+        self.ambientNode = ambientNode
         let ambient: SCNLight = SCNLight()
         ambient.type = .ambient
         ambient.intensity = 430
@@ -63,6 +64,8 @@ extension GameModel {
         ring.castsShadow = false
         makePlayer()
         makeBackdrop()
+        makeSkyBodies()
+        applySky()
         applySettings()
         // Force SwiftUI to refresh the SCNView so it picks up the new
         // camera node (pointOfView) after a world rebuild.

@@ -105,15 +105,7 @@ extension GameModel {
             crystal.eulerAngles.y += dt * 1.4
             crystal.position.y = 3.25 + sinf(elapsed * 2.0) * 0.14
         }
-        // Gentle day cycle: the sun swings and softens, never pitch black.
-        let cycle: Float = (elapsed.truncatingRemainder(dividingBy: 300)) / 300
-        let sunAngle: Float = cycle * Float.pi * 2
-        let height: Float = 38 + sinf(sunAngle) * 22
-        sunNode.position = SCNVector3(x: playerPosition.x + cosf(sunAngle) * 55, y: height, z: playerPosition.z + 28)
-        sunNode.look(at: playerPosition, up: SCNVector3(x: 0, y: 1, z: 0), localFront: SCNVector3(x: 0, y: 0, z: -1))
-        if let light = sunNode.light {
-            light.intensity = CGFloat(760 + max(0, sinf(sunAngle)) * 340)
-        }
+        updateDayNight(dt: dt)
     }
 
     func updateMovement(dt: Float) {
